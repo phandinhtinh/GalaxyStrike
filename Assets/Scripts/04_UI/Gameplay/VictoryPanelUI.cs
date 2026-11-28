@@ -17,6 +17,8 @@ public class VictoryPanelUI : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private RectTransform dialogCard;
     [SerializeField] private TextMeshProUGUI titleText;
+    [Tooltip("Logo VICTORY dạng ảnh. Có gán thì ẩn titleText; màn cuối ghi GALAXY LIBERATED vào dòng phụ.")]
+    [SerializeField] private Image titleArt;
     [SerializeField] private TextMeshProUGUI subtitleText;
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private TextMeshProUGUI coinText;
@@ -91,8 +93,10 @@ public class VictoryPanelUI : MonoBehaviour
         bool isChallenge = levels.IsChallengeMode;
         bool campaignComplete = !isChallenge && levelNum >= levels.MaxLevels;
 
+        bool hasTitleArt = titleArt != null;
         if (titleText != null)
         {
+            titleText.gameObject.SetActive(!hasTitleArt);
             titleText.text = campaignComplete ? "GALAXY LIBERATED" : "VICTORY";
         }
 
@@ -101,7 +105,7 @@ public class VictoryPanelUI : MonoBehaviour
             if (isChallenge)
                 subtitleText.text = $"CHALLENGE · LEVEL {levelNum:00} CLEARED";
             else if (campaignComplete)
-                subtitleText.text = "ALL 50 LEVELS CLEARED!";
+                subtitleText.text = hasTitleArt ? "GALAXY LIBERATED · ALL 50 CLEARED" : "ALL 50 LEVELS CLEARED!";
             else
                 subtitleText.text = $"LEVEL {levelNum:00} CLEARED";
         }
@@ -115,17 +119,17 @@ public class VictoryPanelUI : MonoBehaviour
 
         if (scoreText != null)
         {
-            scoreText.text = $"<size=24>SCORE</size>\n<color=#A9EDFF>{score:N0}</color>";
+            scoreText.text = $"<size=28>SCORE</size>\n<color=#A9EDFF>{score:N0}</color>";
         }
 
         if (coinText != null)
         {
-            coinText.text = $"<size=24>COINS</size>\n<color=#FFD77A>+{coins:N0}</color>";
+            coinText.text = $"<size=28>COINS</size>\n<color=#FFD77A>+{coins:N0}</color>";
         }
 
         if (enemiesText != null)
         {
-            enemiesText.text = $"<size=24>KILLS</size>\n<color=#A9EDFF>{enemiesDefeated:N0}</color>";
+            enemiesText.text = $"<size=28>KILLS</size>\n<color=#A9EDFF>{enemiesDefeated:N0}</color>";
         }
 
         if (celebration != null) celebration.Play();
@@ -156,14 +160,17 @@ public class VictoryPanelUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Dựng hàng sao giữa dòng "LEVEL .. CLEARED" và emblem; emblem được thu nhỏ/hạ xuống
-    /// một chút để có chỗ, không chạm vào ba ô kết quả bên dưới.
+    /// Dựng hàng sao giữa dòng "LEVEL .. CLEARED" và emblem. Layout có sẵn điểm neo "Stars_Anchor"
+    /// thì đặt sao ở đó; không có thì thu nhỏ/hạ emblem một chút để lấy chỗ như layout cũ.
     /// </summary>
     private VictoryStars BuildStars()
     {
         RectTransform content = subtitleText != null ? subtitleText.rectTransform.parent as RectTransform : null;
         if (content == null)
             return null;
+
+        if (content.Find("Stars_Anchor") is RectTransform anchor)
+            return VictoryStars.Create(content, anchor.anchoredPosition);
 
         Transform emblem = content.Find("VictoryEmblem");
         if (emblem is RectTransform emblemRect)
