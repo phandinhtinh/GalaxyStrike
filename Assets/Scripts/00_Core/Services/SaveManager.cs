@@ -292,6 +292,9 @@ namespace GalaxyStrike.Save
             for (int i = 0; i < save.campaignStars.Count; i++)
                 save.campaignStars[i] = Mathf.Clamp(save.campaignStars[i], 0, MaxStageStars);
 
+            save.battlePassXp = Mathf.Clamp(save.battlePassXp, 0, MaxExperience);
+            save.battlePassSeason = Mathf.Max(0, save.battlePassSeason);
+
             // XP không được âm; level phải khớp với tổng XP (chống sửa tay).
             // Giới hạn XP tối đa để vòng lặp bên dưới luôn kết thúc (chống file save bị chỉnh).
             save.experience = Mathf.Clamp(save.experience, 0, MaxExperience);
@@ -596,8 +599,68 @@ namespace GalaxyStrike.Save
 
         private static int GetDailyLoginDay(DateTime utc) => utc.Year * 10000 + utc.Month * 100 + utc.Day;
 
+        // =====================================================================
+        // BATTLE PASS THEO MÙA
+        // =====================================================================
+
+        /// <summary>Mùa Battle Pass hiện tại (bắt đầu từ 1).</summary>
+        public int BattlePassSeason
+        {
+            get
+            {
+                EnsureBattlePassSeason();
+                return Data.battlePassSeason;
+            }
+        }
+
+        /// <summary>XP tích luỹ trong mùa hiện tại (các mốc Battle Pass tính theo số này).</summary>
+        public int BattlePassXp
+        {
+            get
+            {
+                EnsureBattlePassSeason();
+                return Data.battlePassXp;
+            }
+        }
+
+        /// <summary>Thời gian còn lại của mùa hiện tại.</summary>
+        public TimeSpan BattlePassTimeLeft
+        {
+            get
+            {
+                TimeSpan left = BattlePassRewards.SeasonEnd(BattlePassSeason) - UtcNow;
+                return left > TimeSpan.Zero ? left : TimeSpan.Zero;
+            }
+        }
+
+        /// <summary>
+        /// Sang mùa mới thì xoá XP mùa và các mốc đã nhận. Save cũ (chưa có mùa) giữ nguyên
+        /// tiến độ trong mùa đầu tiên: XP mùa = tổng XP đang có, các mốc đã nhận vẫn giữ.
+        /// Đồng hồ lùi (mùa nhỏ hơn mùa đã lưu) thì bỏ qua để không reset oan.
+        /// </summary>
+        private void EnsureBattlePassSeason()
+        {
+            SaveData save = Data;
+            int season = BattlePassRewards.SeasonAt(UtcNow);
+            if (save.battlePassSeason != 0 && save.battlePassSeason >= season)
+                return;
+
+            if (save.battlePassSeason == 0)
+            {
+                save.battlePassXp = Mathf.Max(save.battlePassXp, save.experience);
+            }
+            else
+            {
+                save.battlePassXp = 0;
+                save.battlePassClaimedTiers = 0;
+            }
+            save.battlePassSeason = season;
+            TryFlush();
+        }
+
         public bool IsBattlePassTierClaimed(int index)
         {
+            EnsureBattlePassSeason();
             return index >= 0 && index < BattlePassRewards.Tiers.Count &&
                    (Data.battlePassClaimedTiers & (1 << index)) != 0;
         }
@@ -609,7 +672,7 @@ namespace GalaxyStrike.Save
 
             BattlePassRewards.Tier tier = BattlePassRewards.Tiers[index];
             SaveData save = Data;
-            if (save.experience < tier.RequiredExperience || save.coins > int.MaxValue - tier.Coins ||
+            if (save.battlePassXp < tier.RequiredExperience || save.coins > int.MaxValue - tier.Coins ||
                 save.gems > int.MaxValue - tier.Gems)
                 return false;
 
@@ -1249,9 +1312,12 @@ namespace GalaxyStrike.Save
                 return 0;
 
             EnsureLoaded();
+            EnsureBattlePassSeason();
 
             int before = data.experience;
+            int passBefore = data.battlePassXp;
             data.experience = Mathf.Min(MaxExperience, data.experience + amount);
+            data.battlePassXp = Mathf.Min(MaxExperience, data.battlePassXp + amount);
 
             int gained = 0;
             while (data.experience >= GetTotalXpForLevel(data.accountLevel + 1))
@@ -1264,7 +1330,7 @@ namespace GalaxyStrike.Save
             }
 
             // Không có gì thay đổi (đã chạm trần) -> bỏ qua Flush để tránh ghi đĩa vô ích.
-            if (gained == 0 && data.experience == before)
+            if (gained == 0 && data.experience == before && data.battlePassXp == passBefore)
                 return 0;
 
             Flush();

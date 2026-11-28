@@ -20,6 +20,10 @@ namespace GalaxyStrike.Save
         [Tooltip("Tổng XP đã tích luỹ (dùng để tính accountLevel)")]
         public int experience;
         public int battlePassClaimedTiers;
+        [Tooltip("Mùa Battle Pass mà battlePassXp / battlePassClaimedTiers đang thuộc về (0 = save cũ chưa có mùa)")]
+        public int battlePassSeason;
+        [Tooltip("XP tích luỹ trong mùa Battle Pass hiện tại (reset khi sang mùa mới)")]
+        public int battlePassXp;
 
         public int coins = 500;
         public bool welcomeGiftClaimed;

@@ -44,6 +44,9 @@ namespace GalaxyStrike.UI.Home
         private Sprite readyClaimSprite;
         private Sprite coinIcon;
         private ScrollRect scroll;
+        private TMP_Text seasonTitle;
+        private TMP_Text seasonHint;
+        private float refreshAt;
 
         private void Awake()
         {
@@ -54,12 +57,30 @@ namespace GalaxyStrike.UI.Home
                 coinIcon = icon != null ? icon.GetComponent<Image>().sprite : null;
             }
             BuildList();
+
+            // Nhãn "ACCOUNT XP" và dòng gợi ý dưới cùng chuyển thành thông tin mùa.
+            Transform frame = xpLabel != null ? xpLabel.transform.parent : null;
+            seasonTitle = frame != null ? frame.Find("Progress_Title")?.GetComponent<TMP_Text>() : null;
+            seasonHint = frame != null ? frame.Find("Hint")?.GetComponent<TMP_Text>() : null;
+            if (seasonTitle != null)
+            {
+                seasonTitle.textWrappingMode = TextWrappingModes.NoWrap;
+                seasonTitle.overflowMode = TextOverflowModes.Overflow;
+            }
+            if (seasonHint != null)
+            {
+                seasonHint.enableAutoSizing = true;
+                seasonHint.fontSizeMin = 20f;
+                seasonHint.fontSizeMax = seasonHint.fontSize;
+            }
         }
 
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.Escape))
                 Close();
+            else if (Time.unscaledTime >= refreshAt)
+                Refresh(); // đếm ngược thời gian còn lại của mùa
         }
 
         public void Open()
@@ -99,9 +120,15 @@ namespace GalaxyStrike.UI.Home
 
         private void Refresh()
         {
+            refreshAt = Time.unscaledTime + 1f;
             SaveManager save = SaveManager.Instance;
             IReadOnlyList<BattlePassRewards.Tier> all = BattlePassRewards.Tiers;
-            int xp = save.Experience;
+            int xp = save.BattlePassXp;
+            int season = save.BattlePassSeason;
+            if (seasonTitle != null)
+                seasonTitle.text = $"SEASON {season} XP";
+            if (seasonHint != null)
+                seasonHint.text = $"Season {season} ends in {FormatTimeLeft(save.BattlePassTimeLeft)}. Earn XP by playing battles.";
 
             // Tiến độ tới mốc kế tiếp chưa đạt (đạt hết thì hiện đầy).
             int next = all.Count - 1;
@@ -141,6 +168,15 @@ namespace GalaxyStrike.UI.Home
                     view.icon.color = claimed ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
                 }
             }
+        }
+
+        private static string FormatTimeLeft(TimeSpan left)
+        {
+            if (left.TotalDays >= 1)
+                return $"{(int)left.TotalDays}d {left.Hours}h";
+            if (left.TotalHours >= 1)
+                return $"{left.Hours}h {left.Minutes}m";
+            return $"{Math.Max(1, left.Minutes)}m";
         }
 
         private Sprite IconFor(BattlePassRewards.Tier tier)

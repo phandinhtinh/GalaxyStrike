@@ -486,6 +486,55 @@ namespace GalaxyStrike.Tests
         }
 
         [Test]
+        public void BattlePass_NewSeasonResetsSeasonXpAndClaims()
+        {
+            SaveManager save = CreateManager();
+            int season = save.BattlePassSeason;
+            save.AddExperience(300);
+            Assert.AreEqual(300, save.BattlePassXp);
+            Assert.IsTrue(save.TryClaimBattlePassTier(0));
+
+            // Sang mùa sau: XP mùa và mốc đã nhận về 0, tổng XP tài khoản giữ nguyên.
+            now = BattlePassRewards.SeasonEnd(season).AddHours(1);
+            Assert.AreEqual(season + 1, save.BattlePassSeason);
+            Assert.AreEqual(0, save.BattlePassXp);
+            Assert.IsFalse(save.IsBattlePassTierClaimed(0));
+            Assert.AreEqual(300, save.Experience);
+
+            save.AddExperience(120);
+            Assert.AreEqual(120, save.BattlePassXp);
+            Assert.IsTrue(save.TryClaimBattlePassTier(0));
+            Assert.IsFalse(save.TryClaimBattlePassTier(1)); // cần 250 XP mùa
+        }
+
+        [Test]
+        public void BattlePass_SeasonSurvivesReopeningAndIgnoresClockGoingBack()
+        {
+            SaveManager save = CreateManager();
+            int season = save.BattlePassSeason;
+            now = BattlePassRewards.SeasonEnd(season).AddHours(1);
+            save.AddExperience(500);
+            Assert.AreEqual(season + 1, save.BattlePassSeason);
+
+            SaveManager reopened = CreateManager();
+            Assert.AreEqual(500, reopened.BattlePassXp);
+
+            // Đồng hồ máy bị lùi về mùa trước: không reset oan.
+            now = Start;
+            Assert.AreEqual(season + 1, reopened.BattlePassSeason);
+            Assert.AreEqual(500, reopened.BattlePassXp);
+        }
+
+        [Test]
+        public void BattlePass_SeasonEndsAfterTwentyEightDays()
+        {
+            DateTime start = BattlePassRewards.SeasonEpoch;
+            Assert.AreEqual(1, BattlePassRewards.SeasonAt(start.AddDays(27.9)));
+            Assert.AreEqual(2, BattlePassRewards.SeasonAt(start.AddDays(28)));
+            Assert.AreEqual(start.AddDays(56), BattlePassRewards.SeasonEnd(2));
+        }
+
+        [Test]
         public void BattlePass_LockedTierCannotBeClaimed()
         {
             SaveManager save = CreateManager();

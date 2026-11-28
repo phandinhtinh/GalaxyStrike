@@ -5,6 +5,23 @@ namespace GalaxyStrike.Data
 {
     public static class BattlePassRewards
     {
+        /// <summary>Mỗi mùa Battle Pass kéo dài 28 ngày (theo UTC).</summary>
+        public const int SeasonLengthDays = 28;
+
+        /// <summary>Ngày bắt đầu mùa 1 (thứ Hai, 00:00 UTC). Các mùa sau nối tiếp nhau.</summary>
+        public static readonly DateTime SeasonEpoch = new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Utc);
+
+        /// <summary>Số mùa (bắt đầu từ 1) tại thời điểm <paramref name="utc"/>.</summary>
+        public static int SeasonAt(DateTime utc)
+        {
+            if (utc <= SeasonEpoch)
+                return 1;
+            return (int)((utc - SeasonEpoch).TotalDays / SeasonLengthDays) + 1;
+        }
+
+        /// <summary>Thời điểm (UTC) mùa <paramref name="season"/> kết thúc.</summary>
+        public static DateTime SeasonEnd(int season) => SeasonEpoch.AddDays(Math.Max(1, season) * SeasonLengthDays);
+
         public readonly struct Tier
         {
             public int RequiredExperience { get; }
