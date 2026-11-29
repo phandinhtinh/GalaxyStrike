@@ -13,11 +13,30 @@ using UnityEngine;
 /// </summary>
 public static class Haptics
 {
-    private const float MinIntervalSeconds = 0.06f;
+    // Handheld.Vibrate rung cố định ~0.4s, nên khoảng nghỉ ngắn hơn sẽ thành rung liên tục.
+    private const float MinIntervalSeconds = 0.3f;
+    private const string EnabledPrefKey = "GalaxyStrike_Vibration";
     private static float lastVibrateTime = float.NegativeInfinity;
+    private static bool? enabled;
 
-    /// <summary>Có bật rung không (do cài đặt người dùng). Mặc định bật.</summary>
-    public static bool Enabled { get; set; } = true;
+    /// <summary>
+    /// Có bật rung không (cài đặt người dùng, lưu trong PlayerPrefs). Mặc định bật.
+    /// </summary>
+    public static bool Enabled
+    {
+        get
+        {
+            if (!enabled.HasValue)
+                enabled = PlayerPrefs.GetInt(EnabledPrefKey, 1) == 1;
+            return enabled.Value;
+        }
+        set
+        {
+            enabled = value;
+            PlayerPrefs.SetInt(EnabledPrefKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
 
     [Tooltip("Bật log ra Console khi không rung được (Editor).")]
     public static bool debugLog;

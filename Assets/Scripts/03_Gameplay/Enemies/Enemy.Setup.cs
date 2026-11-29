@@ -178,6 +178,38 @@ public partial class Enemy
     }
 
     /// <summary>
+    /// Đổi màu "gốc" của quái (vd: Boss đổi màu theo phase). Hiệu ứng chớp khi trúng đạn
+    /// sẽ trả về màu này thay vì màu prefab. Khi quay lại pool sẽ tự reset về màu prefab.
+    /// Truyền null để trở lại màu prefab.
+    /// </summary>
+    /// <summary>
+    /// Nhân HP của quái (tính từ HP prefab, gọi nhiều lần không cộng dồn). Làm tròn và
+    /// tối thiểu 1, nên quái 1 HP chỉ lên 2 HP khi hệ số ≥ 1.5.
+    /// </summary>
+    public void ApplyHealthMultiplier(float multiplier)
+    {
+        maxHealth = ScaledHealth(baseMaxHealth, multiplier);
+        health = maxHealth;
+    }
+
+    public static int ScaledHealth(int baseHealth, float multiplier)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(1, baseHealth) * Mathf.Max(0.1f, multiplier)));
+    }
+
+    public void ExcludeFromStageHp()
+    {
+        countsTowardStageHp = false;
+    }
+
+    public void SetTintColor(Color? tint)
+    {
+        originalColor = tint ?? defaultColor;
+        if (spriteRenderer != null && flashRoutine == null && !isPhasing)
+            spriteRenderer.color = originalColor;
+    }
+
+    /// <summary>
     /// Đặt tỉ lệ rơi item tăng đạn (0..1) cho quái này.
     /// </summary>
     public void SetDropChance(float chance)

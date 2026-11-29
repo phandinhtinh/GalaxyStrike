@@ -68,6 +68,7 @@ public partial class Enemy : MonoBehaviour, IPoolable
 
     // ----- Trạng thái cơ bản -----
     private int maxHealth;
+    private int baseMaxHealth;
     private float initialFireRate;
     private bool isDead;
     private float fireTimer;
@@ -76,6 +77,8 @@ public partial class Enemy : MonoBehaviour, IPoolable
     private Coroutine flashRoutine;
     private Collider2D cachedCollider;
     private BossController bossController;
+    // Quái con (Hive/Splitting) không nằm trong tổng HP của màn -> không trừ thanh HP stage.
+    private bool countsTowardStageHp = true;
 
     // ----- Trục điều khiển -----
     private SpawnOrigin spawnOrigin = SpawnOrigin.TopCascade;
@@ -160,6 +163,7 @@ public partial class Enemy : MonoBehaviour, IPoolable
     {
         // Lưu HP gốc (dùng tính tỉ lệ máu) và tốc độ bắn gốc (để Boss đổi Phase nhân lại từ đây).
         maxHealth = Mathf.Max(1, health);
+        baseMaxHealth = maxHealth;
         initialFireRate = Mathf.Max(0.1f, fireRate);
 
         // Cache các component để trong Update không phải GetComponent nhiều lần.

@@ -152,7 +152,6 @@ public sealed class CoinDrop : MonoBehaviour, IPoolable
             if (AudioManager.Instance != null && AudioManager.Instance.coinCollectSFX != null)
                 AudioManager.Instance.PlaySFX(AudioManager.Instance.coinCollectSFX);
 
-            CameraShake.Play(0.05f);
             VfxSpawner.SpawnPickup(transform.position);
             BattleFeedbackHUD.Instance?.ShowCoinPickup(transform.position, coinValue);
         }

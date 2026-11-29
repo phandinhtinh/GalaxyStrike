@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GalaxyStrike.Data;
 using GalaxyStrike.Save;
 using TMPro;
 using UnityEngine;
@@ -748,6 +749,10 @@ namespace GalaxyStrike.UI.Home
             if (unlockedShips == null)
                 return;
 
+            // Tên tàu lấy từ ShipDataSO (danh sách của ShopManager, giống CollectionPanelUI).
+            ShopManager shop = FindAnyObjectByType<ShopManager>(FindObjectsInactive.Include);
+            IReadOnlyList<ShipDataSO> ships = shop != null ? shop.Ships : null;
+
             for (int i = 0; i < unlockedShips.Count; i++)
             {
                 int shipIndex = unlockedShips[i];
@@ -756,12 +761,20 @@ namespace GalaxyStrike.UI.Home
 
                 entries.Add(new InventoryEntry
                 {
-                    title = "Spacecraft " + (shipIndex + 1).ToString("00"),
+                    title = ShipTitle(ships, shipIndex),
                     description = shipIndex == save.SelectedShipIndex ? "Your currently selected spacecraft." : "Unlocked spacecraft in your fleet.",
                     quantity = "OWNED",
                     iconIndex = 5
                 });
             }
+        }
+
+        private static string ShipTitle(IReadOnlyList<ShipDataSO> ships, int shipIndex)
+        {
+            if (ships != null && shipIndex < ships.Count && ships[shipIndex] != null &&
+                !string.IsNullOrWhiteSpace(ships[shipIndex].shipName))
+                return ships[shipIndex].shipName;
+            return "Spacecraft " + (shipIndex + 1).ToString("00");
         }
 
         private void CreateItemCard(InventoryEntry entry)

@@ -5,13 +5,38 @@ using UnityEngine;
 /// Bộ đếm combo: hạ quái liên tiếp (mỗi lần cách nhau không quá <see cref="Window"/> giây)
 /// thì tăng combo. Từ x3 trở lên hiện "COMBO xN" bên phải màn hình, nảy mỗi khi tăng,
 /// đổi màu theo bậc; hết thời gian chờ thì mờ dần. Mốc x10, x20... có thông báo riêng.
-/// Chỉ là hiệu ứng hiển thị, không thay đổi điểm hay phần thưởng.
+/// Combo từ x3 trở lên nhân điểm hạ quái (<see cref="ScoreMultiplier"/>, tối đa x3);
+/// trúng đạn sẽ mất combo (<see cref="Break"/>).
 /// </summary>
 public sealed class ComboFx : MonoBehaviour
 {
     public const float Window = 1.6f;
     private const int ShowFrom = 3;
     private const float FadeTime = 0.35f;
+    private const float BonusPerKill = 0.1f;
+    private const int BonusCap = 20; // combo 20 trở lên = x3 điểm
+
+    private static ComboFx active;
+
+    /// <summary>Hệ số điểm hiện tại theo combo đang giữ (1 khi chưa có combo).</summary>
+    public static float ScoreMultiplier =>
+        active != null ? active.CurrentMultiplier : 1f;
+
+    /// <summary>Mất combo (người chơi trúng đạn).</summary>
+    public static void Break()
+    {
+        if (active == null || active.combo == 0)
+            return;
+        active.combo = 0;
+        active.lastKill = -10f;
+    }
+
+    private float CurrentMultiplier =>
+        combo >= ShowFrom && Time.time - lastKill <= Window
+            ? 1f + Mathf.Min(combo, BonusCap) * BonusPerKill
+            : 1f;
+
+    private TextMeshProUGUI bonus;
 
     private RectTransform root;
     private CanvasGroup group;
@@ -41,6 +66,7 @@ public sealed class ComboFx : MonoBehaviour
         label.text = "COMBO";
         label.characterSpacing = 10f;
         count = CreateText("Count", font, 220f, new Vector2(0f, -45f), new Vector2(700f, 230f));
+        bonus = CreateText("ScoreBonus", font, 60f, new Vector2(0f, -185f), new Vector2(700f, 70f));
     }
 
     private TextMeshProUGUI CreateText(string name, TMP_FontAsset font, float size, Vector2 position, Vector2 box)
@@ -63,10 +89,16 @@ public sealed class ComboFx : MonoBehaviour
         return text;
     }
 
-    private void OnEnable() => Enemy.OnEnemyDied += HandleEnemyDied;
+    private void OnEnable()
+    {
+        active = this;
+        Enemy.OnEnemyDied += HandleEnemyDied;
+    }
 
     private void OnDisable()
     {
+        if (active == this)
+            active = null;
         Enemy.OnEnemyDied -= HandleEnemyDied;
         combo = 0;
         if (group != null) group.alpha = 0f;
@@ -89,6 +121,8 @@ public sealed class ComboFx : MonoBehaviour
         Color tint = ComboColor(combo);
         count.color = tint;
         label.color = Color.Lerp(Color.white, tint, 0.4f);
+        bonus.text = "SCORE x" + CurrentMultiplier.ToString("0.0");
+        bonus.color = label.color;
         pop = 1f;
 
         if (combo % 10 == 0)

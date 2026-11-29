@@ -24,6 +24,8 @@ public partial class Enemy
         if (isDead || damage <= 0 || isPhasing)
             return;
 
+        // Chỉ phần máu thật sự mất mới trừ vào thanh HP màn (bắn dư không tính).
+        int stageDamage = Mathf.Min(damage, Mathf.Max(0, health));
         health -= damage;
         DamageNumbers.Show(this, damage, impactPosition, health <= 0);
 
@@ -36,8 +38,8 @@ public partial class Enemy
                 AudioManager.Play(SfxCue.Hit);
         }
 
-        if (GameManager.Instance != null)
-            GameManager.Instance.OnEnemyDamaged(damage);
+        if (countsTowardStageHp && GameManager.Instance != null)
+            GameManager.Instance.OnEnemyDamaged(stageDamage);
 
         if (health <= 0)
         {
@@ -64,6 +66,7 @@ public partial class Enemy
             if (!isDead && spriteRenderer != null)
                 spriteRenderer.color = originalColor;
         }
+        flashRoutine = null;
     }
 
     /// <summary>
@@ -111,14 +114,18 @@ public partial class Enemy
             isBossHull ? 2.4f : 1f,
             isBossHull ? new Color(1f, 0.4f, 0.15f, 1f) : (Color?)null);
         CameraShake.Play(isBossHull ? 0.75f : 0.12f);
-        Haptics.Vibrate(isBossHull ? 1f : 0.45f);
+        // Handheld.Vibrate rung cố định ~0.4s: rung mỗi lần hạ quái thường biến chuỗi hạ
+        // liên tiếp thành một cơn rung dài -> chỉ rung khi hạ Boss.
+        if (isBossHull)
+            Haptics.Heavy();
 
         if (AudioManager.Instance != null && AudioManager.Instance.enemyExplodeSFX != null)
             AudioManager.Instance.PlaySFX(AudioManager.Instance.enemyExplodeSFX);
 
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.AddScore(scoreValue);
+            // Combo đang giữ nhân điểm hạ quái (x1 → x3).
+            GameManager.Instance.AddScore(Mathf.RoundToInt(scoreValue * ComboFx.ScoreMultiplier));
             GameManager.Instance.AddEnemyDefeated(this);
         }
 
@@ -162,14 +169,47 @@ public partial class Enemy
             chance = Mathf.Min(chance, 0.15f);
         }
 
-        if (Random.value >= chance)
+        PlayerController player = PlayerController.Instance;
+        bool playerHurt = player != null && !player.IsDowned && player.CurrentHealth < player.MaxHealth;
+
+        BulletUpgradeItem.PickupKind kind;
+        if (Random.value < chance)
+        {
+            // Đạn đã tối đa mà tàu đang mất máu -> rơi hồi máu thay vì món vô dụng.
+            bool firepowerMaxed = player != null && player.CurrentBulletLevel >= player.MaxBulletLevel;
+            kind = firepowerMaxed && playerHurt ? BulletUpgradeItem.PickupKind.Repair : BulletUpgradeItem.PickupKind.Firepower;
+        }
+        // Wave tắt rơi đồ (dropChance = 0, vd: hướng dẫn) thì cũng không rơi hồi máu.
+        else if (playerHurt && !isBoss && bulletUpgradeDropChance > 0f &&
+                 Random.value < RepairDropChance(maxHealth))
+        {
+            kind = BulletUpgradeItem.PickupKind.Repair;
+        }
+        else
+        {
             return;
+        }
 
         GameObject prefabToSpawn = bulletUpgradePrefab;
         if (prefabToSpawn == null)
             prefabToSpawn = Resources.Load<GameObject>("Prefabs/PowerUp_Bullet");
 
-        if (prefabToSpawn != null)
-            Instantiate(prefabToSpawn, transform.position, Quaternion.identity);
+        if (prefabToSpawn == null)
+            return;
+
+        GameObject drop = Instantiate(prefabToSpawn, transform.position, Quaternion.identity);
+        if (drop.TryGetComponent(out BulletUpgradeItem item))
+            item.SetKind(kind);
+    }
+
+    /// <summary>
+    /// Xác suất rơi hồi máu khi tàu đang mất máu: quái thường 2.5%, quái trâu cao hơn.
+    /// Đủ để hồi phục sau vài lần trúng đạn mà không làm mất ý nghĩa của Revive.
+    /// </summary>
+    private static float RepairDropChance(int enemyMaxHealth)
+    {
+        if (enemyMaxHealth >= 15) return 0.06f;
+        if (enemyMaxHealth >= 8) return 0.04f;
+        return 0.025f;
     }
 }

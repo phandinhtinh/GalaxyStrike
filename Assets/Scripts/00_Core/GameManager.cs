@@ -245,8 +245,9 @@ public class GameManager : MonoBehaviour
     {
         coins += amount;
 
-        // Ghi ngay vào save để tiền kiếm được không mất khi thoát giữa chừng.
-        SaveManager.Instance.AddCoins(amount);
+        // Cộng vào save trong bộ nhớ (chưa ghi đĩa để tránh giật khi nhặt coin liên tục).
+        // Được ghi khi kết thúc màn (FlushProgress) hoặc khi app bị đưa xuống nền/thoát.
+        SaveManager.Instance.AddCoins(amount, false);
 
         UpdateUI();
     }
@@ -322,7 +323,12 @@ public class GameManager : MonoBehaviour
         // Ghi nhận mốc level đã chinh phục (SaveManager).
         // Challenge không tính vào tiến trình chiến dịch.
         int clearedLevel = LevelManager.Instance != null ? LevelManager.Instance.CurrentLevel : 1;
-        if (LevelManager.Instance == null || !LevelManager.Instance.IsChallengeMode)
+        bool isChallenge = LevelManager.Instance != null && LevelManager.Instance.IsChallengeMode;
+        // Phải đọc TRƯỚC ReportLevelCleared: màn này đã từng qua chưa / đã 3 sao chưa.
+        bool isReplay = isChallenge || clearedLevel <= SaveManager.Instance.HighestLevel;
+        bool wasMastered = !isChallenge &&
+            SaveManager.Instance.GetCampaignStars(clearedLevel) >= SaveManager.MaxStageStars;
+        if (!isChallenge)
         {
             SaveManager.Instance.ReportLevelCleared(clearedLevel);
         }
@@ -333,7 +339,7 @@ public class GameManager : MonoBehaviour
         SaveManager.Instance.RecordTaskMetric(TaskMetric.StagesCleared);
 
         // Cộng thưởng hoàn thành màn vào ví thật (trước đây chỉ hiển thị trên panel).
-        GrantLevelReward(clearedLevel);
+        GrantLevelReward(clearedLevel, isReplay, wasMastered);
 
         AudioManager.Play(SfxCue.Victory);
 
@@ -344,14 +350,25 @@ public class GameManager : MonoBehaviour
     /// Cộng Coin / Gem / XP thưởng của màn vào SaveManager.
     /// <see cref="coins"/> được tăng tại đây để HUD và Victory Panel hiển thị đúng tổng.
     /// </summary>
-    private void GrantLevelReward(int levelNumber)
+    // Chơi lại màn đã qua (hoặc Challenge) vẫn có thưởng nhưng ít hơn lần đầu, để không
+    // "cày" một màn dễ thay cho tiến trình. Gem mốc 10 màn chỉ trao ở lần qua đầu tiên.
+    public const float ReplayCoinRate = 0.5f;
+    public const float MasteredReplayCoinRate = 0.3f;
+
+    /// <summary>Phần trăm thưởng coin của lần thắng gần nhất (100 = đủ, dùng cho UI).</summary>
+    public int LastRewardPercent { get; private set; } = 100;
+
+    private void GrantLevelReward(int levelNumber, bool isReplay, bool wasMastered)
     {
         LevelManager.LevelData levelData = LevelManager.Instance != null
-            ? LevelManager.Instance.GetCurrentLevelData()
+            ? LevelManager.Instance.CurrentLevelData
             : null;
 
-        int rewardCoins = levelData != null ? Mathf.Max(0, levelData.rewardCoins) : 50;
-        int rewardGems = levelNumber % 10 == 0 ? 10 : 0;
+        int baseCoins = levelData != null ? Mathf.Max(0, levelData.rewardCoins) : 50;
+        float coinRate = !isReplay ? 1f : wasMastered ? MasteredReplayCoinRate : ReplayCoinRate;
+        int rewardCoins = Mathf.RoundToInt(baseCoins * coinRate);
+        int rewardGems = !isReplay && levelNumber % 10 == 0 ? 10 : 0;
+        LastRewardPercent = Mathf.RoundToInt(coinRate * 100f);
 
         if (rewardCoins > 0)
         {
@@ -568,7 +585,7 @@ public class GameManager : MonoBehaviour
             Destroy(PlayerController.Instance.gameObject);
 
         // Coin/XP kiếm được trong màn vẫn thuộc về người chơi.
-        // AddCoins đã flush vào save ngay khi giết quái, nhưng XP chỉ cộng khi thắng màn,
+        // Coin đã được cộng vào save ngay khi nhặt (FlushProgress bên dưới ghi đĩa), nhưng XP chỉ cộng khi thắng màn,
         // nên ở đây cấp XP theo số quái đã hạ để không mất công sức.
         if (enemiesDefeated > 0)
             SaveManager.Instance.AddExperience(enemiesDefeated * 2);
@@ -683,14 +700,11 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Trừ năng lượng cho lượt chơi tiếp theo. Challenge miễn phí (khớp luồng ở HomeScene).
+    /// Trừ năng lượng cho lượt chơi tiếp theo (Chiến dịch và Challenge, khớp luồng ở HomeScene).
     /// </summary>
     private static bool TryPayForNextRun()
     {
-        LevelManager levels = LevelManager.Instance;
-        if (levels != null && levels.IsChallengeMode)
-            return true;
-
+        // Challenge cũng tốn năng lượng như Chiến dịch (trước đây miễn phí -> cày vô hạn).
         return SaveManager.Instance.TryConsumeEnergy();
     }
 

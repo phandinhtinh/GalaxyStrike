@@ -355,8 +355,8 @@ public partial class Enemy
         if (playerTarget != null)
             return;
 
-        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
-        if (playerObject != null)
-            playerTarget = playerObject.transform;
+        PlayerController player = PlayerController.Instance;
+        if (player != null)
+            playerTarget = player.transform;
     }
 }

@@ -18,11 +18,12 @@ public class BossController : MonoBehaviour
     [SerializeField] private float phase3Multiplier = 1.8f;
 
     private Enemy enemy;
-    private SpriteRenderer spriteRenderer;
     private Vector3 baseLocalPosition;
     private bool movementInitialized;
     private int currentPhase;
-    private Color originalColor = Color.white;
+    // Thời gian dao động tính từ lúc Boss vào vị trí (không dùng Time.time tuyệt đối,
+    // nếu không Boss sẽ "giật" ngang ngay khi vừa vào xong).
+    private float swayTime;
 
     [Header("Entry")]
     [Tooltip("Boss chui xuống từ trên trong khoảng thời gian này trước khi bắt đầu dao động")]
@@ -36,11 +37,8 @@ public class BossController : MonoBehaviour
 
     private void Awake()
     {
-        // Cache Enemy và SpriteRenderer để Update không phải GetComponent mỗi frame.
+        // Cache Enemy để Update không phải GetComponent mỗi frame.
         enemy = GetComponent<Enemy>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        if (spriteRenderer != null)
-            originalColor = spriteRenderer.color;
 
         // Đặt trạng thái ban đầu: chưa vào màn, chưa bay (movement chưa init).
         entryTimer = 0f;
@@ -101,6 +99,7 @@ public class BossController : MonoBehaviour
         {
             baseLocalPosition = transform.localPosition;
             movementInitialized = true;
+            swayTime = 0f;
         }
 
         int phase = GetPhase(enemy.HealthRatio);
@@ -114,7 +113,9 @@ public class BossController : MonoBehaviour
             ? phase3Multiplier
             : phase == 2 ? phase2Multiplier : 1f;
 
-        float t = Time.time * horizontalFrequency * speedMultiplier;
+        // Tích luỹ thời gian theo tốc độ phase để đổi phase không làm Boss nhảy vị trí.
+        swayTime += Time.deltaTime * speedMultiplier;
+        float t = swayTime * horizontalFrequency;
         Vector3 offset = new Vector3(
             Mathf.Sin(t) * horizontalAmplitude * (phase == 3 ? 1.15f : 1f),
             Mathf.Sin(t * 0.55f) * verticalAmplitude,
@@ -163,24 +164,29 @@ public class BossController : MonoBehaviour
     {
         if (enemy != null)
         {
-            enemy.SetFireRateMultiplier(phase == 3 ? 1.8f : phase == 2 ? 1.3f : 1f);
+            enemy.SetFireRateMultiplier(phase == 3 ? phase3Multiplier : phase == 2 ? phase2Multiplier : 1f);
             enemy.SetBossPhase(phase);
+
+            // Màu phase đi qua Enemy để hiệu ứng chớp trúng đạn không xoá mất màu.
+            switch (phase)
+            {
+                case 2:
+                    enemy.SetTintColor(new Color(1f, 0.72f, 0.9f, 1f));
+                    break;
+                case 3:
+                    enemy.SetTintColor(new Color(1f, 0.4f, 0.45f, 1f));
+                    break;
+                default:
+                    enemy.SetTintColor(null);
+                    break;
+            }
         }
 
-        if (spriteRenderer == null)
-            return;
-
-        switch (phase)
+        // Đổi phase (trừ lúc vào màn) = khoảnh khắc lớn: rung + nổ nhẹ để người chơi nhận ra.
+        if (phase > 1)
         {
-            case 1:
-                spriteRenderer.color = originalColor;
-                break;
-            case 2:
-                spriteRenderer.color = new Color(1f, 0.72f, 0.9f, 1f);
-                break;
-            case 3:
-                spriteRenderer.color = new Color(1f, 0.4f, 0.45f, 1f);
-                break;
+            CameraShake.Play(0.35f);
+            VfxSpawner.SpawnExplosion(transform.position, 1.4f, phase == 3 ? new Color(1f, 0.3f, 0.3f, 1f) : new Color(1f, 0.6f, 0.9f, 1f));
         }
     }
 }

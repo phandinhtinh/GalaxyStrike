@@ -16,6 +16,7 @@ public partial class Enemy
     private int defaultMinionCount;
     private float defaultKamikazeOrbitTime;
     private Vector3 defaultScale;
+    private Color defaultColor = Color.white;
     private bool bossControllerAddedAtRuntime;
 
     private void CaptureSpawnDefaults()
@@ -26,6 +27,7 @@ public partial class Enemy
         defaultMinionCount = minionCount;
         defaultKamikazeOrbitTime = kamikazeOrbitTime;
         defaultScale = transform.localScale;
+        defaultColor = originalColor;
     }
 
     /// <summary>
@@ -34,6 +36,7 @@ public partial class Enemy
     /// </summary>
     void IPoolable.OnSpawned()
     {
+        maxHealth = baseMaxHealth;
         health = maxHealth;
         isDead = false;
         hasExitedScreen = false;
@@ -105,6 +108,8 @@ public partial class Enemy
         transform.localScale = defaultScale;
         if (cachedCollider != null)
             cachedCollider.enabled = true;
+        originalColor = defaultColor;
+        countsTowardStageHp = true;
         if (spriteRenderer != null)
             spriteRenderer.color = originalColor;
     }

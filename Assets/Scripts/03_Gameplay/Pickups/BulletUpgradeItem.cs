@@ -1,11 +1,29 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// Vật phẩm tăng số lượng đạn (+1 Bullet Upgrade) rơi ra khi tiêu diệt quái.
+/// Vật phẩm rơi ra khi tiêu diệt quái: mặc định tăng số lượng đạn (+1 Bullet Upgrade),
+/// hoặc ở dạng <see cref="PickupKind.Repair"/> thì hồi 1 máu (dùng chung prefab, nhuộm xanh lá).
 /// Trôi xuống, đung đưa và tự huỷ khi ra khỏi màn hình hoặc khi được nhặt.
 /// </summary>
 public class BulletUpgradeItem : MonoBehaviour
 {
+    public enum PickupKind { Firepower, Repair }
+
+    public static readonly Color RepairTint = new Color(0.45f, 1f, 0.5f, 1f);
+
+    private PickupKind kind = PickupKind.Firepower;
+
+    /// <summary>Đổi loại vật phẩm ngay sau khi tạo (Repair sẽ được nhuộm màu riêng).</summary>
+    public void SetKind(PickupKind newKind)
+    {
+        kind = newKind;
+        if (kind != PickupKind.Repair)
+            return;
+
+        foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
+            sr.color = RepairTint;
+    }
+
     [Header("Fall Settings")]
     [SerializeField] private float fallSpeed = 2.5f;
     [SerializeField] private float swayAmplitude = 0.6f;
@@ -80,7 +98,15 @@ public class BulletUpgradeItem : MonoBehaviour
             isActive = false;
 
             PlayerController player = collision.GetComponent<PlayerController>();
-            if (player != null)
+            if (player != null && kind == PickupKind.Repair)
+            {
+                bool healed = player.CurrentHealth < player.MaxHealth;
+                player.SetHealth(player.CurrentHealth + 1);
+                BattleFeedbackHUD.Instance?.ShowNotice(healed ? "HULL REPAIRED" : "HULL FULL",
+                    "HULL " + player.CurrentHealth + " / " + player.MaxHealth,
+                    RepairTint);
+            }
+            else if (player != null)
             {
                 int previousLevel = player.CurrentBulletLevel;
                 player.UpgradeBulletCount(1);

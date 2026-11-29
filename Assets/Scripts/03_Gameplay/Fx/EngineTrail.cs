@@ -26,7 +26,7 @@ public sealed class EngineTrail : MonoBehaviour
 
     private void Awake()
     {
-        exhaustMaterial = new Material(Shader.Find("Legacy Shaders/Particles/Additive"))
+        exhaustMaterial = new Material(VfxShaders.Additive)
         {
             name = "Engine_ShipExhaust",
             mainTexture = EnemyHitVfx.CreateTexture(false)

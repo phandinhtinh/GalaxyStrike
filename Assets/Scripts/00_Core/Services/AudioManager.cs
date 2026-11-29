@@ -145,6 +145,7 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
         LoadAudioSettings();
 
         AudioClip sceneMusic = scene.bgmMusic != null ? scene.bgmMusic : bgmMusic;
+        currentSceneMusic = sceneMusic;
         if (bgmMusic == null)
             bgmMusic = sceneMusic;
         if (sceneMusic != null && (bgmSource.clip != sceneMusic || !bgmSource.isPlaying))
@@ -280,6 +281,20 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
     /// Boss xuất hiện: còi báo động + đổi sang nhạc Boss. Scene load lại (Replay / về Home)
     /// sẽ tự trả về nhạc nền của Scene đó.
     /// </summary>
+    private AudioClip currentSceneMusic;
+
+    /// <summary>Boss giữa màn đã bị hạ: quay lại nhạc nền của Scene.</summary>
+    public static void OnBossDefeated()
+    {
+        if (!HasInstance)
+            return;
+
+        AudioManager audio = Instance;
+        AudioClip music = audio.currentSceneMusic != null ? audio.currentSceneMusic : audio.bgmMusic;
+        if (music != null && audio.bgmSource.clip != music)
+            audio.CrossfadeTo(music);
+    }
+
     public static void OnBossIncoming()
     {
         if (!HasInstance)

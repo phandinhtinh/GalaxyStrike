@@ -80,7 +80,8 @@ public class LevelManager : MonoBehaviour
                     if (w.enemyPrefab != null)
                     {
                         Enemy e = w.enemyPrefab.GetComponent<Enemy>();
-                        if (e != null) enemyHp = Mathf.Max(1, e.Health);
+                        if (e != null)
+                            enemyHp = Enemy.ScaledHealth(e.Health, w.healthMultiplier);
                     }
                     sum += Mathf.Max(1, w.count) * enemyHp;
                 }
@@ -211,8 +212,20 @@ public class LevelManager : MonoBehaviour
     /// </summary>
     public LevelData GetCurrentLevelData()
     {
-        return GenerateLevelData(currentLevel);
+        cachedLevelData = GenerateLevelData(currentLevel);
+        return cachedLevelData;
     }
+
+    private LevelData cachedLevelData;
+
+    /// <summary>
+    /// Dữ liệu màn hiện tại đã dựng lần gần nhất (không sinh lại wave). Dùng khi chỉ cần
+    /// đọc thông tin màn (thưởng, tiêu đề) sau khi EnemySpawner đã dựng màn.
+    /// </summary>
+    public LevelData CurrentLevelData =>
+        cachedLevelData != null && cachedLevelData.levelNumber == Mathf.Clamp(currentLevel, 1, maxLevels)
+            ? cachedLevelData
+            : GetCurrentLevelData();
 
     /// <summary>
     /// Thuật toán tạo dữ liệu cho bất kỳ Level nào từ 1 đến 50 với đường cong độ khó lũy tiến.
@@ -270,7 +283,19 @@ public class LevelManager : MonoBehaviour
             ? BuildTutorialWaves()
             : BuildWavesForLevel(levelNum, zoneIndex);
 
+        // HP quái thường tăng dần theo màn: nâng cấp Damage (tới x11) không còn làm
+        // các khu vực cuối trở nên quá dễ. Màn 1 = x1, màn 25 ≈ x1.7, màn 50 ≈ x2.5.
+        float healthMultiplier = GetEnemyHealthMultiplier(levelNum);
+        foreach (var wave in data.waves)
+            if (wave.formation != FormationType.Boss)
+                wave.healthMultiplier = healthMultiplier;
+
         return data;
+    }
+
+    public static float GetEnemyHealthMultiplier(int levelNum)
+    {
+        return 1f + Mathf.Max(0, levelNum - 1) * 0.03f;
     }
 
     private static List<EnemySpawner.WaveConfig> BuildTutorialWaves()
@@ -413,6 +438,32 @@ public class LevelManager : MonoBehaviour
             0f));
 
         ApplyArsenalVariety(waveList, lvl, zone);
+
+        // Màn "ELITE COMMANDER" (5, 15, 25...): trước đây chỉ đổi tên + thưởng nhiều hơn.
+        // Nay có một Mini-Boss thật chen vào trước giai đoạn cao trào.
+        bool isMiniBossLevel = lvl % 5 == 0 && lvl % 10 != 0;
+        GameObject miniBoss = GetEnemyPrefab(EnemyKind.Enemy_MiniBoss);
+        if (isMiniBossLevel && miniBoss != null)
+        {
+            var miniWave = MakeWave(
+                "Elite Commander",
+                SpawnOrigin.TopCascade,
+                FormationType.Boss,
+                1,
+                0.3f,
+                1.0f,
+                1.2f,
+                0.9f,
+                miniBoss,
+                EnemyFirePattern.FanBurst,
+                Mathf.Max(powerUpDropChance, 0.5f),
+                0f);
+            // HP mini-boss cũng tăng theo màn (màn 5 ≈ 50 HP, màn 45 ≈ 105 HP).
+            miniWave.healthMultiplier = GetEnemyHealthMultiplier(lvl) * 1.5f;
+            int insertAt = Mathf.Clamp(Mathf.RoundToInt(combatWaves * 0.65f), 1, waveList.Count - 1);
+            waveList.Insert(insertAt, miniWave);
+        }
+
         return waveList;
     }
 
@@ -560,13 +611,17 @@ public class LevelManager : MonoBehaviour
         SetLevel(currentLevel + 1);
     }
 
-    /// <summary>Màn ngẫu nhiên 1..50 cho một lượt Challenge.</summary>
+    /// <summary>
+    /// Màn ngẫu nhiên cho một lượt Challenge, chỉ trong các màn đã qua của chiến dịch
+    /// (trước đây random 1..50 nên người mới có thể nhận thưởng màn 50 ngay).
+    /// </summary>
     private int RollChallengeLevel()
     {
-        int rolled = Random.Range(1, maxLevels + 1);
+        int pool = Mathf.Clamp(SaveManager.Instance.HighestLevel, 1, maxLevels);
+        int rolled = Random.Range(1, pool + 1);
         // Tránh lặp lại đúng màn vừa chơi khi có thể.
-        if (rolled == currentLevel && maxLevels > 1)
-            rolled = rolled % maxLevels + 1;
+        if (rolled == currentLevel && pool > 1)
+            rolled = rolled % pool + 1;
         return rolled;
     }
 

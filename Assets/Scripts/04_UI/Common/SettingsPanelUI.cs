@@ -15,6 +15,10 @@ namespace GalaxyStrike.UI
         [SerializeField] private Slider sfxSlider;
         [SerializeField] private Toggle sfxToggle;
 
+        [Header("--- Haptics ---")]
+        [Tooltip("Toggle bật/tắt rung (tuỳ chọn). Lưu qua Haptics.Enabled.")]
+        [SerializeField] private Toggle vibrationToggle;
+
         [Header("--- Navigation Buttons ---")]
         [SerializeField] private Button resumeBtn;
         [SerializeField] private Button mainMenuBtn;
@@ -40,6 +44,7 @@ namespace GalaxyStrike.UI
             // Bắt sự kiện Bật/Tắt Toggle
             if (bgmToggle != null) bgmToggle.onValueChanged.AddListener(OnBGMToggled);
             if (sfxToggle != null) sfxToggle.onValueChanged.AddListener(OnSFXToggled);
+            if (vibrationToggle != null) vibrationToggle.onValueChanged.AddListener(OnVibrationToggled);
 
             // Bắt sự kiện nút bấm
             if (closeBtn != null) closeBtn.onClick.AddListener(ClosePanel);
@@ -58,6 +63,7 @@ namespace GalaxyStrike.UI
             if (sfxSlider != null) sfxSlider.value = sfxVol;
             if (bgmToggle != null) bgmToggle.isOn = bgmOn;
             if (sfxToggle != null) sfxToggle.isOn = sfxOn;
+            if (vibrationToggle != null) vibrationToggle.SetIsOnWithoutNotify(Haptics.Enabled);
         }
 
         // Tự động ẩn/hiện nút tùy theo đang ở HomeScene hay GameScene
@@ -92,6 +98,14 @@ namespace GalaxyStrike.UI
         {
             PlayerPrefs.SetInt("SFX_Mute", isOn ? 1 : 0);
             if (AudioManager.Instance != null) AudioManager.Instance.ToggleSFX(isOn);
+        }
+
+        private void OnVibrationToggled(bool isOn)
+        {
+            Haptics.Enabled = isOn;
+            // Rung thử một nhịp khi bật để người chơi biết đã có tác dụng.
+            if (isOn)
+                Haptics.Light();
         }
 
         private void ClosePanel()

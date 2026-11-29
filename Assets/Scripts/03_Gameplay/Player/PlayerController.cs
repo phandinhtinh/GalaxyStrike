@@ -304,8 +304,16 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     private void MoveDraggedPointer(Vector2 screenPosition)
     {
-        transform.position = ScreenPointerToShipPosition(screenPosition) + dragOffsetWorld;
+        // Tàu bám ngón tay nhưng có tốc độ tối đa (theo moveSpeed): di chuyển bình thường
+        // vẫn cảm giác 1:1, còn khi vuốt rất nhanh thì tàu đuổi theo -> nâng cấp Move Speed
+        // (và chỉ số tốc độ của từng tàu) giờ có tác dụng khi điều khiển cảm ứng.
+        Vector3 target = ScreenPointerToShipPosition(screenPosition) + dragOffsetWorld;
+        float maxStep = moveSpeed * DragSpeedMultiplier * Time.deltaTime;
+        transform.position = Vector3.MoveTowards(transform.position, target, maxStep);
     }
+
+    // 8 (tàu chậm nhất) x 3.5 = 28 world/giây ≈ 5 lần bề ngang màn hình mỗi giây.
+    private const float DragSpeedMultiplier = 3.5f;
 
     /// <summary>
     /// Kết thúc kéo: tắt trạng thái kéo và nhả ngón đang điều khiển.
@@ -574,6 +582,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         currentHealth -= damage;
+        ComboFx.Break();
 
         // "Juice": rung camera nhẹ + haptic + tia lửa tại vị trí tàu + tiếng trúng đạn.
         AudioManager.Play(SfxCue.PlayerHurt);
@@ -700,6 +709,11 @@ public class PlayerController : MonoBehaviour
     {
         if (collision.CompareTag("Enemy") || collision.CompareTag("EnemyBullet"))
         {
+            // Đâm vào quái: quái cũng mất máu (quái nhỏ thường nổ luôn), Boss chỉ trầy nhẹ.
+            // Trước đây quái đâm trúng không hề hấn gì và cứ bay tiếp.
+            if (collision.CompareTag("Enemy"))
+                RamEnemy(collision);
+
             // Shield đang bật: chặn sát thương nhưng vẫn xoá viên đạn.
             if (isInvulnerable || Time.time < invulnerableUntil)
             {
@@ -715,6 +729,19 @@ public class PlayerController : MonoBehaviour
                 RecycleBullet(collision.gameObject);
             }
         }
+    }
+
+    private const int RamDamage = 4;
+    private const int RamDamageBoss = 1;
+
+    private void RamEnemy(Collider2D collision)
+    {
+        Enemy enemy = collision.GetComponentInParent<Enemy>();
+        if (enemy == null || enemy.IsDead)
+            return;
+
+        bool isBoss = enemy.GetComponent<BossController>() != null;
+        enemy.TakeDamage(isBoss ? RamDamageBoss : RamDamage, collision.ClosestPoint(transform.position));
     }
 
     /// <summary>Đạn địch đang là object của pool: trả về pool thay vì Destroy.</summary>

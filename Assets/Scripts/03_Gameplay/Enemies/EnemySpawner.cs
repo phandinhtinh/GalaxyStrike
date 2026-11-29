@@ -49,6 +49,8 @@ public class EnemySpawner : MonoBehaviour
 
         [Header("Nội dung")]
         public GameObject enemyPrefab;
+        [Tooltip("Hệ số HP của quái thường trong wave (Boss không bị ảnh hưởng)")]
+        [Min(0.1f)] public float healthMultiplier = 1f;
         public EnemyFirePattern firePattern = EnemyFirePattern.Single;
 
         [Tooltip("Giới hạn thời gian Wave (giây). 0 = chờ dọn sạch.")]
@@ -153,18 +155,17 @@ public class EnemySpawner : MonoBehaviour
         isVictoryTriggered = false;
         aliveEnemies.Clear();
 
-        if (LevelManager.Instance != null)
-        {
-            LevelManager.LevelData levelData = LevelManager.Instance.GetCurrentLevelData();
-            if (levelData?.waves != null && levelData.waves.Count > 0)
-                waves = levelData.waves;
-        }
+        // Dựng dữ liệu màn một lần (GetCurrentLevelData sinh lại toàn bộ wave mỗi lần gọi).
+        LevelManager.LevelData levelData = LevelManager.Instance != null
+            ? LevelManager.Instance.GetCurrentLevelData()
+            : null;
+        if (levelData?.waves != null && levelData.waves.Count > 0)
+            waves = levelData.waves;
 
         totalEnemiesToKill = CalculateTotalEnemies();
 
         if (autoSyncTotalEnemies && GameManager.Instance != null)
         {
-            LevelManager.LevelData levelData = LevelManager.Instance?.GetCurrentLevelData();
             int totalHp = levelData != null ? levelData.GetTotalHealth() : totalEnemiesToKill;
             GameManager.Instance.InitializeLevel(totalHp, totalEnemiesToKill);
         }
@@ -241,6 +242,11 @@ public class EnemySpawner : MonoBehaviour
                 yield break;
 
             ClearRemainingEnemies();
+
+            // Hạ Boss giữa màn (Mini-Boss) -> trả lại nhạc nền thường cho các wave còn lại.
+            if (wave.formation == FormationType.Boss && currentWaveIndex < waves.Count - 1)
+                AudioManager.OnBossDefeated();
+
             if (currentWaveIndex == waves.Count - 1)
             {
                 isVictoryTriggered = true;
@@ -385,6 +391,11 @@ public class EnemySpawner : MonoBehaviour
             index,
             isLeader,
             ResolvePlayerTarget());
+
+        // Quái càng về sau càng trâu. Boss khu vực giữ hệ số 1 (đã có HP riêng theo zone),
+        // Mini-Boss giữa màn có hệ số riêng do LevelManager đặt.
+        if (!Mathf.Approximately(wave.healthMultiplier, 1f))
+            enemy.ApplyHealthMultiplier(wave.healthMultiplier);
 
         // Chữ V: xác định cánh ngay lúc spawn (trái/phải so với tâm).
         if (wave.formation == FormationType.VFormation)
@@ -576,8 +587,9 @@ public class EnemySpawner : MonoBehaviour
     /// </summary>
     private Transform ResolvePlayerTarget()
     {
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        return playerObj != null ? playerObj.transform : null;
+        // Dùng instance đã cache thay vì FindGameObjectWithTag mỗi lần spawn quái.
+        PlayerController player = PlayerController.Instance;
+        return player != null ? player.transform : null;
     }
 
     // =====================================================================
@@ -632,6 +644,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void TrackMinion(Enemy child)
     {
+        child.ExcludeFromStageHp();
         hiveMinionsAlive++;
         hiveMinions.Add(child);
         activeEnemiesInWave++;

@@ -729,12 +729,24 @@ namespace GalaxyStrike.Save
         /// </summary>
         public void AddCoins(int amount)
         {
+            AddCoins(amount, true);
+        }
+
+        /// <summary>
+        /// Như <see cref="AddCoins(int)"/> nhưng cho phép hoãn ghi đĩa. Trong trận, coin được
+        /// nhặt liên tục: mỗi lần ghi (JSON + AES + PlayerPrefs.Save) gây giật khung hình,
+        /// nên chỉ cộng vào bộ nhớ; GameManager gọi <see cref="FlushProgress"/> cuối trận,
+        /// còn OnApplicationPause/Quit vẫn ghi nếu app bị đóng giữa chừng.
+        /// </summary>
+        public void AddCoins(int amount, bool flush)
+        {
             if (amount == 0)
                 return;
 
             EnsureLoaded();
             data.coins = Mathf.Max(0, data.coins + amount);
-            Flush();
+            if (flush)
+                Flush();
             NotifyChanged();
         }
 

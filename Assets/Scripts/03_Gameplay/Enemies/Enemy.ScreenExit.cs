@@ -103,6 +103,11 @@ public partial class Enemy
         if (cachedCollider != null)
             cachedCollider.enabled = false;
 
+        // Quái thoát khỏi màn: máu còn lại cũng "biến mất" khỏi thanh HP màn,
+        // nếu không thanh sẽ không bao giờ về 0 khi thắng.
+        if (countsTowardStageHp && health > 0 && GameManager.Instance != null)
+            GameManager.Instance.OnEnemyDamaged(health);
+
         OnEnemyDied?.Invoke(this);
     }
 }

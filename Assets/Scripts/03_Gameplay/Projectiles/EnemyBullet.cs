@@ -52,7 +52,7 @@ public class EnemyBullet : MonoBehaviour, IPoolable
         target = null;
         if (homingDuration > 0f)
         {
-            var player = GameObject.FindGameObjectWithTag("Player");
+            var player = PlayerController.Instance;
             if (player != null) target = player.transform;
         }
         if (visual != null) visual.localRotation = Quaternion.identity;

@@ -85,7 +85,7 @@ public sealed class PlayerSkillVfx : MonoBehaviour
     private void Awake()
     {
         // Explicit soft textures prevent the solid squares produced by default particles.
-        Shader shader = Shader.Find("Legacy Shaders/Particles/Additive");
+        Shader shader = VfxShaders.Additive;
         lineMaterial = new Material(shader) { name = "Skill_SoftRibbon", mainTexture = CreateRibbon() };
         particleMaterial = new Material(shader)
         {

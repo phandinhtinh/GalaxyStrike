@@ -409,8 +409,8 @@ namespace GalaxyStrike.UI.Home
             SaveManager save = SaveManager.Instance;
 
             gameStarting = true;
-            // Challenge: không tiêu năng lượng (không ảnh hưởng tiến trình chiến dịch).
-            if (currentMode == GameMode.Challenge || save.TryConsumeEnergy())
+            // Mọi chế độ đều tiêu năng lượng (Challenge miễn phí từng cho phép cày thưởng vô hạn).
+            if (save.TryConsumeEnergy())
             {
                 Debug.Log($"[HomeSceneManager] Starting Game - Mode: {currentMode} | Ship Index: {currentShipIndex}");
 

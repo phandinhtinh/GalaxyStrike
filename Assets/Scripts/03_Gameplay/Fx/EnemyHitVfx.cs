@@ -87,7 +87,7 @@ public sealed class EnemyHitVfx : MonoBehaviour
         var renderer = child.GetComponent<ParticleSystemRenderer>();
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
         renderer.sortingOrder = 30;
-        var material = new Material(Shader.Find("Legacy Shaders/Particles/Additive"));
+        var material = new Material(VfxShaders.Additive);
         material.name = "EnemyHit_" + systemName;
         material.mainTexture = CreateTexture(ring);
         renderer.sharedMaterial = material;

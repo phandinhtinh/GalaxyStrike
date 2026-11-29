@@ -20,8 +20,7 @@ public sealed class CombatParticles : MonoBehaviour
     private void Awake()
     {
         Material template = Resources.Load<Material>("Vfx/CombatAdditive");
-        Shader shader = template != null ? template.shader : Shader.Find("Legacy Shaders/Particles/Additive");
-        if (shader == null) shader = Shader.Find("Sprites/Default");
+        Shader shader = template != null ? template.shader : VfxShaders.Additive;
         softMaterial = template != null ? new Material(template) : new Material(shader);
         softMaterial.name = "Combat_Soft_Runtime";
         softMaterial.mainTexture = EnemyHitVfx.CreateTexture(false);

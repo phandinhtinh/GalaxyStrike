@@ -124,7 +124,10 @@ public class VictoryPanelUI : MonoBehaviour
 
         if (coinText != null)
         {
-            coinText.text = $"<size=28>COINS</size>\n<color=#FFD77A>+{coins:N0}</color>";
+            // Chơi lại màn đã qua chỉ nhận một phần thưởng -> ghi rõ để người chơi không thắc mắc.
+            int percent = GameManager.Instance != null ? GameManager.Instance.LastRewardPercent : 100;
+            string label = percent < 100 ? $"COINS <size=20><color=#9FB3C8>REPLAY {percent}%</color></size>" : "COINS";
+            coinText.text = $"<size=28>{label}</size>\n<color=#FFD77A>+{coins:N0}</color>";
         }
 
         if (enemiesText != null)
