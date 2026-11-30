@@ -523,17 +523,31 @@ public class GameManager : MonoBehaviour
     /// <summary>
     /// Người chơi chọn hồi sinh bằng Rewarded Ad (miễn phí Coin).
     ///
-    /// HIỆN CHƯA tích hợp SDK quảng cáo nên hàm TỪ CHỐI (trả false) để không biến
-    /// nút quảng cáo thành nút hồi sinh miễn phí vô hạn. Khi tích hợp AdMob/Unity Ads,
-    /// chỉ gọi <see cref="ApplyRevive"/> bên trong callback onUserEarnedReward.
+    /// Trả về true nếu quảng cáo bắt đầu hiện. Chỉ hồi sinh khi LevelPlay báo đã xem đủ để nhận thưởng;
+    /// <paramref name="onFinished"/> nhận true khi đã hồi sinh, false khi đóng sớm / lỗi.
     /// </summary>
-    public bool TryReviveWithAd()
+    public bool TryReviveWithAd(System.Action<bool> onFinished)
     {
         if (!CanRevive) return false;
 
-        // TODO(Ads): thay bằng AdsService.ShowRewarded(onReward: () => ApplyRevive()).
-        Debug.LogWarning("[Revive] Rewarded Ad chưa tích hợp — từ chối hồi sinh bằng quảng cáo.");
-        return false;
+        PlayerController player = PlayerController.Instance;
+        if (player == null || !player.IsDowned)
+            return false;
+
+        GalaxyStrike.Ads.AdsService ads = GalaxyStrike.Ads.AdsService.Instance;
+        if (ads == null)
+            return false;
+
+        return ads.ShowRewarded(rewarded =>
+        {
+            // Scene có thể đã đổi trong lúc xem quảng cáo.
+            if (this == null)
+                return;
+
+            PlayerController downed = PlayerController.Instance;
+            bool revived = rewarded && CanRevive && downed != null && downed.IsDowned && ApplyRevive();
+            onFinished?.Invoke(revived);
+        });
     }
 
     /// <summary>

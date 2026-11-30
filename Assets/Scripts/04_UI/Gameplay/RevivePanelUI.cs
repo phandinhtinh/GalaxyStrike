@@ -26,6 +26,25 @@ public sealed class RevivePanelUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI shieldText;
 
     private bool hasOffer;
+    private bool adRequestInFlight;
+
+    // Nút quảng cáo tự nhân bản từ nút Coin (khi Scene chưa có nút Ad) và vị trí gốc để sắp lại bố cục.
+    private bool adButtonIsClone;
+    private bool layoutCaptured;
+    private Vector2 coinOriginalPos, declineOriginalPos;
+    private Vector3 coinOriginalScale, declineOriginalScale;
+
+    private void OnEnable()
+    {
+        if (GalaxyStrike.Ads.AdsService.Instance != null)
+            GalaxyStrike.Ads.AdsService.Instance.OnRewardedAvailabilityChanged += RefreshAdButton;
+    }
+
+    private void OnDisable()
+    {
+        if (GalaxyStrike.Ads.AdsService.Instance != null)
+            GalaxyStrike.Ads.AdsService.Instance.OnRewardedAvailabilityChanged -= RefreshAdButton;
+    }
 
     private void Awake()
     {
@@ -87,20 +106,105 @@ public sealed class RevivePanelUI : MonoBehaviour
         if (shieldText != null)
             shieldText.text = $"{Mathf.RoundToInt(Mathf.Max(0f, shieldSeconds))}s shield after revive";
 
-        // Ẩn nút quảng cáo khi chưa tích hợp SDK (GameManager từ chối hồi sinh bằng Ad)
-        // để người chơi không bấm nhầm vào nút không có tác dụng.
-        if (reviveAdButton != null)
-            reviveAdButton.gameObject.SetActive(AdsAvailable);
+        adRequestInFlight = false;
+        SetButtonsInteractable(true);
+        EnsureAdButton();
+        RefreshAdButton();
 
         GalaxyStrike.UI.PopupTransition.Attach(gameObject);
         gameObject.SetActive(true);
     }
 
+    /// <summary>True khi LevelPlay đã tải xong một rewarded ad và có thể hiện ngay.</summary>
+    private static bool AdsAvailable =>
+        GalaxyStrike.Ads.AdsService.Instance != null && GalaxyStrike.Ads.AdsService.Instance.IsRewardedReady;
+
     /// <summary>
-    /// True khi Rewarded Ad đã sẵn sàng. Hiện luôn false vì chưa tích hợp SDK;
-    /// đổi thành kiểm tra service khi tích hợp AdMob/Unity Ads.
+    /// Scene chưa có nút quảng cáo: nhân bản nút Coin (cùng khung, cùng icon hồi sinh)
+    /// rồi đổi chữ thành WATCH AD.
     /// </summary>
-    private const bool AdsAvailable = false;
+    private void EnsureAdButton()
+    {
+        if (reviveAdButton != null || reviveCoinButton == null)
+            return;
+
+        GameObject clone = Instantiate(reviveCoinButton.gameObject, reviveCoinButton.transform.parent);
+        clone.name = "Revive_Ad";
+        reviveAdButton = clone.GetComponent<Button>();
+        reviveAdButton.onClick = new Button.ButtonClickedEvent();
+        reviveAdButton.onClick.AddListener(OnClickReviveWithAd);
+
+        // Chữ đầu tiên là nhãn chính, các chữ còn lại (giá Coin) đổi thành mô tả miễn phí.
+        TMP_Text[] texts = clone.GetComponentsInChildren<TMP_Text>(true);
+        for (int i = 0; i < texts.Length; i++)
+            texts[i].text = i == 0 ? "WATCH AD" : "FREE REVIVE";
+
+        adButtonIsClone = true;
+    }
+
+    /// <summary>Hiện/ẩn nút quảng cáo theo trạng thái LevelPlay và sắp lại bố cục cho vừa khung.</summary>
+    private void RefreshAdButton()
+    {
+        if (reviveAdButton == null || this == null)
+            return;
+
+        bool show = AdsAvailable || adRequestInFlight;
+        reviveAdButton.gameObject.SetActive(show);
+
+        if (adButtonIsClone)
+            ApplyAdLayout(show);
+    }
+
+    private void ApplyAdLayout(bool withAdButton)
+    {
+        RectTransform coin = reviveCoinButton != null ? reviveCoinButton.transform as RectTransform : null;
+        RectTransform decline = declineButton != null ? declineButton.transform as RectTransform : null;
+        RectTransform ad = reviveAdButton.transform as RectTransform;
+        if (coin == null || ad == null)
+            return;
+
+        if (!layoutCaptured)
+        {
+            coinOriginalPos = coin.anchoredPosition;
+            coinOriginalScale = coin.localScale;
+            if (decline != null)
+            {
+                declineOriginalPos = decline.anchoredPosition;
+                declineOriginalScale = decline.localScale;
+            }
+            layoutCaptured = true;
+        }
+
+        if (!withAdButton)
+        {
+            coin.anchoredPosition = coinOriginalPos;
+            coin.localScale = coinOriginalScale;
+            if (decline != null)
+            {
+                decline.anchoredPosition = declineOriginalPos;
+                decline.localScale = declineOriginalScale;
+            }
+            return;
+        }
+
+        // Ba nút xếp dọc: Coin dịch lên, Ad ở giữa, Skip xuống dưới; thu nhỏ một chút để vừa khung.
+        coin.anchoredPosition = coinOriginalPos + new Vector2(0f, 60f);
+        coin.localScale = coinOriginalScale * 0.85f;
+        ad.anchoredPosition = coinOriginalPos + new Vector2(0f, -160f);
+        ad.localScale = coinOriginalScale * 0.85f;
+        if (decline != null)
+        {
+            decline.anchoredPosition = declineOriginalPos + new Vector2(0f, -130f);
+            decline.localScale = declineOriginalScale * 0.8f;
+        }
+    }
+
+    private void SetButtonsInteractable(bool interactable)
+    {
+        if (reviveCoinButton != null) reviveCoinButton.interactable = interactable;
+        if (reviveAdButton != null) reviveAdButton.interactable = interactable;
+        if (declineButton != null) declineButton.interactable = interactable;
+    }
 
     private void OnClickReviveWithCoins()
     {
@@ -123,8 +227,39 @@ public sealed class RevivePanelUI : MonoBehaviour
 
     private void OnClickReviveWithAd()
     {
-        if (GameManager.Instance != null && GameManager.Instance.TryReviveWithAd())
+        if (adRequestInFlight || GameManager.Instance == null)
+            return;
+
+        // Khoá các nút trong lúc xem quảng cáo để không bấm Coin/Skip chồng lên.
+        adRequestInFlight = true;
+        SetButtonsInteractable(false);
+
+        bool started = GameManager.Instance.TryReviveWithAd(OnAdReviveFinished);
+        if (!started)
+        {
+            adRequestInFlight = false;
+            SetButtonsInteractable(true);
+            RefreshAdButton();
+            GalaxyStrike.UI.Toast.Show("No ad available right now. Try again in a moment.", GalaxyStrike.UI.ToastKind.Warning);
+        }
+    }
+
+    private void OnAdReviveFinished(bool revived)
+    {
+        if (this == null)
+            return;
+
+        adRequestInFlight = false;
+        SetButtonsInteractable(true);
+
+        if (revived)
+        {
             gameObject.SetActive(false);
+            return;
+        }
+
+        RefreshAdButton();
+        GalaxyStrike.UI.Toast.Show("Watch the whole ad to revive.", GalaxyStrike.UI.ToastKind.Warning);
     }
 
     private void OnClickDecline()

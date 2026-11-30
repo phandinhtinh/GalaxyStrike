@@ -28,14 +28,20 @@ namespace GalaxyStrike.UI
         [Header("--- Legal ---")]
         [Tooltip("Nút mở trang Privacy Policy. Để trống thì tự dựng một link chữ ở chỗ nút Resume (ẩn ở HomeScene).")]
         [SerializeField] private Button privacyPolicyBtn;
+        [Tooltip("Nút mở lại hộp thoại quyền riêng tư quảng cáo. Để trống thì tự dựng cạnh link Privacy Policy.")]
+        [SerializeField] private Button adChoicesBtn;
 
         /// <summary>Trang chính sách quyền riêng tư (Play Console bắt buộc phải mở được từ trong game).</summary>
         public const string PrivacyPolicyUrl = "https://phandinhtinh.github.io/GalaxyStrike/privacy-policy/";
 
         private void Awake()
         {
+            // Hai link chữ chia đôi chỗ của nút Resume (nút này ẩn ở HomeScene).
+            bool buildBoth = privacyPolicyBtn == null && adChoicesBtn == null;
             if (privacyPolicyBtn == null)
-                privacyPolicyBtn = BuildPrivacyPolicyLink();
+                privacyPolicyBtn = BuildTextLink("PrivacyPolicyLink", "Privacy Policy", 0f, buildBoth ? 0.5f : 1f);
+            if (adChoicesBtn == null)
+                adChoicesBtn = BuildTextLink("AdChoicesLink", "Ad Choices", buildBoth ? 0.5f : 0f, 1f);
 
             RegisterEvents();
         }
@@ -62,6 +68,7 @@ namespace GalaxyStrike.UI
             if (resumeBtn != null) resumeBtn.onClick.AddListener(OnResumeClicked);
             if (mainMenuBtn != null) mainMenuBtn.onClick.AddListener(OnMainMenuClicked);
             if (privacyPolicyBtn != null) privacyPolicyBtn.onClick.AddListener(OnPrivacyPolicyClicked);
+            if (adChoicesBtn != null) adChoicesBtn.onClick.AddListener(OnAdChoicesClicked);
         }
 
         public void SyncUIWithSavedSettings()
@@ -88,26 +95,39 @@ namespace GalaxyStrike.UI
 
             // Chỉ hiện ở menu chính; trong trận, chỗ này là nút Resume.
             if (privacyPolicyBtn != null) privacyPolicyBtn.gameObject.SetActive(!isInGameplay);
+            if (adChoicesBtn != null) adChoicesBtn.gameObject.SetActive(!isInGameplay);
         }
 
         /// <summary>
-        /// Dựng link chữ "Privacy Policy" đúng vị trí và kích thước nút Resume,
-        /// dùng font của chữ có sẵn trong panel để hợp phong cách.
+        /// Dựng một link chữ ngay dưới thanh trượt SFX (cùng bề rộng), chiếm phần ngang [xMin, xMax].
+        /// Thiếu thanh SFX thì dùng ô của nút Resume. Dùng font của chữ có sẵn trong panel cho hợp phong cách.
         /// </summary>
-        private Button BuildPrivacyPolicyLink()
+        private Button BuildTextLink(string objectName, string text, float xMin, float xMax)
         {
-            RectTransform slot = resumeBtn != null ? resumeBtn.transform as RectTransform : null;
-            if (slot == null || slot.parent == null)
+            const float LinkHeight = 60f;
+            const float GapBelowSlider = 18f;
+
+            RectTransform anchorRect = sfxSlider != null ? sfxSlider.transform as RectTransform
+                : resumeBtn != null ? resumeBtn.transform as RectTransform : null;
+            if (anchorRect == null || anchorRect.parent == null)
                 return null;
 
-            var go = new GameObject("PrivacyPolicyLink", typeof(RectTransform));
+            Rect area = anchorRect.rect;
+            float width = area.width * (xMax - xMin);
+            // Tâm ô tham chiếu theo toạ độ của parent (không phụ thuộc pivot/anchor của nó).
+            Vector2 center = (Vector2)anchorRect.localPosition + area.center;
+            float x = center.x + (xMin + xMax - 1f) * 0.5f * area.width;
+            float y = sfxSlider != null
+                ? center.y - area.height * 0.5f - GapBelowSlider - LinkHeight * 0.5f
+                : center.y;
+
+            var go = new GameObject(objectName, typeof(RectTransform));
             RectTransform rect = (RectTransform)go.transform;
-            rect.SetParent(slot.parent, false);
-            rect.anchorMin = slot.anchorMin;
-            rect.anchorMax = slot.anchorMax;
-            rect.pivot = slot.pivot;
-            rect.anchoredPosition = slot.anchoredPosition;
-            rect.sizeDelta = slot.sizeDelta;
+            rect.SetParent(anchorRect.parent, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(width, sfxSlider != null ? LinkHeight : area.height);
+            rect.localPosition = new Vector3(x, y, 0f);
             rect.localScale = Vector3.one;
 
             // Image trong suốt để cả vùng chữ nhận được chạm.
@@ -126,7 +146,7 @@ namespace GalaxyStrike.UI
             TMP_Text styleSource = GetComponentInChildren<TMP_Text>(true);
             if (styleSource != null && styleSource.font != null)
                 label.font = styleSource.font;
-            label.text = "<u>Privacy Policy</u>";
+            label.text = "<u>" + text + "</u>";
             label.fontSize = 32f;
             label.enableAutoSizing = true;
             label.fontSizeMin = 18f;
@@ -201,6 +221,18 @@ namespace GalaxyStrike.UI
         private void OnPrivacyPolicyClicked()
         {
             Application.OpenURL(PrivacyPolicyUrl);
+        }
+
+        /// <summary>Mở lại hộp thoại quyền riêng tư quảng cáo để người chơi đổi lựa chọn.</summary>
+        private void OnAdChoicesClicked()
+        {
+            GalaxyStrike.Ads.AdsConsentPrompt.Show(granted =>
+            {
+                if (GalaxyStrike.Ads.AdsService.Instance != null)
+                    GalaxyStrike.Ads.AdsService.Instance.SetConsent(granted);
+                else
+                    GalaxyStrike.Ads.AdsConsent.Set(granted);
+            });
         }
 
         private void OnMainMenuClicked()

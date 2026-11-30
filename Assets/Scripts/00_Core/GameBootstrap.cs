@@ -28,6 +28,7 @@ public static class GameBootstrap
         SingletonBehaviour<IapPurchaseService>.ResetStaticInstance();
         SingletonBehaviour<LeaderboardService>.ResetStaticInstance();
         SingletonBehaviour<CloudSaveService>.ResetStaticInstance();
+        SingletonBehaviour<GalaxyStrike.Ads.AdsService>.ResetStaticInstance();
         SingletonBehaviour<AudioManager>.ResetStaticInstance();
         SingletonBehaviour<PanelManager>.ResetStaticInstance();
 
@@ -55,6 +56,9 @@ public static class GameBootstrap
 
         // Cloud save: đồng bộ save qua Play Games Saved Games sau khi đăng nhập (chỉ Android).
         CloudSaveService.CreateIfMissing();
+
+        // Quảng cáo có thưởng (LevelPlay): hỏi quyền riêng tư lần đầu rồi khởi tạo SDK.
+        GalaxyStrike.Ads.AdsService.CreateIfMissing();
 
         // Âm thanh: giữ BGM xuyên Scene.
         AudioManager.CreateIfMissing();
