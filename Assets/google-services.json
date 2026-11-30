@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "299058156117",
+    "project_id": "galaxy-strike-512810",
+    "storage_bucket": "galaxy-strike-512810.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:299058156117:android:f6b9382025c03537c87adc",
+        "android_client_info": {
+          "package_name": "com.solostudio.galaxystrike"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJmcBp84RGficM8hq7mbZFkGUtIwk_cXU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

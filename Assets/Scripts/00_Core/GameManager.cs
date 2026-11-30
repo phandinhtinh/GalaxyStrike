@@ -137,6 +137,8 @@ public class GameManager : MonoBehaviour
         coins = SaveManager.Instance.Coins;
 
         UpdateUI();
+
+        GalaxyStrike.Telemetry.GameEvents.LevelStart(AnalyticsLevel, AnalyticsChallenge);
     }
 
     private void Update()
@@ -441,7 +443,19 @@ public class GameManager : MonoBehaviour
     /// <summary>
     /// Giá Coin của lần hồi sinh kế tiếp (lũy tiến theo số lần đã hồi trong màn).
     /// </summary>
-    public int NextReviveCost => reviveBaseCost + reviveCostStep * reviveCount;
+    public int NextReviveCost => ReviveBaseCost + ReviveCostStep * reviveCount;
+
+    // Remote Config (Firebase) có thể ghi đè giá/khiên hồi sinh; chưa có giá trị từ server thì dùng Inspector.
+    private int ReviveBaseCost => GalaxyStrike.Telemetry.FirebaseService.GetInt(
+        GalaxyStrike.Telemetry.FirebaseService.KeyReviveBaseCost, reviveBaseCost);
+    private int ReviveCostStep => GalaxyStrike.Telemetry.FirebaseService.GetInt(
+        GalaxyStrike.Telemetry.FirebaseService.KeyReviveCostStep, reviveCostStep);
+    private float ReviveShieldSeconds => GalaxyStrike.Telemetry.FirebaseService.GetFloat(
+        GalaxyStrike.Telemetry.FirebaseService.KeyReviveShieldSeconds, reviveShieldSeconds);
+
+    /// <summary>Số màn hiện tại (dùng cho Analytics).</summary>
+    private int AnalyticsLevel => LevelManager.Instance != null ? LevelManager.Instance.CurrentLevel : LevelManager.SavedLevel;
+    private bool AnalyticsChallenge => LevelManager.Instance != null && LevelManager.Instance.IsChallengeMode;
 
     /// <summary>
     /// Còn lượt hồi sinh miễn phí / không? Hiện cho phép tối đa 1 lần mỗi màn
@@ -477,7 +491,7 @@ public class GameManager : MonoBehaviour
     /// </summary>
     private bool OpenReviveOffer()
     {
-        if (PanelManager.Instance != null && PanelManager.Instance.TryShowReviveOffer(NextReviveCost, reviveShieldSeconds))
+        if (PanelManager.Instance != null && PanelManager.Instance.TryShowReviveOffer(NextReviveCost, ReviveShieldSeconds))
         {
             Time.timeScale = 0f;
             return true;
@@ -492,7 +506,7 @@ public class GameManager : MonoBehaviour
 
         // Hiện panel TRƯỚC rồi mới dừng thời gian: nếu panel không hiển thị được
         // thì tránh để game kẹt paused mà người chơi không bấm được gì.
-        panel.ShowRevive(NextReviveCost, reviveShieldSeconds);
+        panel.ShowRevive(NextReviveCost, ReviveShieldSeconds);
         Time.timeScale = 0f;
         return true;
     }
@@ -517,7 +531,10 @@ public class GameManager : MonoBehaviour
         // HUD coin hiển thị tổng ví thật sau khi trừ.
         SyncCoinsFromSave();
 
-        return ApplyRevive();
+        bool revived = ApplyRevive();
+        if (revived)
+            GalaxyStrike.Telemetry.GameEvents.Revive(AnalyticsLevel, "coins", cost);
+        return revived;
     }
 
     /// <summary>
@@ -546,6 +563,8 @@ public class GameManager : MonoBehaviour
 
             PlayerController downed = PlayerController.Instance;
             bool revived = rewarded && CanRevive && downed != null && downed.IsDowned && ApplyRevive();
+            if (revived)
+                GalaxyStrike.Telemetry.GameEvents.Revive(AnalyticsLevel, "ad", 0);
             onFinished?.Invoke(revived);
         });
     }
@@ -556,7 +575,7 @@ public class GameManager : MonoBehaviour
     private bool ApplyRevive()
     {
         PlayerController player = PlayerController.Instance;
-        if (player == null || !player.Revive(reviveShieldSeconds))
+        if (player == null || !player.Revive(ReviveShieldSeconds))
             return false;
 
         reviveCount++;
@@ -613,6 +632,8 @@ public class GameManager : MonoBehaviour
         SaveManager.Instance.ReportScore(score);
         SaveManager.Instance.FlushProgress();
         LeaderboardService.Instance?.SubmitProgress();
+
+        GalaxyStrike.Telemetry.GameEvents.LevelEnd(AnalyticsLevel, AnalyticsChallenge, false, score, enemiesDefeated, UsedRevive);
     }
 
     /// <summary>
@@ -622,6 +643,7 @@ public class GameManager : MonoBehaviour
     public void Victory()
     {
         isLevelWon = true;
+        GalaxyStrike.Telemetry.GameEvents.LevelEnd(AnalyticsLevel, AnalyticsChallenge, true, score, enemiesDefeated, UsedRevive);
 
         if (PanelManager.Instance != null)
         {

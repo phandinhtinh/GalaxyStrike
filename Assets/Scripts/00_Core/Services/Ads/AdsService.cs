@@ -94,6 +94,7 @@ namespace GalaxyStrike.Ads
         {
             AdsConsent.Set(granted);
             ApplyPrivacySettings();
+            GalaxyStrike.Telemetry.FirebaseService.ApplyConsent(granted);
             Initialize();
         }
 
@@ -331,6 +332,7 @@ namespace GalaxyStrike.Ads
                 return;
 
             Debug.Log($"[Ads] ILRD: {impressionData.AdNetwork} / {impressionData.AdFormat} / ${impressionData.Revenue}");
+            GalaxyStrike.Telemetry.GameEvents.AdImpression(impressionData);
         }
     }
 }
