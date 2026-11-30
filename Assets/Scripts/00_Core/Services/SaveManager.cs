@@ -369,6 +369,7 @@ namespace GalaxyStrike.Save
 
             try
             {
+                data.lastSavedUnixTime = UnixNow;
                 string json = JsonUtility.ToJson(data);
                 PlayerPrefs.SetString(PrefKey(SaveKey), SaveCrypto.Encrypt(json));
                 PlayerPrefs.Save();
@@ -379,6 +380,60 @@ namespace GalaxyStrike.Save
                 Debug.LogError($"[SaveManager] Lỗi khi lưu dữ liệu: {e.Message}");
                 return false;
             }
+        }
+
+        // =====================================================================
+        // CLOUD SAVE (CloudSaveService gọi)
+        // =====================================================================
+
+        /// <summary>
+        /// Bản save hiện tại dưới dạng chuỗi đã mã hóa + ký (giống hệt chuỗi ghi vào PlayerPrefs),
+        /// để bản trên cloud vẫn được chống chỉnh sửa như bản trên máy.
+        /// </summary>
+        public string ExportCloudBlob()
+        {
+            EnsureLoaded();
+            return SaveCrypto.Encrypt(JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Giải mã một blob cloud. Trả false nếu blob rỗng, bị sửa hoặc JSON hỏng.</summary>
+        internal static bool TryDecodeCloudBlob(string blob, out SaveData save)
+        {
+            save = null;
+            if (!SaveCrypto.TryDecrypt(blob, out string json))
+                return false;
+
+            try
+            {
+                save = JsonUtility.FromJson<SaveData>(json);
+                return save != null;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[SaveManager] Blob cloud không đọc được: {e.Message}");
+                save = null;
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Thay save trên máy bằng bản cloud. Giữ lại các giao dịch IAP đã xử lý ở cả hai bản
+        /// để Store gửi lại đơn cũ cũng không cộng thưởng lần nữa.
+        /// </summary>
+        public bool TryApplyCloudSave(SaveData cloud)
+        {
+            if (cloud == null)
+                return false;
+
+            EnsureLoaded();
+            CloudSaveMerge.MergeProcessedTransactions(cloud, data);
+
+            Normalize(cloud);
+            data = cloud;
+            ApplyEnergyRefill();
+            Flush();
+            NotifyChanged();
+            return true;
         }
 
         /// <summary>

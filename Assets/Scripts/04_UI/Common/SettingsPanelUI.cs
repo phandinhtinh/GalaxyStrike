@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using GalaxyStrike.UI.Loading;
@@ -24,8 +25,18 @@ namespace GalaxyStrike.UI
         [SerializeField] private Button mainMenuBtn;
         [SerializeField] private Button closeBtn;
 
+        [Header("--- Legal ---")]
+        [Tooltip("Nút mở trang Privacy Policy. Để trống thì tự dựng một link chữ ở chỗ nút Resume (ẩn ở HomeScene).")]
+        [SerializeField] private Button privacyPolicyBtn;
+
+        /// <summary>Trang chính sách quyền riêng tư (Play Console bắt buộc phải mở được từ trong game).</summary>
+        public const string PrivacyPolicyUrl = "https://phandinhtinh.github.io/GalaxyStrike/privacy-policy/";
+
         private void Awake()
         {
+            if (privacyPolicyBtn == null)
+                privacyPolicyBtn = BuildPrivacyPolicyLink();
+
             RegisterEvents();
         }
 
@@ -50,6 +61,7 @@ namespace GalaxyStrike.UI
             if (closeBtn != null) closeBtn.onClick.AddListener(ClosePanel);
             if (resumeBtn != null) resumeBtn.onClick.AddListener(OnResumeClicked);
             if (mainMenuBtn != null) mainMenuBtn.onClick.AddListener(OnMainMenuClicked);
+            if (privacyPolicyBtn != null) privacyPolicyBtn.onClick.AddListener(OnPrivacyPolicyClicked);
         }
 
         public void SyncUIWithSavedSettings()
@@ -73,6 +85,59 @@ namespace GalaxyStrike.UI
 
             if (resumeBtn != null) resumeBtn.gameObject.SetActive(isInGameplay);
             if (mainMenuBtn != null) mainMenuBtn.gameObject.SetActive(isInGameplay);
+
+            // Chỉ hiện ở menu chính; trong trận, chỗ này là nút Resume.
+            if (privacyPolicyBtn != null) privacyPolicyBtn.gameObject.SetActive(!isInGameplay);
+        }
+
+        /// <summary>
+        /// Dựng link chữ "Privacy Policy" đúng vị trí và kích thước nút Resume,
+        /// dùng font của chữ có sẵn trong panel để hợp phong cách.
+        /// </summary>
+        private Button BuildPrivacyPolicyLink()
+        {
+            RectTransform slot = resumeBtn != null ? resumeBtn.transform as RectTransform : null;
+            if (slot == null || slot.parent == null)
+                return null;
+
+            var go = new GameObject("PrivacyPolicyLink", typeof(RectTransform));
+            RectTransform rect = (RectTransform)go.transform;
+            rect.SetParent(slot.parent, false);
+            rect.anchorMin = slot.anchorMin;
+            rect.anchorMax = slot.anchorMax;
+            rect.pivot = slot.pivot;
+            rect.anchoredPosition = slot.anchoredPosition;
+            rect.sizeDelta = slot.sizeDelta;
+            rect.localScale = Vector3.one;
+
+            // Image trong suốt để cả vùng chữ nhận được chạm.
+            Image hit = go.AddComponent<Image>();
+            hit.color = new Color(0f, 0f, 0f, 0f);
+
+            var labelGo = new GameObject("Label", typeof(RectTransform));
+            RectTransform labelRect = (RectTransform)labelGo.transform;
+            labelRect.SetParent(rect, false);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+
+            TextMeshProUGUI label = labelGo.AddComponent<TextMeshProUGUI>();
+            TMP_Text styleSource = GetComponentInChildren<TMP_Text>(true);
+            if (styleSource != null && styleSource.font != null)
+                label.font = styleSource.font;
+            label.text = "<u>Privacy Policy</u>";
+            label.fontSize = 32f;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 18f;
+            label.fontSizeMax = 32f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(0.55f, 0.85f, 1f, 1f);
+            label.raycastTarget = false;
+
+            Button button = go.AddComponent<Button>();
+            button.targetGraphic = hit;
+            return button;
         }
 
         #region UI Event Callbacks
@@ -131,6 +196,11 @@ namespace GalaxyStrike.UI
                 Time.timeScale = 1f;
                 gameObject.SetActive(false);
             }
+        }
+
+        private void OnPrivacyPolicyClicked()
+        {
+            Application.OpenURL(PrivacyPolicyUrl);
         }
 
         private void OnMainMenuClicked()

@@ -27,6 +27,7 @@ public static class GameBootstrap
         SingletonBehaviour<SaveManager>.ResetStaticInstance();
         SingletonBehaviour<IapPurchaseService>.ResetStaticInstance();
         SingletonBehaviour<LeaderboardService>.ResetStaticInstance();
+        SingletonBehaviour<CloudSaveService>.ResetStaticInstance();
         SingletonBehaviour<AudioManager>.ResetStaticInstance();
         SingletonBehaviour<PanelManager>.ResetStaticInstance();
 
@@ -51,6 +52,9 @@ public static class GameBootstrap
 
         // Bảng xếp hạng: tự đăng nhập Play Games (nếu đã cấu hình), nếu không thì chạy offline.
         LeaderboardService.CreateIfMissing();
+
+        // Cloud save: đồng bộ save qua Play Games Saved Games sau khi đăng nhập (chỉ Android).
+        CloudSaveService.CreateIfMissing();
 
         // Âm thanh: giữ BGM xuyên Scene.
         AudioManager.CreateIfMissing();

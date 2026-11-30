@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   config:
     webClientId: 
-    highScoreLeaderboardId: 
-    highestLevelLeaderboardId: 
-    totalKillsLeaderboardId: 
+    highScoreLeaderboardId: CgkI1aSFitoIEAIQAA
+    highestLevelLeaderboardId: CgkI1aSFitoIEAIQAQ
+    totalKillsLeaderboardId: CgkI1aSFitoIEAIQAg
     autoSignIn: 1
     maxEntries: 20

@@ -101,6 +101,9 @@ namespace GalaxyStrike.Save
         /// <summary>Thời điểm (Unix giây UTC) bắt đầu tính nhịp hồi năng lượng.</summary>
         public long lastEnergyRefillUnixTime;
 
+        /// <summary>Lần ghi save gần nhất (Unix giây UTC). Dùng để so bản trên máy với bản cloud.</summary>
+        public long lastSavedUnixTime;
+
         public bool HasShip(int index)
         {
             return unlockedShipIndices != null && unlockedShipIndices.Contains(index);
