@@ -57,35 +57,54 @@
   for how Unity LevelPlay handles this data. You can reset your advertising ID or opt out of personalized ads in your
   Android device settings (Settings → Google → Ads, or Settings → Privacy → Ads, depending on the device).</p>
 
-  <h2>5. Summary of third parties</h2>
+  <h2>5. Analytics, crash reports and notifications (Google Firebase)</h2>
+  <p>The Game uses Google Firebase to understand how the Game is played, fix problems and send optional notifications:</p>
+  <ul>
+    <li><strong>Firebase Analytics</strong>: game events such as starting and finishing a stage, score, enemies destroyed,
+      revives, ads watched and the ad revenue they generate, together with device information (model, OS version, language,
+      country) and an app instance ID. If you choose "Non-personalized only" for ads, this data is not used for ad
+      personalization.</li>
+    <li><strong>Firebase Crashlytics</strong>: crash reports and error logs with device and app state at the time of the crash.</li>
+    <li><strong>Firebase Remote Config</strong>: downloads game settings (for example the cost of a revive) using an installation ID.</li>
+    <li><strong>Firebase Cloud Messaging</strong>: a device token used to send notifications. On Android 13 and newer the Game asks
+      for permission first; you can turn notifications off at any time in Android settings.</li>
+  </ul>
+  <p>This data is processed by Google under the <a href="https://firebase.google.com/support/privacy">Firebase privacy information</a>
+  and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. It is not used to identify you by name.</p>
+
+  <h2>6. Summary of third parties</h2>
   <table>
     <tr><th>Service</th><th>Purpose</th><th>Data</th></tr>
     <tr><td>Google Play Games Services</td><td>Sign-in, leaderboards, cloud save</td><td>Player ID, display name, scores, save file</td></tr>
     <tr><td>Google Play Billing</td><td>In-app purchases</td><td>Purchase and transaction records</td></tr>
     <tr><td>Unity LevelPlay and its ad network partners</td><td>Rewarded ads</td><td>Advertising ID, device info, IP address, ad interactions</td></tr>
+    <tr><td>Google Firebase</td><td>Analytics, crash reports, remote settings, notifications</td><td>App instance and installation IDs, game events, device info, crash logs, notification token</td></tr>
   </table>
 
-  <h2>6. Children</h2>
+  <h2>7. Children</h2>
   <p>The Game is intended for players aged 13 and over and is not directed to children under 13.
   We do not knowingly collect personal information from children under 13.</p>
 
-  <h2>7. Security and retention</h2>
-  <p>Save data is encrypted and signed on your device and in cloud save. Data sent to Google and Unity is sent over encrypted
+  <h2>8. Security and retention</h2>
+  <p>Save data is encrypted and signed on your device and in cloud save. Data sent to Google (including Firebase) and Unity is sent over encrypted
   connections (HTTPS). Local data is kept until you uninstall the Game or clear its data; cloud save data is kept in your
   Google account until you delete it.</p>
 
-  <h2>8. Your choices and deletion</h2>
+  <h2>9. Your choices and deletion</h2>
   <ul>
     <li>Delete local data: uninstall the Game or clear its storage in Android settings.</li>
     <li>Delete cloud save and Play Games data: open the Google Play Games app → Settings → Delete Play Games account &amp; data,
       or manage it from your Google account.</li>
-    <li>Limit ad tracking: reset or delete your advertising ID in Android settings.</li>
+    <li>Limit ad tracking: reset or delete your advertising ID in Android settings, or choose "Non-personalized only" in
+      the Game's Settings → Ad Choices.</li>
+    <li>Analytics and crash data are kept by Firebase for a limited period (Google Analytics data retention is 2 months by
+      default; Crashlytics keeps crash reports for 90 days). To ask for this data to be deleted, contact us (section 11).</li>
   </ul>
 
-  <h2>9. Changes</h2>
+  <h2>10. Changes</h2>
   <p>We may update this policy when the Game changes. The "Last updated" date above shows the latest version.</p>
 
-  <h2>10. Contact</h2>
+  <h2>11. Contact</h2>
   <p>Questions about this policy: <a href="mailto:phandinhtinh46@gmail.com">phandinhtinh46@gmail.com</a></p>
 </main>
 </body>
