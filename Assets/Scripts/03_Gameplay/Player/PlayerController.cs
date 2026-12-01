@@ -325,7 +325,7 @@ public class PlayerController : MonoBehaviour
     }
 
     /// <summary>
-    /// Äá»•i toáº¡ Ä‘á»™ ngÃ³n tay sang vá»‹ trÃ­ tÃ u, cá»™ng thÃªm Ä‘á»™ lá»‡ch dá»c Ä‘á»ƒ ngÃ³n tay khÃ´ng che tÃ u.
+    /// Đổi toạ độ ngón tay sang vị trí tàu, cộng thêm độ lệch dọc để ngón tay không che tàu.
     /// </summary>
     private Vector3 ScreenPointerToShipPosition(Vector3 screenPosition)
     {
@@ -350,7 +350,7 @@ public class PlayerController : MonoBehaviour
         return world;
     }
 
-    /// <summary>Giá»¯ tÃ u trong vÃ¹ng chÆ¡i há»£p lá»‡.</summary>
+    /// <summary>Giữ tàu trong vùng chơi hợp lệ.</summary>
     private Vector3 ClampToPlayArea(Vector3 position)
     {
         position.x = Mathf.Clamp(position.x, minMoveX, maxMoveX);

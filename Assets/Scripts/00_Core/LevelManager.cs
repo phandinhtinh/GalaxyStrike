@@ -317,10 +317,10 @@ public class LevelManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Dá»±ng danh sÃ¡ch Wave theo 3 nhÃ³m cá»§a Galaxy Shooter.
+    /// Dựng danh sách Wave theo 3 nhóm của Galaxy Shooter.
     ///
-    /// Nhá»‹p Ä‘á»™: Warm-up (Top Cascade + Snake) â†’ Giá»¯a vÃ¡n (Side-Flank, Pincer Cross, Drop &amp; Anchor)
-    ///          â†’ Cao trÃ o (Bottom Ambush, Kamikaze, Warp-in) â†’ Boss.
+    /// Nhịp độ: Warm-up (Top Cascade + Snake) → Giữa ván (Side-Flank, Pincer Cross, Drop &amp; Anchor)
+    ///          → Cao trào (Bottom Ambush, Kamikaze, Warp-in) → Boss.
     /// </summary>
     private List<EnemySpawner.WaveConfig> BuildWavesForLevel(int lvl, int zone)
     {

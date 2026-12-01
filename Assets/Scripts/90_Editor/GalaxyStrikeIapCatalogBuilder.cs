@@ -2,19 +2,19 @@
 using UnityEngine;
 
 /// <summary>
-/// Táº¡o asset catalog IAP báº±ng menu, Ä‘á»ƒ Product ID khá»›p chÃ­nh xÃ¡c vá»›i Play Console
-/// mÃ  khÃ´ng pháº£i nháº­p tay 6 láº§n trong Inspector.
+/// Tạo asset catalog IAP bằng menu, để Product ID khớp chính xác với Play Console
+/// mà không phải nhập tay 6 lần trong Inspector.
 ///
-/// CÃ¡ch dÃ¹ng: menu "Galaxy Strike/Giai Ä‘oáº¡n 4 - Táº¡o IAP Catalog".
-/// Sau khi táº¡o: Ä‘á»•i applicationIdentifier trong ProjectSettings (Giai Ä‘oáº¡n 5)
-/// rá»“i sá»­a Product ID cho khá»›p package name tháº­t.
+/// Cách dùng: menu "Galaxy Strike/Giai đoạn 4 - Tạo IAP Catalog".
+/// Sau khi tạo: đổi applicationIdentifier trong ProjectSettings (Giai đoạn 5)
+/// rồi sửa Product ID cho khớp package name thật.
 /// </summary>
 public static class GalaxyStrikeIapCatalogBuilder
 {
 [UnityEditor.MenuItem("Galaxy Strike/Phase 4 - Create IAP Catalog", priority = 2)]
     public static void CreateCatalogAsset()
     {
-        // Bundle ID hiá»‡n táº¡i váº«n lÃ  DefaultCompany -> dÃ¹ng prefix táº¡m, sáº½ Ä‘á»•i á»Ÿ Giai Ä‘oáº¡n 5.
+        // Bundle ID hiện tại vẫn là DefaultCompany -> dùng prefix tạm, sẽ đổi ở Giai đoạn 5.
         const string prefix = "com.solostudio.galaxystrike";
 
         var asset = ScriptableObject.CreateInstance<GalaxyStrike.IAP.IapCatalogAsset>();
