@@ -44,6 +44,8 @@ public static class EnemyArsenalBuilder
                 try
                 {
                     root.tag = "EnemyBullet";
+                    int bulletLayer = LayerMask.NameToLayer("EnemyBullet");
+                    if (bulletLayer >= 0) root.layer = bulletLayer;
                     var rb = root.AddComponent<Rigidbody2D>();
                     rb.bodyType = RigidbodyType2D.Kinematic;
                     rb.gravityScale = 0f;

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6099029130549077327}
   - component: {fileID: 5249460095531516909}
   - component: {fileID: 1457904306946233003}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_Swarmer
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_Swarmer
-  hitColor: {r: 0.501961, g: 1.000000, b: 0.760784, a: 1}
+  health: 2
+  scoreValue: 150
+  coinValue: 1
+  hitColor: {r: 0.501961, g: 1, b: 0.760784, a: 1}
   hitSparkCount: 7
   hitScale: 0.95
   hitSpread: 150
   hitPulse: 0
-  health: 2
-  scoreValue: 150
-  coinValue: 1
   canShoot: 1
   bulletPrefab: {fileID: 3423110251737514816, guid: 5fa6bad08c3f7a74cb463c38de5e2d10, type: 3}
   fireRate: 2.8

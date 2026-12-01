@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 7566002071999807762}
   - component: {fileID: 131776571834136698}
   - component: {fileID: 2250540033344759640}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_TwinCannon
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_TwinCannon
-  hitColor: {r: 1.000000, g: 0.839216, b: 0.360784, a: 1}
+  health: 4
+  scoreValue: 150
+  coinValue: 5
+  hitColor: {r: 1, g: 0.839216, b: 0.360784, a: 1}
   hitSparkCount: 10
   hitScale: 1.12
   hitSpread: 70
   hitPulse: 0
-  health: 4
-  scoreValue: 150
-  coinValue: 5
   canShoot: 1
   bulletPrefab: {fileID: 3623086186958953348, guid: 80d17350d2c50f64781b43679c232531, type: 3}
   fireRate: 2.7

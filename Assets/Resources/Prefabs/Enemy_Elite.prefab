@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1742378443474203445}
   - component: {fileID: 8161775021216860813}
   - component: {fileID: 7300741166759099565}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_Elite
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_Elite
-  hitColor: {r: 0.737255, g: 0.541176, b: 1.000000, a: 1}
+  health: 12
+  scoreValue: 1200
+  coinValue: 8
+  hitColor: {r: 0.737255, g: 0.541176, b: 1, a: 1}
   hitSparkCount: 10
   hitScale: 1.1
   hitSpread: 150
   hitPulse: 1
-  health: 12
-  scoreValue: 1200
-  coinValue: 8
   canShoot: 1
   bulletPrefab: {fileID: 72680869857399421, guid: 4f816c8ff85c3694ba9c33889f7d658d, type: 3}
   fireRate: 2.3

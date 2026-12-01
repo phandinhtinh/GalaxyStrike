@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8486105772519267268}
   - component: {fileID: 8552857268423768382}
   - component: {fileID: 3724789424426424502}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_MissileShip_03
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}
@@ -128,7 +128,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3165604947812975886}
   - component: {fileID: 663980680507310483}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1478434422485197916}
   - component: {fileID: 901265355757823295}
   - component: {fileID: 6187624233605416919}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_ShieldUnit
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_ShieldUnit
-  hitColor: {r: 0.392157, g: 0.894118, b: 1.000000, a: 1}
+  health: 5
+  scoreValue: 150
+  coinValue: 5
+  hitColor: {r: 0.392157, g: 0.894118, b: 1, a: 1}
   hitSparkCount: 6
   hitScale: 1.05
   hitSpread: 160
   hitPulse: 1
-  health: 5
-  scoreValue: 150
-  coinValue: 5
   canShoot: 1
   bulletPrefab: {fileID: 3059171177244202162, guid: 843eb035c7a17e645a9da3ffcb34c297, type: 3}
   fireRate: 3.2

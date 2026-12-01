@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7202278220367595784}
   - component: {fileID: 1766845397671905494}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 5797846271922730104}
   - component: {fileID: 3311312049175858171}
   - component: {fileID: 6898520469362879850}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_Swarmer_03
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}

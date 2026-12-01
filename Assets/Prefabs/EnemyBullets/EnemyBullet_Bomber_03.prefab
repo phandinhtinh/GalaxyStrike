@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2273047333339678516}
   - component: {fileID: 1418297525092613947}
   - component: {fileID: 7808944680157347464}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_Bomber_03
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}
@@ -128,7 +128,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6525514414728146222}
   - component: {fileID: 7092139720549135612}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}

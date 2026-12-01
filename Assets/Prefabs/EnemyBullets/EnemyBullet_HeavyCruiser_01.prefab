@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4942113730685296431}
   - component: {fileID: 4029616731897060237}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 5809043329222332706}
   - component: {fileID: 4627633748432402865}
   - component: {fileID: 269799243046742767}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_HeavyCruiser_01
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}

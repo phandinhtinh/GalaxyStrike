@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8009570682613529663}
   - component: {fileID: 73159941006176193}
   - component: {fileID: 8445307344607164117}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_Mine_01
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}
@@ -127,7 +127,7 @@ GameObject:
   m_Component:
   - component: {fileID: 419724534774026060}
   - component: {fileID: 6036164900328754693}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}

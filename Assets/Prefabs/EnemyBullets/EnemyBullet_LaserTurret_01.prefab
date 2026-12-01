@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 646816154121968649}
   - component: {fileID: 8567111882344619569}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 4377664976274498970}
   - component: {fileID: 6833641379131639167}
   - component: {fileID: 8452521559743444693}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_LaserTurret_01
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}

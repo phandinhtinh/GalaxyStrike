@@ -69,8 +69,8 @@ public static class GameBootstrap
 
         // PanelManager gắn trong GameScene (cần reference tới panel) nên KHÔNG tự tạo ở đây.
 
-        // Khung hình ổn định cho Android và chặn màn hình tự tắt khi chơi.
-        Application.targetFrameRate = 60;
+        // FPS: 60 khi chơi / khi đang chạm, 30 ở menu lúc đứng yên. Chặn màn hình tự tắt.
+        FrameRateGovernor.Create();
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
     }
 }

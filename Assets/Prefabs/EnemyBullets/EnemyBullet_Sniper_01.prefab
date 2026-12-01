@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8030941822207024742}
   - component: {fileID: 7753111503735402970}
   - component: {fileID: 5673733694460446819}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_Sniper_01
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}
@@ -128,7 +128,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1260820307725303551}
   - component: {fileID: 8565347771481493495}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}

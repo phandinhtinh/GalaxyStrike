@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 2785570516327825582}
   - component: {fileID: 2806027004584642247}
   - component: {fileID: 8217526703474666208}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_AlienBoss
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_AlienBoss
-  hitColor: {r: 0.517647, g: 1.000000, b: 0.447059, a: 1}
+  health: 180
+  scoreValue: 2000
+  coinValue: 50
+  hitColor: {r: 0.517647, g: 1, b: 0.447059, a: 1}
   hitSparkCount: 12
   hitScale: 1.25
   hitSpread: 180
   hitPulse: 1
-  health: 180
-  scoreValue: 2000
-  coinValue: 50
   canShoot: 1
   bulletPrefab: {fileID: 705367797035624393, guid: 6ede918d2af0b79459c5902210b030b9, type: 3}
   fireRate: 2.3

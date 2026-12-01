@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 792276321995955649}
   - component: {fileID: 301331917067751409}
   - component: {fileID: 5410762885990257435}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_Wasp
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_Wasp
-  hitColor: {r: 0.894118, g: 1.000000, b: 0.396078, a: 1}
-  hitSparkCount: 8
-  hitScale: 1.0
-  hitSpread: 55
-  hitPulse: 0
   health: 2
   scoreValue: 150
   coinValue: 1
+  hitColor: {r: 0.894118, g: 1, b: 0.396078, a: 1}
+  hitSparkCount: 8
+  hitScale: 1
+  hitSpread: 55
+  hitPulse: 0
   canShoot: 1
   bulletPrefab: {fileID: 2607683387736331655, guid: 664fc3d090a85054589bc5aca2c41fad, type: 3}
   fireRate: 2.4

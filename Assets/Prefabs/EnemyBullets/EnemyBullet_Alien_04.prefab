@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3968186293326153380}
   - component: {fileID: 5860505966871381112}
   - component: {fileID: 6802175316551328167}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_Alien_04
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}
@@ -127,7 +127,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2808664177814165905}
   - component: {fileID: 1817792081287651487}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}

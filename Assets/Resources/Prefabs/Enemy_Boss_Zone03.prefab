@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1742378443474203445}
   - component: {fileID: 8161775021216860813}
   - component: {fileID: 7300741166759099565}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_Boss_Zone03
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_Boss_Zone03
-  hitColor: {r: 0.717647, g: 0.541176, b: 1.000000, a: 1}
+  health: 84
+  scoreValue: 6000
+  coinValue: 50
+  hitColor: {r: 0.717647, g: 0.541176, b: 1, a: 1}
   hitSparkCount: 12
   hitScale: 1.3
   hitSpread: 160
   hitPulse: 1
-  health: 84
-  scoreValue: 6000
-  coinValue: 50
   canShoot: 1
   bulletPrefab: {fileID: 3652022683240706603, guid: 1b3416d41b554ea4e812affe156a82c6, type: 3}
   fireRate: 2.2

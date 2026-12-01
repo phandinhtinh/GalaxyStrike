@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1742378443474203445}
   - component: {fileID: 8161775021216860813}
   - component: {fileID: 7300741166759099565}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_Scout
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_Scout
-  hitColor: {r: 1.000000, g: 0.819608, b: 0.541176, a: 1}
-  hitSparkCount: 8
-  hitScale: 1.0
-  hitSpread: 65
-  hitPulse: 0
   health: 1
   scoreValue: 100
   coinValue: 1
+  hitColor: {r: 1, g: 0.819608, b: 0.541176, a: 1}
+  hitSparkCount: 8
+  hitScale: 1
+  hitSpread: 65
+  hitPulse: 0
   canShoot: 1
   bulletPrefab: {fileID: 942906759128264393, guid: bf1d13c8a7e6e3d45a6a77a3a4b3e5e1, type: 3}
   fireRate: 2.6

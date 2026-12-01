@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2855630892150179849}
   - component: {fileID: 3080923785303269858}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 348262801342965632}
   - component: {fileID: 6850017421880656834}
   - component: {fileID: 5633375058251071782}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_ShieldUnit_01
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}

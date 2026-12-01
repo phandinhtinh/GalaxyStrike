@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 863243516079311851}
   - component: {fileID: 4298118404990150496}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 8857905847648551931}
   - component: {fileID: 533305603913442256}
   - component: {fileID: 1428977960932805432}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_DroneFighter_04
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}

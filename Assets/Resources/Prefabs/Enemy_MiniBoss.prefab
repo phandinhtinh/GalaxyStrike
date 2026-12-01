@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1742378443474203445}
   - component: {fileID: 8161775021216860813}
   - component: {fileID: 7300741166759099565}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_MiniBoss
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -170,14 +170,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyName: Enemy_MiniBoss
-  hitColor: {r: 1.000000, g: 0.635294, b: 0.298039, a: 1}
+  health: 30
+  scoreValue: 3000
+  coinValue: 20
+  hitColor: {r: 1, g: 0.635294, b: 0.298039, a: 1}
   hitSparkCount: 11
   hitScale: 1.15
   hitSpread: 150
   hitPulse: 1
-  health: 30
-  scoreValue: 3000
-  coinValue: 20
   canShoot: 1
   bulletPrefab: {fileID: 1680305496871506414, guid: 4bad8a7102fead247901a9be558f1291, type: 3}
   fireRate: 2.1

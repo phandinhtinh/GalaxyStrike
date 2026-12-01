@@ -99,9 +99,12 @@ public class PlayerEquipment : MonoBehaviour
     private void Awake()
     {
         // Bộ lọc va chạm cho phép dò cả collider trigger (dùng cho nam châm hút vật phẩm).
+        // Chỉ quét layer Pickup (coin/power-up) thay vì mọi collider (đạn, quái...).
+        int pickupLayer = LayerMask.NameToLayer("Pickup");
         pickupContactFilter = new ContactFilter2D
         {
-            useLayerMask = false,
+            useLayerMask = pickupLayer >= 0,
+            layerMask = pickupLayer >= 0 ? 1 << pickupLayer : ~0,
             useTriggers = true
         };
 

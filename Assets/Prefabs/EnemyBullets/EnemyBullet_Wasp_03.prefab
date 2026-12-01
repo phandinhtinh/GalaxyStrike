@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6571269638504464890}
   - component: {fileID: 321669545798623921}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 2052266767753064467}
   - component: {fileID: 9173703672426841133}
   - component: {fileID: 8746935259918544465}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: EnemyBullet_Wasp_03
   m_TagString: EnemyBullet
   m_Icon: {fileID: 0}
