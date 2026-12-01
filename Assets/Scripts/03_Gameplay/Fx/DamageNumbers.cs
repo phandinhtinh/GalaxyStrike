@@ -138,7 +138,8 @@ public sealed class DamageNumbers : MonoBehaviour
 
     private static void Apply(Label label)
     {
-        label.text.text = label.value.ToString();
+        label.text.SetText("{0}", label.value);
+        label.text.fontSize = BaseFontSize * (label.kill ? 1.3f : 1f);
         label.text.color = label.kill ? KillColor : label.value >= 5 ? HeavyColor : NormalColor;
     }
 
@@ -168,8 +169,8 @@ public sealed class DamageNumbers : MonoBehaviour
             float rise = 1f - (1f - t) * (1f - t);
             label.transform.position = label.origin + new Vector3(0f, rise * RiseDistance, 0f);
 
-            float size = BaseFontSize * (label.kill ? 1.3f : 1f) * (1f + 0.35f * label.pop);
-            label.text.fontSize = size;
+            // Scale transform thay vì đổi fontSize: đổi fontSize bắt TMP dựng lại mesh mỗi frame.
+            label.transform.localScale = Vector3.one * (1f + 0.35f * label.pop);
 
             Color c = label.text.color;
             c.a = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;

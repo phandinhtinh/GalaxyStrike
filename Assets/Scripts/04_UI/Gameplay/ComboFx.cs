@@ -135,7 +135,8 @@ public sealed class ComboFx : MonoBehaviour
     private void Update()
     {
         float dt = Time.deltaTime;
-        if (dt <= 0f)
+        // Nghỉ hẳn (không combo, đã ẩn, hết nảy): không ghi UI để Canvas khỏi rebuild.
+        if (dt <= 0f || (combo == 0 && pop <= 0f && group.alpha <= 0f))
             return;
 
         pop = Mathf.MoveTowards(pop, 0f, dt * 5f);

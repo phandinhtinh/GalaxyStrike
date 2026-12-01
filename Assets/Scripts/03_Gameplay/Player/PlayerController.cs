@@ -680,13 +680,14 @@ public class PlayerController : MonoBehaviour
             float elapsed = 0f;
             float blinkInterval = 0.1f;
             Color originalColor = spriteRenderer.color;
+            var blinkWait = new WaitForSeconds(blinkInterval);
 
             while (elapsed < invulnerabilityDuration)
             {
                 spriteRenderer.color = new Color(originalColor.r, originalColor.g, originalColor.b, 0.25f);
-                yield return new WaitForSeconds(blinkInterval);
+                yield return blinkWait;
                 spriteRenderer.color = originalColor;
-                yield return new WaitForSeconds(blinkInterval);
+                yield return blinkWait;
                 elapsed += blinkInterval * 2f;
             }
 

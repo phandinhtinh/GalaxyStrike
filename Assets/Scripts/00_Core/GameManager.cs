@@ -29,8 +29,9 @@ public class GameManager : MonoBehaviour
     public int totalStageHP = 16;
     public int currentStageHP = 16;
 
-    /// <summary>Khung Coin trên HUD (cha của text Coin) — đích bay của hiệu ứng coin khi thắng màn.</summary>
-    public RectTransform HudCoinBar => coinText != null ? coinText.transform.parent as RectTransform : null;
+    /// <summary>Text Coin / Kills trên HUD — đích bay của hiệu ứng khi thắng màn.</summary>
+    public TMP_Text HudCoinText => coinText;
+    public TMP_Text HudKillText => levelProgressText;
 
     private bool isLevelWon = false;
     private bool isGameOver = false;
@@ -398,7 +399,7 @@ public class GameManager : MonoBehaviour
     /// </summary>
     private void UpdateUI()
     {
-        if (scoreText != null) scoreText.text = "SCORE: " + score;
+        if (scoreText != null) scoreText.SetText("SCORE: {0}", score);
         if (coinText != null) coinText.text = coins.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
         if (levelProgressText != null) levelProgressText.text = enemiesDefeated.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
     }

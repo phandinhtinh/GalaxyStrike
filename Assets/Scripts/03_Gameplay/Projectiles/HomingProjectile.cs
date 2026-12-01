@@ -5,7 +5,7 @@
 /// Tìm Enemy gần nhất khi phóng hoặc mất mục tiêu và bẻ lái mỗi khung hình.
 /// Chỉ dùng khi người chơi đã mua "HOMING ROCKET" trong Shop.
 /// </summary>
-public class HomingProjectile : MonoBehaviour
+public class HomingProjectile : MonoBehaviour, IPoolable
 {
     [Header("Homing")]
     [SerializeField] private float speed = 11f;
@@ -25,6 +25,19 @@ public class HomingProjectile : MonoBehaviour
         AcquireTarget();
     }
 
+    /// <summary>Lấy ra từ pool: reset trạng thái của lượt bay trước.</summary>
+    public void OnSpawned()
+    {
+        age = 0f;
+        currentTarget = null;
+        retargetCooldown = 0f;
+    }
+
+    public void OnDespawned()
+    {
+        currentTarget = null;
+    }
+
     /// <summary>
     /// Mỗi frame: tự huỷ khi hết lifetime; nếu mất mục tiêu thì thử tìm lại mỗi 0.25s
     /// (tránh scan mỗi frame); có mục tiêu thì bẻ lái dần về phía nó rồi bay tới.
@@ -36,7 +49,7 @@ public class HomingProjectile : MonoBehaviour
 
         if (age >= lifetime)
         {
-            Destroy(gameObject);
+            BulletPool.Release(gameObject);
             return;
         }
 
@@ -106,6 +119,6 @@ public class HomingProjectile : MonoBehaviour
         if (enemy != null)
             enemy.TakeDamage(damage, collision.ClosestPoint(transform.position));
 
-        Destroy(gameObject);
+        BulletPool.Release(gameObject);
     }
 }

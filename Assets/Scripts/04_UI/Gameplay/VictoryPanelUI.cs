@@ -31,7 +31,7 @@ public class VictoryPanelUI : MonoBehaviour
     [SerializeField] private VictoryCelebration celebration;
     private Coroutine popInRoutine;
     private bool transitionStarted;
-    private CoinFlyEffect coinFly;
+    private CoinFlyEffect coinFly, killFly;
     private VictoryStars stars;
 
     private void Awake()
@@ -144,6 +144,7 @@ public class VictoryPanelUI : MonoBehaviour
 
         PlayStars();
         PlayCoinFly(coins);
+        PlayKillFly(enemiesDefeated);
     }
 
     /// <summary>Đánh giá 1–3 sao theo lượng giáp còn lại khi qua màn (hồi sinh -> 1 sao).</summary>
@@ -193,18 +194,34 @@ public class VictoryPanelUI : MonoBehaviour
     private void PlayCoinFly(int rewardCoins)
     {
         GameManager gm = GameManager.Instance;
-        RectTransform hudCoinBar = gm != null ? gm.HudCoinBar : null;
-        if (rewardCoins <= 0 || hudCoinBar == null || coinText == null)
+        TMP_Text hudCoinText = gm != null ? gm.HudCoinText : null;
+        if (rewardCoins <= 0 || hudCoinText == null || coinText == null)
             return;
 
-        if (coinFly == null && !TryGetComponent(out coinFly))
+        if (coinFly == null && (!TryGetComponent(out coinFly) || coinFly == killFly))
             coinFly = gameObject.AddComponent<CoinFlyEffect>();
 
         RectTransform source = coinText.transform.parent as RectTransform ?? coinText.rectTransform;
         int total = GalaxyStrike.Save.SaveManager.Instance != null
             ? GalaxyStrike.Save.SaveManager.Instance.Coins
             : gm.coins;
-        coinFly.Play(hudCoinBar, source, (RectTransform)transform, total, rewardCoins);
+        coinFly.Play(hudCoinText, source, (RectTransform)transform, total, rewardCoins);
+    }
+
+    /// <summary>Icon Kills văng ra từ ô KILLS rồi bay về khung Kills trên HUD, đếm từ 0 lên số quái đã hạ.</summary>
+    private void PlayKillFly(int kills)
+    {
+        GameManager gm = GameManager.Instance;
+        TMP_Text hudKillText = gm != null ? gm.HudKillText : null;
+        if (kills <= 0 || hudKillText == null || enemiesText == null)
+            return;
+
+        if (killFly == null)
+            killFly = gameObject.AddComponent<CoinFlyEffect>();
+
+        RectTransform source = enemiesText.transform.parent as RectTransform ?? enemiesText.rectTransform;
+        // Chậm hơn coin một nhịp để hai đợt bay không chồng tiếng.
+        killFly.Play(hudKillText, source, (RectTransform)transform, kills, kills, 0.5f);
     }
 
     private void OnDisable()

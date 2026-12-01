@@ -57,12 +57,15 @@ public partial class Enemy
     /// Hiệu ứng trúng đạn: chớp màu riêng của Enemy trong 0.08 giây rồi trả lại
     /// màu gốc (nếu quái chưa chết).
     /// </summary>
+    private static GameObject fallbackPowerUpPrefab;
+    private static readonly WaitForSeconds FlashWait = new WaitForSeconds(0.08f);
+
     private IEnumerator DamageFlashRoutine()
     {
         if (spriteRenderer != null)
         {
             spriteRenderer.color = Color.Lerp(originalColor, hitColor, 0.65f);
-            yield return new WaitForSeconds(0.08f);
+            yield return FlashWait;
             if (!isDead && spriteRenderer != null)
                 spriteRenderer.color = originalColor;
         }
@@ -192,7 +195,11 @@ public partial class Enemy
 
         GameObject prefabToSpawn = bulletUpgradePrefab;
         if (prefabToSpawn == null)
-            prefabToSpawn = Resources.Load<GameObject>("Prefabs/PowerUp_Bullet");
+        {
+            if (fallbackPowerUpPrefab == null)
+                fallbackPowerUpPrefab = Resources.Load<GameObject>("Prefabs/PowerUp_Bullet");
+            prefabToSpawn = fallbackPowerUpPrefab;
+        }
 
         if (prefabToSpawn == null)
             return;

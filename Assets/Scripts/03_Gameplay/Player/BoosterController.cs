@@ -215,11 +215,12 @@ public sealed class BoosterController : MonoBehaviour
                 Destroy(bullets[i].gameObject);
         }
 
-        // Sát thương diện rộng. Duyệt bản sao mảng để TakeDamage -> Die() không làm hỏng vòng lặp.
-        Enemy[] enemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
-        for (int i = 0; i < enemies.Length; i++)
+        // Sát thương diện rộng. Duyệt ngược: TakeDamage -> Die() tự gỡ quái khỏi ActiveEnemies,
+        // quái con (Splitting) được thêm vào cuối nên không bị trúng lây, giống bản chụp FindObjectsByType cũ.
+        var enemies = Enemy.ActiveEnemies;
+        for (int i = enemies.Count - 1; i >= 0; i--)
         {
-            if (enemies[i] != null)
+            if (i < enemies.Count && enemies[i] != null)
                 enemies[i].TakeDamage(empDamage);
         }
     }

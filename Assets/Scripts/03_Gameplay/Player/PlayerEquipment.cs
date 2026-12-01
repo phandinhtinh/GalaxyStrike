@@ -191,11 +191,12 @@ public class PlayerEquipment : MonoBehaviour
         rocketTimer = 0f;
 
         Vector3 spawnPos = transform.position + Vector3.up * 0.4f;
-        GameObject rocket = Instantiate(rocketPrefab, spawnPos, Quaternion.identity);
+        GameObject rocket = BulletPool.Instance.Spawn(rocketPrefab, spawnPos, Quaternion.identity);
+        if (rocket == null)
+            return;
 
         // Bật chế độ tự tìm mục tiêu nếu prefab có script hỗ trợ.
-        var homing = rocket.GetComponent<HomingProjectile>();
-        if (homing != null)
+        if (rocket.TryGetComponent(out HomingProjectile homing))
             homing.Initialize(player != null ? player.PlayerDamage : 1);
     }
 
@@ -225,8 +226,9 @@ public class PlayerEquipment : MonoBehaviour
             if (hit == null || !hit.CompareTag("PowerUp"))
                 continue;
 
-            BulletUpgradeItem item = hit.GetComponent<BulletUpgradeItem>();
-            CoinDrop coin = hit.GetComponent<CoinDrop>();
+            BulletUpgradeItem item = null;
+            if (!hit.TryGetComponent(out CoinDrop coin))
+                hit.TryGetComponent(out item);
             if (item == null && coin == null)
                 continue;
 

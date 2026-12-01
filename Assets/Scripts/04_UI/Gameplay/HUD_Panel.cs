@@ -26,6 +26,7 @@ public class HUD_Panel : MonoBehaviour
 
     private float currentFillAmount = 1f;
     private float targetFillAmount = 1f;
+    private bool barDrawn;
 
     private void Awake()
     {
@@ -65,8 +66,11 @@ public class HUD_Panel : MonoBehaviour
 
     private void Update()
     {
-        if (barFillRect != null)
+        // Thanh đã đứng yên: bỏ qua để Canvas không phải rebuild mỗi frame.
+        if (barFillRect != null && (!barDrawn || !Mathf.Approximately(currentFillAmount, targetFillAmount)))
         {
+            barDrawn = true;
+            currentFillAmount = Mathf.Abs(currentFillAmount - targetFillAmount) < 0.001f ? targetFillAmount : currentFillAmount;
             currentFillAmount = Mathf.Lerp(currentFillAmount, targetFillAmount, Time.deltaTime * smoothSpeed);
             float currentWidth = Mathf.Max(0f, barMaxWidth * currentFillAmount);
             barFillRect.sizeDelta = new Vector2(currentWidth, barFillRect.sizeDelta.y);
@@ -92,7 +96,7 @@ public class HUD_Panel : MonoBehaviour
         if (hpText != null)
         {
             int percent = Mathf.CeilToInt(targetFillAmount * 100f);
-            hpText.text = $"STAGE HP: {percent}% ({Mathf.Max(0, currentHp)}/{maxHp})";
+            hpText.SetText("STAGE HP: {0}% ({1}/{2})", percent, Mathf.Max(0, currentHp), maxHp);
         }
     }
 

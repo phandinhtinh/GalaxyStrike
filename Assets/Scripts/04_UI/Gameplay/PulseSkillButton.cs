@@ -24,9 +24,13 @@ public sealed class PulseSkillButton : SkillButton
                 Destroy(bullet.gameObject);
         }
 
-        foreach (Enemy enemy in FindObjectsByType<Enemy>(FindObjectsSortMode.None))
+        // Duyệt ngược Enemy.ActiveEnemies: quái chết tự gỡ khỏi danh sách trong lúc lặp.
+        var enemies = Enemy.ActiveEnemies;
+        for (int i = enemies.Count - 1; i >= 0; i--)
         {
-            if (((Vector2)enemy.transform.position - center).sqrMagnitude <= radiusSquared)
+            if (i >= enemies.Count) continue;
+            Enemy enemy = enemies[i];
+            if (enemy != null && ((Vector2)enemy.transform.position - center).sqrMagnitude <= radiusSquared)
                 enemy.TakeDamage(Mathf.Min(damage, enemy.Health));
         }
     }

@@ -122,6 +122,8 @@ public sealed class BattleFeedbackHUD : MonoBehaviour
     private void AnimateNotice(float dt)
     {
         toastAge += dt;
+        if (toastAge >= toastDuration && toastGroup.alpha <= 0f)
+            return; // Toast đã ẩn: khỏi ghi alpha/position mỗi frame.
         float enter = Mathf.Clamp01(toastAge / 0.18f);
         float exit = Mathf.Clamp01((toastDuration - toastAge) / 0.28f);
         toastGroup.alpha = Mathf.Min(enter, exit);
@@ -141,13 +143,15 @@ public sealed class BattleFeedbackHUD : MonoBehaviour
         coinLabel = ShowPickupLabel(worldPosition, "+" + amount + " COINS", Gold);
     }
 
+    private Canvas canvas;
+
     public int ShowPickupLabel(Vector3 worldPosition, string message, Color tint)
     {
         Camera camera = Camera.main;
         if (camera == null) return -1;
         int index = nextLabel++ % pickupLabels.Length;
         var root = (RectTransform)transform;
-        var canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) canvas = GetComponentInParent<Canvas>();
         Vector2 screen = camera.WorldToScreenPoint(worldPosition);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen,
             canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, out Vector2 point);

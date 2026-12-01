@@ -47,13 +47,14 @@ public sealed class CoinFlyEffect : MonoBehaviour
     /// <paramref name="source"/> là nơi coin văng ra, <paramref name="layer"/> là lớp UI phủ toàn màn
     /// (cùng Canvas với HUD) để đặt coin và khung Coin nhân bản.
     /// </summary>
-    public void Play(RectTransform hudCoinBar, RectTransform source, RectTransform layer, int totalAfterReward, int reward)
+    public void Play(TMP_Text hudText, RectTransform source, RectTransform layer, int totalAfterReward, int reward, float extraDelay = 0f)
     {
         Stop();
-        if (hudCoinBar == null || source == null || layer == null || reward <= 0)
+        RectTransform hudBar = hudText != null ? hudText.transform.parent as RectTransform : null;
+        if (hudBar == null || source == null || layer == null || reward <= 0)
             return;
 
-        routine = StartCoroutine(PlayRoutine(hudCoinBar, source, layer, totalAfterReward, reward));
+        routine = StartCoroutine(PlayRoutine(hudBar, hudText.name, source, layer, totalAfterReward, reward, extraDelay));
     }
 
     /// <summary>Dừng và dọn sạch các object tạm (gọi khi panel đóng / đổi Scene).</summary>
@@ -81,10 +82,10 @@ public sealed class CoinFlyEffect : MonoBehaviour
         Stop();
     }
 
-    private IEnumerator PlayRoutine(RectTransform hudCoinBar, RectTransform source, RectTransform layer, int total, int reward)
+    private IEnumerator PlayRoutine(RectTransform hudBar, string textName, RectTransform source, RectTransform layer, int total, int reward, float extraDelay)
     {
         displayedTotal = Mathf.Max(0, total - reward);
-        CreateCounterClone(hudCoinBar, layer);
+        CreateCounterClone(hudBar, textName, layer);
         if (counterIcon == null)
         {
             routine = null;
@@ -95,7 +96,7 @@ public sealed class CoinFlyEffect : MonoBehaviour
         int count = Mathf.Clamp(reward / coinsPerSprite, minCoins, maxCoins);
         float scale = layer.lossyScale.x;
 
-        yield return WaitUnscaled(startDelay);
+        yield return WaitUnscaled(startDelay + extraDelay);
 
         // ---- Tạo coin tại ô phần thưởng ----
         var coins = new RectTransform[count];
@@ -178,9 +179,9 @@ public sealed class CoinFlyEffect : MonoBehaviour
         Haptics.Light();
     }
 
-    private void CreateCounterClone(RectTransform hudCoinBar, RectTransform layer)
+    private void CreateCounterClone(RectTransform hudBar, string textName, RectTransform layer)
     {
-        GameObject clone = Instantiate(hudCoinBar.gameObject, layer, false);
+        GameObject clone = Instantiate(hudBar.gameObject, layer, false);
         clone.name = "CoinFly_Counter";
         clone.SetActive(true);
         spawned.Add(clone);
@@ -191,8 +192,8 @@ public sealed class CoinFlyEffect : MonoBehaviour
         foreach (Graphic g in clone.GetComponentsInChildren<Graphic>(true))
             g.raycastTarget = false;
 
-        // Ưu tiên con tên "CoinText" / "Coin" như layout HUD; nếu không có thì lấy theo kiểu.
-        counterText = FindChild<TMP_Text>(counterClone, "CoinText") ?? clone.GetComponentInChildren<TMP_Text>(true);
+        // Text cùng tên với text HUD gốc; icon ưu tiên con tên "Coin", không có thì lấy Image con đầu tiên có sprite.
+        counterText = FindChild<TMP_Text>(counterClone, textName) ?? clone.GetComponentInChildren<TMP_Text>(true);
         Image icon = FindChild<Image>(counterClone, "Coin");
         if (icon == null)
         {
