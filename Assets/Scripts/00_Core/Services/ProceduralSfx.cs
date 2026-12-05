@@ -19,7 +19,11 @@ public enum SfxCue
     Defeat,
     /// <summary>Nhận thưởng (nhiệm vụ, quà).</summary>
     Reward,
-    Revive
+    Revive,
+    /// <summary>Rương Loot Box rung trước khi mở.</summary>
+    ChestRattle,
+    /// <summary>Rương Loot Box bật nắp.</summary>
+    ChestOpen
 }
 
 /// <summary>
@@ -128,6 +132,23 @@ public static class ProceduralSfx
                 return Render("sfx_revive",
                     new Note(0f, 0.45f, 200f, 900f, 0.45f, Wave.Triangle),
                     new Note(0.30f, 0.30f, 900f, 1200f, 0.25f, Wave.Sine));
+
+            case SfxCue.ChestRattle:
+                return Render("sfx_chest_rattle",
+                    new Note(0.00f, 0.05f, 0f, 0f, 0.35f, Wave.Noise),
+                    new Note(0.00f, 0.06f, 180f, 120f, 0.30f, Wave.Square),
+                    new Note(0.07f, 0.05f, 0f, 0f, 0.25f, Wave.Noise),
+                    new Note(0.07f, 0.06f, 150f, 100f, 0.25f, Wave.Square));
+
+            case SfxCue.ChestOpen:
+                return Render("sfx_chest_open",
+                    new Note(0.00f, 0.18f, 0f, 0f, 0.45f, Wave.Noise),
+                    new Note(0.00f, 0.22f, 200f, 900f, 0.35f, Wave.Triangle),
+                    new Note(0.14f, 0.10f, 784f, 784f, 0.30f, Wave.Sine),
+                    new Note(0.22f, 0.10f, 1047f, 1047f, 0.30f, Wave.Sine),
+                    new Note(0.30f, 0.10f, 1319f, 1319f, 0.30f, Wave.Sine),
+                    new Note(0.38f, 0.55f, 1568f, 1568f, 0.32f, Wave.Sine),
+                    new Note(0.38f, 0.55f, 2093f, 2093f, 0.15f, Wave.Sine));
 
             default:
                 return Render("sfx_blip", new Note(0f, 0.05f, 880f, 880f, 0.3f, Wave.Square));

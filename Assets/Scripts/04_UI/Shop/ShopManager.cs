@@ -41,6 +41,8 @@ namespace GalaxyStrike.UI
         private RectTransform contentRoot;
         private Transform gemPackGrid;
         private Transform coinPackGrid;
+        private Transform lootBoxGrid;
+        private LootBoxUIController lootBoxes;
         private readonly System.Collections.Generic.List<IapPackCardUI> iapCards = new System.Collections.Generic.List<IapPackCardUI>(8);
 
         // Tham chiếu tới Header của từng nhóm để Category_Sidebar cuộn tới.
@@ -254,6 +256,7 @@ namespace GalaxyStrike.UI
             UpdateGridHeight(boosterGrid);
             UpdateGridHeight(gemPackGrid);
             UpdateGridHeight(coinPackGrid);
+            UpdateGridHeight(lootBoxGrid);
         }
 
         private void UpdateGridHeight(Transform grid)
@@ -297,6 +300,8 @@ namespace GalaxyStrike.UI
             RefreshGrid(weaponGrid);
             RefreshGrid(boosterGrid);
             RefreshIapCards();
+            if (lootBoxes != null)
+                lootBoxes.RefreshCards();
         }
 
         private bool HasCards()
@@ -314,6 +319,7 @@ namespace GalaxyStrike.UI
             SpawnWeapons();
             SpawnBoosters();
             SpawnIapPacks();
+            SpawnLootBoxes();
             UpdateGridHeights();
             CacheSectionHeaders();
         }
@@ -341,7 +347,8 @@ namespace GalaxyStrike.UI
 
                 string childName = child.name;
                 if (childName == "Header_GemPacks" || childName == "Header_CoinPacks" ||
-                    childName == "Grid_GemPacks" || childName == "Grid_CoinPacks")
+                    childName == "Grid_GemPacks" || childName == "Grid_CoinPacks" ||
+                    childName == "Header_LootBoxes" || childName == "Grid_LootBoxes")
                 {
                     // SetActive(false) NGAY để section cũ không còn chiếm chỗ trong layout
                     // trong frame này (Destroy chỉ có hiệu lực cuối frame).
@@ -356,6 +363,7 @@ namespace GalaxyStrike.UI
 
             gemPackGrid = null;
             coinPackGrid = null;
+            lootBoxGrid = null;
         }
 
         private static void ClearGrid(Transform grid)
@@ -520,23 +528,9 @@ namespace GalaxyStrike.UI
             // Header vẫn tạo để người chơi biết vị trí, nhưng hiện "SẮP RA MẮT" khi catalog rỗng.
             CreateSectionHeader(headerName, hasPacks ? headerLabel : $"{headerLabel} (SẮP RA MẮT)");
 
-            var gridObj = new GameObject(headerName.Replace("Header_", "Grid_"), typeof(RectTransform));
-            var gridRect = gridObj.GetComponent<RectTransform>();
-            gridRect.SetParent(contentRoot, false);
-
-            var gridLayout = gridObj.AddComponent<GridLayoutGroup>();
-            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            gridLayout.constraintCount = wideLayout ? 2 : 3;
-            gridLayout.cellSize = wideLayout ? new Vector2(474f, 340f) : new Vector2(200f, 280f);
-            gridLayout.spacing = wideLayout ? new Vector2(24f, 24f) : new Vector2(15f, 20f);
-
-            var fitter = gridObj.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var element = gridObj.AddComponent<LayoutElement>();
-            element.minHeight = minGridHeight;
-            element.preferredHeight = minGridHeight;
+            GameObject gridObj = CreateSectionGrid(headerName.Replace("Header_", "Grid_"), wideLayout ? 2 : 3,
+                wideLayout ? new Vector2(474f, 340f) : new Vector2(200f, 280f),
+                wideLayout ? new Vector2(24f, 24f) : new Vector2(15f, 20f));
 
             if (!hasPacks)
                 return gridObj.transform;
@@ -554,6 +548,49 @@ namespace GalaxyStrike.UI
             }
 
             return gridObj.transform;
+        }
+
+        private GameObject CreateSectionGrid(string objectName, int columns, Vector2 cellSize, Vector2 spacing)
+        {
+            var gridObj = new GameObject(objectName, typeof(RectTransform));
+            var gridRect = gridObj.GetComponent<RectTransform>();
+            gridRect.SetParent(contentRoot, false);
+
+            var gridLayout = gridObj.AddComponent<GridLayoutGroup>();
+            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            gridLayout.constraintCount = columns;
+            gridLayout.cellSize = cellSize;
+            gridLayout.spacing = spacing;
+
+            var fitter = gridObj.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var element = gridObj.AddComponent<LayoutElement>();
+            element.minHeight = minGridHeight;
+            element.preferredHeight = minGridHeight;
+            return gridObj;
+        }
+
+        /// <summary>Mục Loot Box đặt trên cùng Shop: 3 thẻ rương một hàng.</summary>
+        private void SpawnLootBoxes()
+        {
+            if (contentRoot == null)
+                return;
+
+            if (lootBoxes == null && !TryGetComponent(out lootBoxes))
+                lootBoxes = gameObject.AddComponent<LootBoxUIController>();
+
+            CreateSectionHeader("Header_LootBoxes", "LOOT BOXES");
+            GameObject gridObj = CreateSectionGrid("Grid_LootBoxes", 3,
+                wideLayout ? new Vector2(308f, 400f) : new Vector2(200f, 280f),
+                wideLayout ? new Vector2(24f, 24f) : new Vector2(15f, 20f));
+            contentRoot.Find("Header_LootBoxes").SetSiblingIndex(0);
+            gridObj.transform.SetSiblingIndex(1);
+
+            Image template = packCardPrefab != null ? packCardPrefab.GetComponent<Image>() : null;
+            lootBoxes.BuildCards(gridObj.transform, template != null ? template.sprite : null);
+            lootBoxGrid = gridObj.transform;
         }
 
         private void CreateSectionHeader(string objectName, string label)

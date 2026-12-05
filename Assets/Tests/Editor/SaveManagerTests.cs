@@ -684,5 +684,68 @@ namespace GalaxyStrike.Tests
 
             Assert.IsTrue(save.IsTaskComplete(task));
         }
+
+        // =====================================================================
+        // LOOT BOX
+        // =====================================================================
+
+        [Test]
+        public void LootBox_Roll_CoversWholeRange()
+        {
+            for (int box = 0; box < LootBoxCatalog.Boxes.Count; box++)
+            {
+                var rewards = LootBoxCatalog.Boxes[box].Rewards;
+                Assert.AreEqual(rewards[0].Coins, LootBoxCatalog.Roll(box, 0f).Coins);
+                Assert.AreEqual(rewards[rewards.Count - 1].Coins, LootBoxCatalog.Roll(box, 0.9999f).Coins);
+                Assert.AreEqual(rewards[rewards.Count - 1].Coins, LootBoxCatalog.Roll(box, 1f).Coins);
+            }
+        }
+
+        [Test]
+        public void LootBox_FreeOpen_ThenCooldown_ThenFreeAgain()
+        {
+            SaveManager save = CreateManager();
+            int coins = save.Coins;
+
+            Assert.IsTrue(save.TryOpenLootBox(0, true, 0f, out LootBoxCatalog.Reward reward));
+            Assert.AreEqual(coins + reward.Coins, save.Coins);
+            Assert.Greater(save.LootBoxFreeSecondsLeft, 0);
+            Assert.IsFalse(save.TryOpenLootBox(0, true, 0f, out _));
+
+            now = now.AddHours(LootBoxCatalog.FreeCooldownHours);
+            Assert.AreEqual(0, save.LootBoxFreeSecondsLeft);
+            Assert.IsTrue(save.TryOpenLootBox(0, true, 0f, out _));
+        }
+
+        [Test]
+        public void LootBox_Paid_ChargesPriceAndPersists()
+        {
+            SaveManager save = CreateManager();
+            save.AddGems(100);
+            int gems = save.Gems;
+            int coins = save.Coins;
+            LootBoxCatalog.Box box = LootBoxCatalog.Boxes[1];
+
+            Assert.IsFalse(save.TryOpenLootBox(1, true, 0f, out _), "chỉ Supply Crate có lượt miễn phí");
+            Assert.IsTrue(save.TryOpenLootBox(1, false, 0f, out LootBoxCatalog.Reward reward));
+            Assert.AreEqual(gems - box.Price + reward.Gems, save.Gems);
+            Assert.AreEqual(coins + reward.Coins, save.Coins);
+
+            SaveManager reloaded = CreateManager();
+            Assert.AreEqual(save.Gems, reloaded.Gems);
+            Assert.AreEqual(save.Coins, reloaded.Coins);
+        }
+
+        [Test]
+        public void LootBox_NotEnoughCurrency_ChangesNothing()
+        {
+            SaveManager save = CreateManager();
+            save.AddGems(-save.Gems);
+            int coins = save.Coins;
+
+            Assert.IsFalse(save.TryOpenLootBox(2, false, 0.5f, out _));
+            Assert.AreEqual(0, save.Gems);
+            Assert.AreEqual(coins, save.Coins);
+        }
     }
 }

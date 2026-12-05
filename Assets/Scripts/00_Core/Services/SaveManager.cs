@@ -759,6 +759,75 @@ namespace GalaxyStrike.Save
             return true;
         }
 
+        // =====================================================================
+        // LOOT BOX
+        // =====================================================================
+
+        /// <summary>Số giây còn lại tới lượt mở Supply Crate miễn phí (0 = mở được ngay).</summary>
+        public long LootBoxFreeSecondsLeft
+        {
+            get
+            {
+                long left = Data.lootBoxFreeUnixTime + LootBoxCatalog.FreeCooldownHours * 3600L - UnixNow;
+                // Đồng hồ lùi xa hơn một chu kỳ thì cho mở, tránh khoá lượt miễn phí vô thời hạn.
+                return left > 0 && left <= LootBoxCatalog.FreeCooldownHours * 3600L ? left : 0;
+            }
+        }
+
+        /// <summary>
+        /// Trả giá (hoặc dùng lượt miễn phí) rồi cộng phần thưởng rút theo <paramref name="roll01"/>,
+        /// tất cả trong một lần lưu. Trả false (không đổi gì) khi thiếu tiền, hết lượt miễn phí hoặc lưu lỗi.
+        /// </summary>
+        public bool TryOpenLootBox(int boxIndex, bool useFree, float roll01, out LootBoxCatalog.Reward reward)
+        {
+            reward = default;
+            if (boxIndex < 0 || boxIndex >= LootBoxCatalog.Boxes.Count)
+                return false;
+            if (useFree && (boxIndex != LootBoxCatalog.FreeBoxIndex || LootBoxFreeSecondsLeft > 0))
+                return false;
+
+            LootBoxCatalog.Box box = LootBoxCatalog.Boxes[boxIndex];
+            SaveData save = Data;
+            int coinCost = !useFree && box.Currency != CurrencyType.Gem ? box.Price : 0;
+            int gemCost = !useFree && box.Currency == CurrencyType.Gem ? box.Price : 0;
+            if (save.coins < coinCost || save.gems < gemCost)
+                return false;
+
+            reward = LootBoxCatalog.Roll(boxIndex, roll01);
+            if (save.coins - coinCost > int.MaxValue - reward.Coins || save.gems - gemCost > int.MaxValue - reward.Gems)
+                return false;
+
+            int previousCoins = save.coins;
+            int previousGems = save.gems;
+            int previousEnergy = save.energy;
+            long previousRefill = save.lastEnergyRefillUnixTime;
+            long previousFree = save.lootBoxFreeUnixTime;
+
+            save.coins += reward.Coins - coinCost;
+            save.gems += reward.Gems - gemCost;
+            if (useFree)
+                save.lootBoxFreeUnixTime = UnixNow;
+            if (reward.Energy > 0)
+            {
+                if (save.energy >= save.maxEnergy)
+                    save.lastEnergyRefillUnixTime = UnixNow;
+                save.energy = Mathf.Min(save.maxEnergy, save.energy + reward.Energy);
+            }
+
+            if (!TryFlush())
+            {
+                save.coins = previousCoins;
+                save.gems = previousGems;
+                save.energy = previousEnergy;
+                save.lastEnergyRefillUnixTime = previousRefill;
+                save.lootBoxFreeUnixTime = previousFree;
+                return false;
+            }
+
+            NotifyChanged();
+            return true;
+        }
+
         public bool TryClaimWelcomeGift()
         {
             SaveData save = Data;

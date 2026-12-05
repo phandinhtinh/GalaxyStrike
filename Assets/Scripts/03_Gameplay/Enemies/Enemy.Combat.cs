@@ -108,6 +108,7 @@ public partial class Enemy
 
         TryDropPowerUp();
         DropCoinVisual(coinValue);
+        RunSkills.Instance?.AddExp(enemyName.Contains("Boss") ? 10 : 1, transform.position);
         OnEnemyDied?.Invoke(this);
 
         // VFX: nổ theo kích thước quái; Boss nổ to hơn + rung camera mạnh.

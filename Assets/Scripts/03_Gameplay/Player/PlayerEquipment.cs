@@ -58,6 +58,7 @@ public class PlayerEquipment : MonoBehaviour
     private readonly Collider2D[] magnetBuffer = new Collider2D[24];
 
     public bool HasLaser => hasLaser;
+    public GameObject RocketPrefab => rocketPrefab;
     public bool HasRocket => hasRocket;
     public bool HasMagnet => hasMagnet;
     public int LaserDamageMultiplier => Mathf.Max(1, laserDamageMultiplier);

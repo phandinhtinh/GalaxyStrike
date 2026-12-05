@@ -63,6 +63,7 @@ public class PlayerController : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         currentHealth = maxHealth;
         equipment = GetComponent<PlayerEquipment>();
+        if (!TryGetComponent<RunSkills>(out _)) gameObject.AddComponent<RunSkills>();
 
         EnsureEngineTrail();
     }
@@ -164,7 +165,12 @@ public class PlayerController : MonoBehaviour
     private int playerDamage = 1;
 
     /// <summary>Sat thuong hien tai cua 1 vien dan (da gom nang cap Damage).</summary>
-    public int PlayerDamage => Mathf.Max(1, playerDamage);
+    public int PlayerDamage => Mathf.Max(1, playerDamage + RunBonusDamage);
+
+    /// <summary>Sát thương cộng thêm từ kỹ năng trong trận (RunSkills).</summary>
+    public int RunBonusDamage { get; set; }
+    /// <summary>Hệ số chu kỳ bắn từ kỹ năng trong trận (&lt; 1 = bắn nhanh hơn).</summary>
+    public float RunFireRateScale { get; set; } = 1f;
 
     /// <summary>
     /// Vòng lặp chính mỗi frame: bỏ qua hoàn toàn khi game đang pause (timeScale = 0),
@@ -432,7 +438,7 @@ public class PlayerController : MonoBehaviour
     {
         // Đạn tự động phun liên tục theo thời gian
         fireTimer += Time.deltaTime;
-        if (fireTimer >= fireRate)
+        if (fireTimer >= fireRate * RunFireRateScale)
         {
             fireTimer = 0f;
             if (bulletPrefab && firePoint)
@@ -496,6 +502,19 @@ public class PlayerController : MonoBehaviour
     /// Lấy 1 viên đạn từ BulletPool tại vị trí/hướng cho trước, gán sát thương
     /// (nâng cấp vĩnh viễn × trang bị) và bật xuyên thấu nếu đang dùng Laser.
     /// </summary>
+    /// <summary>Bắn thêm 1 viên đạn chính (drone, pháo cạnh của RunSkills).</summary>
+    public void FireExtraBullet(Vector3 position, Quaternion rotation)
+    {
+        if (bulletPrefab != null) SpawnBullet(position, rotation);
+    }
+
+    /// <summary>Tăng máu tối đa (kỹ năng trong trận) và hồi <paramref name="heal"/>.</summary>
+    public void AddMaxHealth(int amount, int heal)
+    {
+        maxHealth += amount;
+        SetHealth(currentHealth + heal);
+    }
+
     private void SpawnBullet(Vector3 position, Quaternion rotation)
     {
         // PATTERN: Object Pool — tái sử dụng đạn thay vì Instantiate/Destroy mỗi phát.

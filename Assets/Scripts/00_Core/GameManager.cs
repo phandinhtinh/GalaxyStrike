@@ -38,6 +38,7 @@ public class GameManager : MonoBehaviour
 
     /// <summary>Trận đã kết thúc (thắng hoặc thua).</summary>
     public bool IsRoundOver => isLevelWon || isGameOver;
+    public int TotalEnemiesInLevel => totalEnemiesInLevel;
     public bool IsOverForBooster => IsRoundOver;
 
     [Header("Revive")]

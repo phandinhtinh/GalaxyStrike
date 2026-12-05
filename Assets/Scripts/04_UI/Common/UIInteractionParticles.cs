@@ -11,7 +11,7 @@ public sealed class UIInteractionParticles : MaskableGraphic
         public float age, lifetime, size;
     }
 
-    private readonly Spark[] sparks = new Spark[96];
+    private readonly Spark[] sparks = new Spark[256];
     private readonly UIVertex[] quad = new UIVertex[4];
     private int count;
 
@@ -40,18 +40,25 @@ public sealed class UIInteractionParticles : MaskableGraphic
         // Scale with the touched control so small close buttons and large CTAs share the same feel.
         Vector2 extent = fx.rectTransform.InverseTransformVector(button.TransformVector(button.rect.size));
         float radius = Mathf.Clamp(Mathf.Min(Mathf.Abs(extent.x), Mathf.Abs(extent.y)) * 0.38f, 12f, 110f);
-        for (int i = 0; i < 12 && fx.count < fx.sparks.Length; i++)
+        fx.Emit(center, tint, 12, radius, radius, radius * 2f, Mathf.Clamp(radius * 0.075f, 3f, 8f), 0.25f, 0.45f, false);
+    }
+
+    /// <summary>Phát <paramref name="amount"/> tia quanh <paramref name="center"/> (toạ độ local của graphic này).</summary>
+    public void Emit(Vector2 center, Color tint, int amount, float radius, float minSpeed, float maxSpeed,
+        float size, float minLife, float maxLife, bool randomAngle = true)
+    {
+        for (int i = 0; i < amount && count < sparks.Length; i++)
         {
-            float angle = i * Mathf.PI * 2f / 12f;
+            float angle = randomAngle ? Random.value * Mathf.PI * 2f : i * Mathf.PI * 2f / amount;
             Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            fx.sparks[fx.count++] = new Spark
+            sparks[count++] = new Spark
             {
                 position = center + direction * radius,
-                velocity = direction * radius * Random.Range(1f, 2f), tint = tint,
-                lifetime = Random.Range(0.25f, 0.45f), size = Mathf.Clamp(radius * 0.075f, 3f, 8f)
+                velocity = direction * Random.Range(minSpeed, maxSpeed), tint = tint,
+                lifetime = Random.Range(minLife, maxLife), size = size * Random.Range(0.7f, 1.3f)
             };
         }
-        fx.SetVerticesDirty();
+        SetVerticesDirty();
     }
 
     private void Update()
