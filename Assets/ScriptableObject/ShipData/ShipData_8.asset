@@ -14,14 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   shipID: ship_dreadnought
   shipName: DREADNOUGHT
-  shipSprite: {fileID: -1532514266, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
-  currencyType: 1
-  price: 350
-  maxHealth: 8
-  moveSpeed: 9.6
-  fireRate: 0.3
-  bulletPrefab: {fileID: 4403078060870034160, guid: 157e81617a8809d4eab6c01422029049, type: 3}
-  exhaustColor: {r: 1.000000, g: 0.301961, b: 0.282353, a: 1}
+  shipSprite: {fileID: 21300000, guid: d64a13aed34126a4487ea52b3cc6438e, type: 3}
+  exhaustColor: {r: 1, g: 0.301961, b: 0.282353, a: 1}
   exhaustTailColor: {r: 0.835294, g: 0.117647, b: 0.345098, a: 1}
   exhaustWidth: 0.16
   exhaustLifetime: 0.31
@@ -35,3 +29,9 @@ MonoBehaviour:
     strength: 1.15
   - position: {x: 0.68, y: 0.14}
     strength: 0.8
+  currencyType: 1
+  price: 350
+  maxHealth: 8
+  moveSpeed: 9.6
+  fireRate: 0.3
+  bulletPrefab: {fileID: 4403078060870034160, guid: 157e81617a8809d4eab6c01422029049, type: 3}

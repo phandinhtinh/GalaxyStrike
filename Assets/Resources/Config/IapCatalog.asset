@@ -41,21 +41,21 @@ MonoBehaviour:
       description: Small coin pack
       rewardType: 0
       rewardAmount: 2500
-      icon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      icon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       badge: 
     - productId: com.solostudio.galaxystrike.coins_medium
       displayName: Medium Coin Pack
       description: Medium coin pack
       rewardType: 0
       rewardAmount: 14000
-      icon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      icon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       badge: POPULAR
     - productId: com.solostudio.galaxystrike.coins_large
       displayName: Large Coin Pack
       description: Large coin pack
       rewardType: 0
       rewardAmount: 32000
-      icon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      icon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       badge: BEST VALUE
     removeAdsProductId: com.solostudio.galaxystrike.remove_ads
     legendaryShipProductId: com.solostudio.galaxystrike.legendary_ship

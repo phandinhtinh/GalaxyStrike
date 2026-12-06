@@ -33,6 +33,7 @@ public sealed class RunSkills : MonoBehaviour
     private PlayerEquipment equipment;
     private float missileTimer, droneTimer, sideTimer, shockTimer, zapTimer, barrierTimer;
     private LineRenderer bolt;
+    private float expBonusPercent, expRemainder;
     private float boltAlpha;
 
     private void Awake()
@@ -40,6 +41,8 @@ public sealed class RunSkills : MonoBehaviour
         Instance = this;
         player = GetComponent<PlayerController>();
         equipment = GetComponent<PlayerEquipment>();
+        if (GalaxyStrike.Save.SaveManager.Instance != null)
+            expBonusPercent = GalaxyStrike.Save.SaveManager.Instance.GetLoadoutBonus().ExpPercent;
         RunSkillUI.Create(this);
     }
 
@@ -55,7 +58,11 @@ public sealed class RunSkills : MonoBehaviour
         if (amount <= 0 || (GameManager.Instance != null && GameManager.Instance.IsRoundOver))
             return;
 
-        Exp += amount;
+        // Chip trang bị: +% EXP, phần lẻ dồn sang lần sau.
+        expRemainder += amount * expBonusPercent / 100f;
+        int bonus = (int)expRemainder;
+        expRemainder -= bonus;
+        Exp += amount + bonus;
         for (int need = ExpToNext; Exp >= need; need = ExpToNext)
         {
             Exp -= need;
@@ -66,7 +73,15 @@ public sealed class RunSkills : MonoBehaviour
     }
 
     /// <summary>3 thẻ cho lần chọn kế tiếp (rỗng = không còn gì để nâng).</summary>
-    public List<SkillId> RollChoices() => RunSkillCatalog.Roll(owned, rng, IsBlocked);
+    public List<SkillId> RollChoices() => RunSkillCatalog.Roll(owned, rng, IsBlocked, RunCap);
+
+    /// <summary>Cấp tối đa trong trận do Skill Lab quyết định (0 = chưa mở khoá).</summary>
+    public static int RunCap(SkillId id)
+    {
+        var save = GalaxyStrike.Save.SaveManager.Instance;
+        int lab = save != null ? save.GetSkillLabLevel(id) : RunSkillCatalog.DefaultLabLevel(id);
+        return RunSkillCatalog.RunCap(id, lab);
+    }
 
     private bool IsBlocked(SkillId id) =>
         (id == SkillId.Missile && (equipment == null || equipment.RocketPrefab == null)) ||

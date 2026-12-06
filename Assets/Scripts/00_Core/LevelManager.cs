@@ -116,10 +116,15 @@ public class LevelManager : MonoBehaviour
     /// Chế độ chơi được chọn ở HomeScene ("Campaign" hoặc "Challenge").
     /// Challenge dùng chung công thức sinh màn nhưng KHÔNG ghi vào tiến trình chiến dịch.
     /// </summary>
-    internal static bool ChallengeSelected =>
-        PlayerPrefs.GetString("SelectedGameMode", "Campaign") == "Challenge";
+    // Gold Dungeon đi như Challenge (không ghi tiến trình, không Next Level) nhưng màn cố định.
+    internal static bool ChallengeSelected => SelectedMode == "Challenge" || GoldDungeonSelected;
+
+    internal static bool GoldDungeonSelected => SelectedMode == GalaxyStrike.Data.GoldDungeonCatalog.ModeName;
+
+    private static string SelectedMode => PlayerPrefs.GetString("SelectedGameMode", "Campaign");
 
     public bool IsChallengeMode => ChallengeSelected;
+    public bool IsGoldDungeon => GoldDungeonSelected;
 
     /// <summary>
     /// Khởi tạo LevelManager: đảm bảo Singleton, gỡ khỏi parent và giữ qua các Scene,
@@ -185,7 +190,9 @@ public class LevelManager : MonoBehaviour
             return;
         }
 
-        if (IsChallengeMode)
+        if (IsGoldDungeon)
+            currentLevel = GalaxyStrike.Data.GoldDungeonCatalog.Stage(SaveManager.Instance.HighestLevel, maxLevels);
+        else if (IsChallengeMode)
             currentLevel = RollChallengeLevel();
         else
             currentLevel = Mathf.Clamp(currentLevel, 1, Mathf.Min(FrontierLevel, maxLevels));

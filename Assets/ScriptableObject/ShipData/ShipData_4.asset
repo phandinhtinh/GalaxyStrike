@@ -14,15 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   shipID: ship_orion
   shipName: ORION
-  shipSprite: {fileID: -1705761059, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
-  currencyType: 0
-  price: 4500
-  maxHealth: 4
-  moveSpeed: 9
-  fireRate: 0.4
-  bulletPrefab: {fileID: 4403078060870034160, guid: f5c6a41ea67a3544fb51813f46565447, type: 3}
-  exhaustColor: {r: 0.341176, g: 1.000000, b: 0.678431, a: 1}
-  exhaustTailColor: {r: 0.000000, g: 0.607843, b: 0.588235, a: 1}
+  shipSprite: {fileID: 21300000, guid: 3572c34ca003e32419a7533940d2b918, type: 3}
+  exhaustColor: {r: 0.341176, g: 1, b: 0.678431, a: 1}
+  exhaustTailColor: {r: 0, g: 0.607843, b: 0.588235, a: 1}
   exhaustWidth: 0.13
   exhaustLifetime: 0.25
   exhaustSpeed: 3.5
@@ -35,3 +29,9 @@ MonoBehaviour:
     strength: 1
   - position: {x: 0.67, y: 0.12}
     strength: 0.7
+  currencyType: 0
+  price: 4500
+  maxHealth: 4
+  moveSpeed: 9
+  fireRate: 0.4
+  bulletPrefab: {fileID: 4403078060870034160, guid: f5c6a41ea67a3544fb51813f46565447, type: 3}

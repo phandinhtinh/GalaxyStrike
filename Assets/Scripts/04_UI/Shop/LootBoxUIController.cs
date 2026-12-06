@@ -131,7 +131,7 @@ namespace GalaxyStrike.UI.Shop
 
             SaveManager save = SaveManager.Instance;
             bool useFree = index == LootBoxCatalog.FreeBoxIndex && save.LootBoxFreeSecondsLeft == 0;
-            if (!save.TryOpenLootBox(index, useFree, Random.value, out LootBoxCatalog.Reward reward))
+            if (!save.TryOpenLootBox(index, useFree, Random.value, Random.value, out LootBoxCatalog.Reward reward, out GearItem gear))
             {
                 Toast.Show("Not enough currency.", ToastKind.Warning);
                 RefreshCards();
@@ -140,14 +140,14 @@ namespace GalaxyStrike.UI.Shop
 
             if (overlay == null)
                 BuildOverlay();
-            StartCoroutine(PlayOpen(index, reward));
+            StartCoroutine(PlayOpen(index, reward, gear));
         }
 
         // ---------------------------------------------------------------------
         // Màn mở rương
         // ---------------------------------------------------------------------
 
-        private IEnumerator PlayOpen(int index, LootBoxCatalog.Reward reward)
+        private IEnumerator PlayOpen(int index, LootBoxCatalog.Reward reward, GearItem gear)
         {
             opening = true;
             RefreshCards();
@@ -186,7 +186,7 @@ namespace GalaxyStrike.UI.Shop
             sparks.Emit(center, TierColors[index], 70, 60f, 500f, 1100f, 12f, 0.6f, 1.1f);
             sparks.Emit(center, gold, 50, 40f, 250f, 700f, 9f, 0.7f, 1.3f);
             sparks.Emit(center, Color.white, 30, 20f, 150f, 400f, 6f, 0.4f, 0.8f);
-            resultText.text = Describe(reward);
+            resultText.text = Describe(reward, gear);
             resultText.color = Color.white;
 
             const float pop = 0.4f;
@@ -212,12 +212,18 @@ namespace GalaxyStrike.UI.Shop
             PopupTransition.Close(overlay.gameObject);
         }
 
-        private static string Describe(LootBoxCatalog.Reward reward)
+        private static string Describe(LootBoxCatalog.Reward reward, GearItem gear)
         {
             var text = new StringBuilder("<size=60%>YOU GOT</size>\n");
             if (reward.Coins > 0) text.Append($"<color=#FFA309>+{reward.Coins:N0} COINS</color>\n");
             if (reward.Gems > 0) text.Append($"<color=#0AC7FF>+{reward.Gems:N0} GEMS</color>\n");
             if (reward.Energy > 0) text.Append($"<color=#6CFF7A>+{reward.Energy} ENERGY</color>\n");
+            if (gear != null)
+            {
+                var rarity = (GearCatalog.Rarity)gear.rarity;
+                text.Append($"<color=#{ColorUtility.ToHtmlStringRGB(GalaxyStrike.UI.Home.EquipmentPanelUI.RarityColor(rarity))}>"
+                    + $"{GearCatalog.RarityNames[gear.rarity]} {GearCatalog.ItemName((GearCatalog.Slot)gear.slot, rarity).ToUpperInvariant()}</color>\n");
+            }
             return text.ToString().TrimEnd();
         }
 

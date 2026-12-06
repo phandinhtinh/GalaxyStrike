@@ -14,15 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   shipID: ship_zephyr
   shipName: ZEPHYR
-  shipSprite: {fileID: -2002186529, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
-  currencyType: 0
-  price: 800
-  maxHealth: 3
-  moveSpeed: 9.2
-  fireRate: 0.46
-  bulletPrefab: {fileID: 4403078060870034160, guid: c97b7aa95f35b3b4c83e360dedca54ca, type: 3}
-  exhaustColor: {r: 0.572549, g: 0.952941, b: 1.000000, a: 1}
-  exhaustTailColor: {r: 0.219608, g: 0.545098, b: 1.000000, a: 1}
+  shipSprite: {fileID: 21300000, guid: 5085fa0545f2e8a4888adc95d0e3df68, type: 3}
+  exhaustColor: {r: 0.572549, g: 0.952941, b: 1, a: 1}
+  exhaustTailColor: {r: 0.219608, g: 0.545098, b: 1, a: 1}
   exhaustWidth: 0.095
   exhaustLifetime: 0.27
   exhaustSpeed: 4.2
@@ -35,3 +29,9 @@ MonoBehaviour:
     strength: 1
   - position: {x: 0.66, y: 0.08}
     strength: 0.7
+  currencyType: 0
+  price: 800
+  maxHealth: 3
+  moveSpeed: 9.2
+  fireRate: 0.46
+  bulletPrefab: {fileID: 4403078060870034160, guid: c97b7aa95f35b3b4c83e360dedca54ca, type: 3}

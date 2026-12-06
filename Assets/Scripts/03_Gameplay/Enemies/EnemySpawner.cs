@@ -178,7 +178,7 @@ public class EnemySpawner : MonoBehaviour
         LevelManager levels = LevelManager.Instance;
         if (levels == null)
             return string.Empty;
-        return levels.IsChallengeMode ? "CHALLENGE" : $"STAGE {levels.CurrentLevel:00}";
+        return levels.IsGoldDungeon ? "GOLD DUNGEON" : levels.IsChallengeMode ? "CHALLENGE" : $"STAGE {levels.CurrentLevel:00}";
     }
 
     /// <summary>

@@ -14,6 +14,8 @@ namespace GalaxyStrike.Data
         public Sprite weaponCard;
         public Sprite statCard;
         public Sprite drone;
+        [Tooltip("Nút Skill Lab ở cột phải màn Home")]
+        public Sprite labButton;
 
         private static RunSkillArtSO cached;
         public static RunSkillArtSO Load() => cached != null ? cached : cached = Resources.Load<RunSkillArtSO>("RunSkillArt");

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78a00232f6dd369459d8b6478571cb0a, type: 3}
+  m_Name: GearArt
+  m_EditorClassIdentifier: Assembly-CSharp::GalaxyStrike.Data.GearArtSO
+  icons:
+  - {fileID: 21300000, guid: 500664376de382a4b901dea47c00e80c, type: 3}
+  - {fileID: 21300000, guid: 0d0c8b85cc8c990469597d62a328a5d2, type: 3}
+  - {fileID: 21300000, guid: c3055ca37502ecb4aa183862a61f4e52, type: 3}
+  - {fileID: 21300000, guid: 41f540448e68068438bbc0d784b958ad, type: 3}
+  - {fileID: 21300000, guid: 5c95ddf9e0d236d4fa111614d1e1c422, type: 3}
+  - {fileID: 21300000, guid: 87e34e31ef78d9543b81cb2a973568e4, type: 3}
+  - {fileID: 21300000, guid: 85aedbdc4c8fb1d4098767079b42c383, type: 3}
+  - {fileID: 21300000, guid: 7f3b64c60f9b89a4bba946cb7fcf9594, type: 3}
+  - {fileID: 21300000, guid: 415c65234842efe4fad98e00c1b9c69d, type: 3}
+  - {fileID: 21300000, guid: 1fbefe97a2fb52c4f905c70f28b8238e, type: 3}
+  - {fileID: 21300000, guid: e51440c03d9706a49954293e5fe49e9c, type: 3}
+  - {fileID: 21300000, guid: 66ca9564e7cb4694f8baf2ca03dd84b2, type: 3}
+  - {fileID: 21300000, guid: dabd78cee47afbf489e8ac4895893af3, type: 3}
+  - {fileID: 21300000, guid: d29ab1534fefabc41ae42e59b4b450f4, type: 3}
+  - {fileID: 21300000, guid: 04e6ac0ce8c717741acfea8f818b56f4, type: 3}
+  - {fileID: 21300000, guid: ec42238b14d8d6a459d297de6c823422, type: 3}
+  frames:
+  - {fileID: 21300000, guid: cddac4132498014448002a841e6f6981, type: 3}
+  - {fileID: 21300000, guid: 23b3fbf109466324c988916561d287f3, type: 3}
+  - {fileID: 21300000, guid: b394f49e8bde42c409bed6493d1dbacc, type: 3}
+  - {fileID: 21300000, guid: b6d43c09ba5c19b4db679e607ca3e971, type: 3}

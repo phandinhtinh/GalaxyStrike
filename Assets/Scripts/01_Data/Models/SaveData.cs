@@ -6,6 +6,16 @@ using UnityEngine;
 
 namespace GalaxyStrike.Save
 {
+    /// <summary>Một món trang bị trong kho (slot/rarity là GearCatalog.Slot/Rarity).</summary>
+    [Serializable]
+    public sealed class GearItem
+    {
+        public int uid;
+        public int slot;
+        public int rarity;
+        public int level = 1;
+    }
+
     /// <summary>
     /// Toàn bộ dữ liệu người chơi được lưu xuống máy.
     /// Là class thuần (không kế thừa MonoBehaviour) để JsonUtility serialize được.
@@ -99,6 +109,23 @@ namespace GalaxyStrike.Save
         public int fireRateUpgrade;
         public int moveSpeedUpgrade;
         public int damageUpgrade;
+
+        /// <summary>Bậc Skill Lab theo thứ tự RunSkillCatalog.Id (0 = khoá). Save cũ: rỗng, Normalize điền mặc định.</summary>
+        public int[] skillLab = new int[0];
+
+        /// <summary>Kho trang bị (cả món đang mặc).</summary>
+        public List<GearItem> gear = new List<GearItem>();
+        /// <summary>uid món đang mặc theo GearCatalog.Slot (0 = trống).</summary>
+        public int[] equippedGear = new int[0];
+        public int nextGearUid = 1;
+
+        /// <summary>Ngày (yyyymmdd UTC) của lượt Gold Dungeon gần nhất và số lượt đã dùng ngày đó.</summary>
+        public int goldDungeonDay;
+        public int goldDungeonRuns;
+
+        /// <summary>Level phi công theo PilotCatalog (0 = chưa mở). Save cũ: rỗng, Normalize điền mặc định.</summary>
+        public int[] pilotLevels = new int[0];
+        public int selectedPilot;
 
         /// <summary>Thời điểm (Unix giây UTC) bắt đầu tính nhịp hồi năng lượng.</summary>
         public long lastEnergyRefillUnixTime;

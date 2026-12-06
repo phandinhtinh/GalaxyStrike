@@ -47,6 +47,14 @@ public class HUD_Panel : MonoBehaviour
     private void Start()
     {
         UpdateLevelDisplay();
+        Image avatar = GameObject.Find("HUD_Panel")?.transform.Find("PlayerProfile_Block/Avatar")?.GetComponent<Image>();
+        Sprite pilot = GalaxyStrike.Data.PilotArtSO.Selected();
+        if (avatar != null && pilot != null)
+        {
+            avatar.sprite = pilot;
+            avatar.preserveAspect = true;
+        }
+
         Transform nameTransform = GameObject.Find("HUD_Panel")?.transform.Find("PlayerProfile_Block/PlayerName");
         if (nameTransform != null && GalaxyStrike.Save.SaveManager.Instance != null)
         {

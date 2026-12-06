@@ -26,3 +26,4 @@ MonoBehaviour:
   weaponCard: {fileID: 21300000, guid: 8af816abaa4e44a4e87e1690998ba33e, type: 3}
   statCard: {fileID: 21300000, guid: 303f4123a74db9549afc260e53f5e47c, type: 3}
   drone: {fileID: 21300000, guid: a9522fdec4b7087408fc599007ddd2c9, type: 3}
+  labButton: {fileID: 21300000, guid: 06934e25e72b25e459cf4dc45015ae5c, type: 3}

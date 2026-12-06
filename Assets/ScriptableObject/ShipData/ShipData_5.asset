@@ -14,14 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   shipID: ship_aurora
   shipName: AURORA
-  shipSprite: {fileID: 1449548668, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
-  currencyType: 0
-  price: 9000
-  maxHealth: 5
-  moveSpeed: 9.4
-  fireRate: 0.38
-  bulletPrefab: {fileID: 4403078060870034160, guid: e0008cfb8e936904894974fdc92a77c8, type: 3}
-  exhaustColor: {r: 0.784314, g: 0.541176, b: 1.000000, a: 1}
+  shipSprite: {fileID: 21300000, guid: af7b58f727dccd248b5b28cd77452a28, type: 3}
+  exhaustColor: {r: 0.784314, g: 0.541176, b: 1, a: 1}
   exhaustTailColor: {r: 0.380392, g: 0.207843, b: 0.909804, a: 1}
   exhaustWidth: 0.105
   exhaustLifetime: 0.2
@@ -39,3 +33,9 @@ MonoBehaviour:
     strength: 0.8
   - position: {x: 0.82, y: 0.1}
     strength: 0.6
+  currencyType: 0
+  price: 9000
+  maxHealth: 5
+  moveSpeed: 9.4
+  fireRate: 0.38
+  bulletPrefab: {fileID: 4403078060870034160, guid: e0008cfb8e936904894974fdc92a77c8, type: 3}

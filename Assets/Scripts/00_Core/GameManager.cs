@@ -368,8 +368,10 @@ public class GameManager : MonoBehaviour
             ? LevelManager.Instance.CurrentLevelData
             : null;
 
-        int baseCoins = levelData != null ? Mathf.Max(0, levelData.rewardCoins) : 50;
-        float coinRate = !isReplay ? 1f : wasMastered ? MasteredReplayCoinRate : ReplayCoinRate;
+        bool goldDungeon = LevelManager.Instance != null && LevelManager.Instance.IsGoldDungeon;
+        int baseCoins = goldDungeon ? GoldDungeonCatalog.Reward(levelNumber)
+            : levelData != null ? Mathf.Max(0, levelData.rewardCoins) : 50;
+        float coinRate = goldDungeon || !isReplay ? 1f : wasMastered ? MasteredReplayCoinRate : ReplayCoinRate;
         int rewardCoins = Mathf.RoundToInt(baseCoins * coinRate);
         int rewardGems = !isReplay && levelNumber % 10 == 0 ? 10 : 0;
         LastRewardPercent = Mathf.RoundToInt(coinRate * 100f);
@@ -625,6 +627,17 @@ public class GameManager : MonoBehaviour
         if (enemiesDefeated > 0)
             SaveManager.Instance.AddExperience(enemiesDefeated * 2);
 
+        // Gold Dungeon: thua vẫn nhận Coin theo phần quái đã hạ.
+        if (LevelManager.Instance != null && LevelManager.Instance.IsGoldDungeon)
+        {
+            int loot = GoldDungeonCatalog.PartialReward(LevelManager.Instance.CurrentLevel, enemiesDefeated, totalEnemiesInLevel);
+            if (loot > 0)
+            {
+                AddCoins(loot);
+                GalaxyStrike.UI.Toast.Show($"GOLD DUNGEON  +{loot:N0} COINS", GalaxyStrike.UI.ToastKind.Success, 3f);
+            }
+        }
+
         // Nhiệm vụ "chơi N trận": thua cũng là một trận đã chơi.
         SaveManager.Instance.RecordTaskMetric(TaskMetric.BattlesPlayed);
 
@@ -663,6 +676,13 @@ public class GameManager : MonoBehaviour
         bool isChallenge = LevelManager.Instance != null && LevelManager.Instance.IsChallengeMode;
         if (!isChallenge && SaveManager.Instance != null)
             LastStageStarsIsRecord = SaveManager.Instance.RecordCampaignStars(levelNum, LastStageStars);
+
+        if (!isChallenge && SaveManager.Instance != null && Random.value < GearCatalog.VictoryDropChance)
+        {
+            GearCatalog.Roll(GearCatalog.VictoryWeights, Random.value, out GearCatalog.Slot slot, out GearCatalog.Rarity rarity);
+            SaveManager.Instance.AddGear(slot, rarity);
+            GalaxyStrike.UI.Toast.Show("NEW GEAR: " + GearCatalog.ItemName(slot, rarity), GalaxyStrike.UI.ToastKind.Success, 3f);
+        }
 
         if (VictoryPanelUI.Instance != null)
         {
@@ -743,11 +763,24 @@ public class GameManager : MonoBehaviour
     private static bool TryPayForNextRun()
     {
         // Challenge cũng tốn năng lượng như Chiến dịch (trước đây miễn phí -> cày vô hạn).
-        return SaveManager.Instance.TryConsumeEnergy();
+        // Gold Dungeon chơi lại phải tốn vé, không thì Replay cày Coin vô hạn bằng năng lượng.
+        return IsGoldDungeonRun
+            ? SaveManager.Instance.TryUseGoldDungeonTicket()
+            : SaveManager.Instance.TryConsumeEnergy();
     }
+
+    private static bool IsGoldDungeonRun => LevelManager.Instance != null && LevelManager.Instance.IsGoldDungeon;
 
     private static void ReturnHomeForEnergy()
     {
+        if (IsGoldDungeonRun)
+        {
+            GalaxyStrike.UI.Home.HomeSceneManager.RequestToastOnLoad(
+                "No Gold Dungeon tickets left today.", GalaxyStrike.UI.ToastKind.Warning);
+            LoadingSceneController.LoadScene("HomeScene");
+            return;
+        }
+
         Debug.LogWarning("[GameManager] Không đủ năng lượng để chơi tiếp -> về Home, mở Shop.");
         GalaxyStrike.UI.Home.HomeSceneManager.RequestTabOnLoad("Shop");
         GalaxyStrike.UI.Home.HomeSceneManager.RequestToastOnLoad(

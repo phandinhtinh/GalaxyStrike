@@ -471,7 +471,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -2141285766, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: 09369fa7a1168a240979cc65282d8542, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -711,7 +711,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0a0d1a848b01fd14f9e375a74cf31591, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5d3591ddf4f320340be3389b240c5947, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1099,7 +1099,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2007647683, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 51ead226936e6c04da5b5a4f4e1b9a97, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2516,7 +2516,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1603579454, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 64db60b2de89c264da34b61b695c1759, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3964,9 +3964,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1076200164, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a1dc9785153db8541b9e66b03963020a, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -5007,7 +5007,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -7650,7 +7650,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2002186529, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5085fa0545f2e8a4888adc95d0e3df68, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7920,7 +7920,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e6c18438db0429d458076f1e424e7eb3, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f0db2ae00b5a06346b4a41cfbcfe5450, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -10913,7 +10913,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1277703323, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a582694059444994db8cd37fc5a7e97e, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -11874,8 +11874,8 @@ MonoBehaviour:
     claimLabel: {fileID: 208116173}
     milestoneLabel: {fileID: 1936128048}
     rewardLabel: {fileID: 1881193871}
-  gemIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
-  energyIcon: {fileID: 21300000, guid: 316cef82358953240bbe6c6c90256256, type: 3}
+  gemIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
+  energyIcon: {fileID: 21300000, guid: a213bda4b16336d4d950ea41eda19310, type: 3}
 --- !u!114 &245635059
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12771,7 +12771,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 316cef82358953240bbe6c6c90256256, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a213bda4b16336d4d950ea41eda19310, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -14031,7 +14031,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -199659942, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1a84a8ead06ab1b4aac12661c071d701, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -15222,7 +15222,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -17693,7 +17693,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 295881311, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 961b6385b943bf644b8d11c5bafbf732, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -17865,7 +17865,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1449548668, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: af7b58f727dccd248b5b28cd77452a28, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -18745,7 +18745,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -1532514266, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: d64a13aed34126a4487ea52b3cc6438e, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -19254,7 +19254,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -106535292, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: 5e0ef80687445d64db31785e63d90ef0, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -20000,9 +20000,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -20992,7 +20992,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -21799,7 +21799,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1287735631, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1a93ac55c9a9e504b83ff34af1e840a9, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -22291,9 +22291,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -23163,7 +23163,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -2002186529, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: 5085fa0545f2e8a4888adc95d0e3df68, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -27217,7 +27217,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -272047321, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2880252a41efd9b44b68c7b243a87293, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -27765,7 +27765,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a8e900565f6b40743b3649231d95cf48, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7fcec8371bc6ca7439c377e7685e44b6, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -28326,7 +28326,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1895764774, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bc37efc004ed37840a8d4527e2112bd0, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -29185,7 +29185,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -29744,7 +29744,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1532514266, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d64a13aed34126a4487ea52b3cc6438e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -32512,7 +32512,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -1705761059, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: 3572c34ca003e32419a7533940d2b918, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -37124,7 +37124,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1705761059, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3572c34ca003e32419a7533940d2b918, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -38225,7 +38225,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 935347811, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e35a42fce93a37e449ebf475273c0037, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -40396,7 +40396,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: dccfb68039b642a4491d18c9b9842d14, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6e3f9b58d2f7aab4eac290d8179a6126, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -40604,7 +40604,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 84b0653198a0a0a42b7a0ebcd706881d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e4f30d4cd6e4093428b54037ebbfbb7d, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -42166,7 +42166,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 39e40195d0f4fc24dbaa1e4483cca2d3, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e5e8947f6ada11f4185734ed3d805080, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -43218,7 +43218,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3456c3b8a66d2e04088e2195435d1530, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5e35390d315a8524e942a014417ad35d, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -44952,7 +44952,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -46571,7 +46571,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2007647683, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 51ead226936e6c04da5b5a4f4e1b9a97, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -48068,7 +48068,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -106535292, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5e0ef80687445d64db31785e63d90ef0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -50690,7 +50690,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -106535292, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5e0ef80687445d64db31785e63d90ef0, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -51620,7 +51620,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -51995,7 +51995,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2004108649, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e846ac57948180143b335a271a46e828, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -52846,7 +52846,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 5029f027253e89046970fff37c380c88, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 760f04d35b388014a946f21c00c1fe8e, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -57313,7 +57313,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -106535292, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5e0ef80687445d64db31785e63d90ef0, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -58334,7 +58334,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2141285766, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 09369fa7a1168a240979cc65282d8542, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -59559,7 +59559,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 295881311, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: 961b6385b943bf644b8d11c5bafbf732, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -60643,7 +60643,7 @@ PrefabInstance:
     - target: {fileID: 245787639345056288, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 08e1b3f21df0c4d498a43c3ce8ed5fb8, type: 3}
+      objectReference: {fileID: 21300000, guid: 25e2d98750e70624c9aa5533006c780a, type: 3}
     - target: {fileID: 245787639345056288, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -60691,7 +60691,7 @@ PrefabInstance:
     - target: {fileID: 726246741762216500, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 2dee0b6b219e5ee4397bbb8d0d8c9b2b, type: 3}
+      objectReference: {fileID: 21300000, guid: 3a1a343b2d4e883499c125587f14bd21, type: 3}
     - target: {fileID: 726246741762216500, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_RaycastTarget
       value: 0
@@ -60735,7 +60735,7 @@ PrefabInstance:
     - target: {fileID: 1280763601908065025, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 2dee0b6b219e5ee4397bbb8d0d8c9b2b, type: 3}
+      objectReference: {fileID: 21300000, guid: 3a1a343b2d4e883499c125587f14bd21, type: 3}
     - target: {fileID: 1280763601908065025, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_RaycastTarget
       value: 0
@@ -60887,7 +60887,7 @@ PrefabInstance:
     - target: {fileID: 2754960802081228497, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ca458cdecf15b13479dfd682ee68474d, type: 3}
+      objectReference: {fileID: 21300000, guid: c5eb4456636cce24da756d19fab631d5, type: 3}
     - target: {fileID: 2754960802081228497, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_FillMethod
       value: 0
@@ -61051,7 +61051,7 @@ PrefabInstance:
     - target: {fileID: 4203305499375240836, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 803feac97e4f7454c8abf3727f11c6cf, type: 3}
+      objectReference: {fileID: 21300000, guid: c48a5f626d9d55d4cb9f7017ff3c0d0c, type: 3}
     - target: {fileID: 4203305499375240836, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -61063,7 +61063,7 @@ PrefabInstance:
     - target: {fileID: 4777629103715647849, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 750fb35a574d4ce40906d1f65780b7bb, type: 3}
+      objectReference: {fileID: 21300000, guid: 8c652b364f6490649846e9595fb6a9f2, type: 3}
     - target: {fileID: 4777629103715647849, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -61071,7 +61071,7 @@ PrefabInstance:
     - target: {fileID: 4970989441640534350, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 750fb35a574d4ce40906d1f65780b7bb, type: 3}
+      objectReference: {fileID: 21300000, guid: 8c652b364f6490649846e9595fb6a9f2, type: 3}
     - target: {fileID: 4970989441640534350, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -61115,7 +61115,7 @@ PrefabInstance:
     - target: {fileID: 5376329680243923546, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 803feac97e4f7454c8abf3727f11c6cf, type: 3}
+      objectReference: {fileID: 21300000, guid: c48a5f626d9d55d4cb9f7017ff3c0d0c, type: 3}
     - target: {fileID: 5376329680243923546, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -61127,7 +61127,7 @@ PrefabInstance:
     - target: {fileID: 5657883747458881843, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 0fa55688a03aa2445b8bc902c006b545, type: 3}
+      objectReference: {fileID: 21300000, guid: 34361d60550086e40a05f38b1709990f, type: 3}
     - target: {fileID: 5700995138889919393, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_SizeDelta.x
       value: 176
@@ -61239,7 +61239,7 @@ PrefabInstance:
     - target: {fileID: 6738969346405091572, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ca458cdecf15b13479dfd682ee68474d, type: 3}
+      objectReference: {fileID: 21300000, guid: c5eb4456636cce24da756d19fab631d5, type: 3}
     - target: {fileID: 6738969346405091572, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_FillMethod
       value: 0
@@ -61423,7 +61423,7 @@ PrefabInstance:
     - target: {fileID: 8506308954031740311, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 0fa55688a03aa2445b8bc902c006b545, type: 3}
+      objectReference: {fileID: 21300000, guid: 34361d60550086e40a05f38b1709990f, type: 3}
     - target: {fileID: 8524755849390805973, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -63256,7 +63256,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -66331,9 +66331,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1622886748, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 480f0d8eeac1fb94e991ff6e60d0379f, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -68808,7 +68808,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1822831918, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 648d9dce1d29a97408f0abf1b65ab2d2, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -70352,7 +70352,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -70518,10 +70518,10 @@ MonoBehaviour:
       title: Play 3 battles
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x500
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardTwoAmount: x5
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70531,7 +70531,7 @@ MonoBehaviour:
       title: Destroy 50 enemies
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x800
       rewardOneType: 0
       rewardTwoIcon: {fileID: 1703385626, guid: 2ec24783db52b2648aa227af74a0d233, type: 3}
@@ -70544,7 +70544,7 @@ MonoBehaviour:
       title: Defeat 1 Boss
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardOneAmount: x10
       rewardOneType: 0
       rewardTwoIcon: {fileID: 925263383, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
@@ -70557,7 +70557,7 @@ MonoBehaviour:
       title: Use 3 Power-ups
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x600
       rewardOneType: 0
       rewardTwoIcon: {fileID: 1703385626, guid: 2ec24783db52b2648aa227af74a0d233, type: 3}
@@ -70570,10 +70570,10 @@ MonoBehaviour:
       title: Watch 1 Ad
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardOneAmount: x5
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardTwoAmount: x1
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70583,10 +70583,10 @@ MonoBehaviour:
       title: Login today
       progress: 1
       progressLabel: 1/1
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x300
       rewardOneType: 1
-      rewardTwoIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardTwoAmount: x5
       rewardTwoType: 2
       actionLabel: CLAIM
@@ -70597,10 +70597,10 @@ MonoBehaviour:
       title: Play 20 battles
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x2500
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardTwoAmount: x20
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70610,7 +70610,7 @@ MonoBehaviour:
       title: Destroy 500 enemies
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x4000
       rewardOneType: 0
       rewardTwoIcon: {fileID: 1703385626, guid: 2ec24783db52b2648aa227af74a0d233, type: 3}
@@ -70623,10 +70623,10 @@ MonoBehaviour:
       title: Defeat 5 Bosses
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardOneAmount: x60
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardTwoAmount: x2
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70636,7 +70636,7 @@ MonoBehaviour:
       title: Use 30 Power-ups
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x3000
       rewardOneType: 0
       rewardTwoIcon: {fileID: 1703385626, guid: 2ec24783db52b2648aa227af74a0d233, type: 3}
@@ -70649,10 +70649,10 @@ MonoBehaviour:
       title: Clear 10 stages
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardOneAmount: x30
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardTwoAmount: x1800
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70662,10 +70662,10 @@ MonoBehaviour:
       title: Login 5 days
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x1500
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardTwoAmount: x15
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70676,10 +70676,10 @@ MonoBehaviour:
       title: Complete 10 battles
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardOneAmount: x25
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardTwoAmount: x1500
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70689,7 +70689,7 @@ MonoBehaviour:
       title: Destroy 1000 enemies
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardOneAmount: x40
       rewardOneType: 0
       rewardTwoIcon: {fileID: 1703385626, guid: 2ec24783db52b2648aa227af74a0d233, type: 3}
@@ -70702,10 +70702,10 @@ MonoBehaviour:
       title: Defeat 10 Bosses
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x3
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardTwoAmount: x50
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70715,7 +70715,7 @@ MonoBehaviour:
       title: Use 100 Power-ups
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x5000
       rewardOneType: 0
       rewardTwoIcon: {fileID: 1703385626, guid: 2ec24783db52b2648aa227af74a0d233, type: 3}
@@ -70728,10 +70728,10 @@ MonoBehaviour:
       title: Login for 7 days
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardOneAmount: x35
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardTwoAmount: x2000
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -70741,10 +70741,10 @@ MonoBehaviour:
       title: Earn 3 stars
       progress: 0
       progressLabel: 
-      rewardOneIcon: {fileID: -1079134412, guid: ac3abd7a989172b438e624f355fd7c29, type: 3}
+      rewardOneIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
       rewardOneAmount: x1
       rewardOneType: 0
-      rewardTwoIcon: {fileID: -427199135, guid: 0262976f8c0d4b349b3e96d1dd6a89ef, type: 3}
+      rewardTwoIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
       rewardTwoAmount: x15
       rewardTwoType: 0
       actionLabel: UNAVAILABLE
@@ -72321,7 +72321,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b77b87d7eb6e4ae590c7c1ad43b98755, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9b171e1a7efb45448abdba57b064b629, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -72396,7 +72396,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c58e2d112fcb1244490d8cb7c29e9837, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bc261db812b1ca54c92c1030b2d2065c, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -72479,7 +72479,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -366323060, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b48c45306af3c034db12165450ff0af0, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -73328,7 +73328,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 2007647683, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: 51ead226936e6c04da5b5a4f4e1b9a97, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -73701,7 +73701,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f127c65bc9da1044cae9bd92b674b74f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6e40479f88d62a84296014a459bc46c9, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -79394,7 +79394,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 207c4f0d0c53e0543bb5ebc727ed4816, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8accef5be3da26e4fab238d0a1c102ca, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -79901,7 +79901,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 722319331, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ba6cb23223b79a94b9e4f07ee382ca3f, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -82725,7 +82725,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: be61eed7bdfd90646831fa1a37f88931, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5af9cd34e172d8c47b1f08d2aa1139a9, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -83832,7 +83832,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1179519160, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 796880518988a5942a1ec7acf36bc87d, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -84919,7 +84919,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 147a16c1ac554a94182612ae3e7c2d98, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6d256a931497cd0409c7828d1e396d08, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -92621,7 +92621,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 273308343, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dc921b9bff239cc4eb27c8c07958cc3a, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -99005,7 +99005,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 1449548668, guid: 90ee40e306ffbae4fbfa5230a1e9ac45, type: 3}
+      objectReference: {fileID: 21300000, guid: af7b58f727dccd248b5b28cd77452a28, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -99339,7 +99339,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1003416425, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0dd08f9042592044c85bc16f1d32e4f2, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -100138,7 +100138,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -881611134, guid: 28e081742a83f4949bd8c6bff4ec54c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 49c340b7aaf7218408971e3012bb58fb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

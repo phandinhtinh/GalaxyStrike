@@ -31,7 +31,8 @@ public sealed class RevivePanelUI : MonoBehaviour
     // Nút quảng cáo tự nhân bản từ nút Coin (khi Scene chưa có nút Ad) và vị trí gốc để sắp lại bố cục.
     private bool adButtonIsClone;
     private bool layoutCaptured;
-    private Vector2 coinOriginalPos, declineOriginalPos;
+    private Vector2 coinOriginalPos, declineOriginalPos, promptOriginalPos, shieldOriginalPos;
+    private RectTransform prompt;
     private Vector3 coinOriginalScale, declineOriginalScale;
 
     private void OnEnable()
@@ -172,6 +173,9 @@ public sealed class RevivePanelUI : MonoBehaviour
                 declineOriginalPos = decline.anchoredPosition;
                 declineOriginalScale = decline.localScale;
             }
+            prompt = coin.parent != null ? coin.parent.Find("Revive_Prompt") as RectTransform : null;
+            if (prompt != null) promptOriginalPos = prompt.anchoredPosition;
+            if (shieldText != null) shieldOriginalPos = shieldText.rectTransform.anchoredPosition;
             layoutCaptured = true;
         }
 
@@ -184,18 +188,23 @@ public sealed class RevivePanelUI : MonoBehaviour
                 decline.anchoredPosition = declineOriginalPos;
                 decline.localScale = declineOriginalScale;
             }
+            if (prompt != null) prompt.anchoredPosition = promptOriginalPos;
+            if (shieldText != null) shieldText.rectTransform.anchoredPosition = shieldOriginalPos;
             return;
         }
 
-        // Ba nút xếp dọc: Coin dịch lên, Ad ở giữa, Skip xuống dưới; thu nhỏ một chút để vừa khung.
-        coin.anchoredPosition = coinOriginalPos + new Vector2(0f, 60f);
-        coin.localScale = coinOriginalScale * 0.85f;
-        ad.anchoredPosition = coinOriginalPos + new Vector2(0f, -160f);
-        ad.localScale = coinOriginalScale * 0.85f;
+        // Ba nút xếp dọc phải nằm trên mép dưới dày của khung: đẩy dòng hỏi + dòng khiên lên,
+        // rồi xếp Coin / Ad / Skip sát nhau và thu nhỏ để Skip không đè lên viền khung.
+        if (prompt != null) prompt.anchoredPosition = promptOriginalPos + new Vector2(0f, 55f);
+        if (shieldText != null) shieldText.rectTransform.anchoredPosition = shieldOriginalPos + new Vector2(0f, 70f);
+        coin.anchoredPosition = coinOriginalPos + new Vector2(0f, 137f);
+        coin.localScale = coinOriginalScale * 0.75f;
+        ad.anchoredPosition = coinOriginalPos + new Vector2(0f, -67f);
+        ad.localScale = coinOriginalScale * 0.75f;
         if (decline != null)
         {
-            decline.anchoredPosition = declineOriginalPos + new Vector2(0f, -130f);
-            decline.localScale = declineOriginalScale * 0.8f;
+            decline.anchoredPosition = declineOriginalPos + new Vector2(0f, -8f);
+            decline.localScale = declineOriginalScale * 0.72f;
         }
     }
 

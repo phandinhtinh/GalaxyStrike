@@ -259,6 +259,47 @@ namespace GalaxyStrike.Save
             if (save.unlockedShipIndices == null)
                 save.unlockedShipIndices = new System.Collections.Generic.List<int>();
 
+            // Trang bị: bỏ món hỏng, kẹp cấp, gỡ ô trỏ tới món không còn trong kho.
+            if (save.gear == null)
+                save.gear = new System.Collections.Generic.List<GearItem>();
+            save.gear.RemoveAll(g => g == null || g.uid <= 0 ||
+                g.slot < 0 || g.slot >= GearCatalog.SlotCount || g.rarity < 0 || g.rarity >= GearCatalog.RarityCount);
+            foreach (GearItem g in save.gear)
+            {
+                g.level = Mathf.Clamp(g.level, 1, GearCatalog.MaxLevel((GearCatalog.Rarity)g.rarity));
+                save.nextGearUid = Mathf.Max(save.nextGearUid, g.uid + 1);
+            }
+            save.nextGearUid = Mathf.Max(1, save.nextGearUid);
+            if (save.equippedGear == null || save.equippedGear.Length != GearCatalog.SlotCount)
+                Array.Resize(ref save.equippedGear, GearCatalog.SlotCount);
+            for (int i = 0; i < save.equippedGear.Length; i++)
+            {
+                GearItem worn = save.gear.Find(g => g.uid == save.equippedGear[i]);
+                if (worn == null || worn.slot != i) save.equippedGear[i] = 0;
+            }
+
+            // Skill Lab: save cũ thiếu ô nào thì ô đó nhận bậc mặc định (kỹ năng mở sẵn = 1).
+            int oldLabCount = save.skillLab != null ? save.skillLab.Length : 0;
+            if (oldLabCount != RunSkillCatalog.All.Length)
+                Array.Resize(ref save.skillLab, RunSkillCatalog.All.Length);
+            for (int i = 0; i < save.skillLab.Length; i++)
+            {
+                int min = RunSkillCatalog.DefaultLabLevel((RunSkillCatalog.Id)i);
+                save.skillLab[i] = i >= oldLabCount ? min : Mathf.Clamp(save.skillLab[i], min, RunSkillCatalog.MaxLabLevel);
+            }
+
+            // Phi công: giống Skill Lab; phi công đang chọn phải đã mở, không thì về Nova.
+            int oldPilotCount = save.pilotLevels != null ? save.pilotLevels.Length : 0;
+            if (oldPilotCount != PilotCatalog.Count)
+                Array.Resize(ref save.pilotLevels, PilotCatalog.Count);
+            for (int i = 0; i < save.pilotLevels.Length; i++)
+            {
+                int min = PilotCatalog.DefaultLevel(i);
+                save.pilotLevels[i] = i >= oldPilotCount ? min : Mathf.Clamp(save.pilotLevels[i], min, PilotCatalog.MaxLevel);
+            }
+            if (save.selectedPilot < 0 || save.selectedPilot >= PilotCatalog.Count || save.pilotLevels[save.selectedPilot] <= 0)
+                save.selectedPilot = 0;
+
             // ownedItemIds có thể null khi nâng cấp từ save cũ (chưa có field này).
             if (save.ownedItemIds == null)
                 save.ownedItemIds = new System.Collections.Generic.List<string>();
@@ -778,8 +819,17 @@ namespace GalaxyStrike.Save
         /// Trả giá (hoặc dùng lượt miễn phí) rồi cộng phần thưởng rút theo <paramref name="roll01"/>,
         /// tất cả trong một lần lưu. Trả false (không đổi gì) khi thiếu tiền, hết lượt miễn phí hoặc lưu lỗi.
         /// </summary>
-        public bool TryOpenLootBox(int boxIndex, bool useFree, float roll01, out LootBoxCatalog.Reward reward)
+        public bool TryOpenLootBox(int boxIndex, bool useFree, float roll01, out LootBoxCatalog.Reward reward) =>
+            TryOpenLootBox(boxIndex, useFree, roll01, -1f, out reward, out _);
+
+        /// <summary>
+        /// Như trên, kèm 1 món trang bị rút theo <see cref="GearCatalog.LootBoxWeights"/>
+        /// (<paramref name="gearRoll01"/> &lt; 0 = không tặng trang bị).
+        /// </summary>
+        public bool TryOpenLootBox(int boxIndex, bool useFree, float roll01, float gearRoll01,
+            out LootBoxCatalog.Reward reward, out GearItem gearDrop)
         {
+            gearDrop = null;
             reward = default;
             if (boxIndex < 0 || boxIndex >= LootBoxCatalog.Boxes.Count)
                 return false;
@@ -803,6 +853,12 @@ namespace GalaxyStrike.Save
             long previousRefill = save.lastEnergyRefillUnixTime;
             long previousFree = save.lootBoxFreeUnixTime;
 
+            if (gearRoll01 >= 0f && boxIndex < GearCatalog.LootBoxWeights.Length)
+            {
+                GearCatalog.Roll(GearCatalog.LootBoxWeights[boxIndex], gearRoll01, out GearCatalog.Slot slot, out GearCatalog.Rarity rarity);
+                gearDrop = NewGear(save, slot, rarity);
+            }
+
             save.coins += reward.Coins - coinCost;
             save.gems += reward.Gems - gemCost;
             if (useFree)
@@ -821,6 +877,11 @@ namespace GalaxyStrike.Save
                 save.energy = previousEnergy;
                 save.lastEnergyRefillUnixTime = previousRefill;
                 save.lootBoxFreeUnixTime = previousFree;
+                if (gearDrop != null)
+                {
+                    save.gear.Remove(gearDrop);
+                    gearDrop = null;
+                }
                 return false;
             }
 
@@ -1048,6 +1109,228 @@ namespace GalaxyStrike.Save
                 return false;
 
             data.SetUpgradeLevel(type, GetUpgradeLevel(type) + 1);
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        // =====================================================================
+        // TRANG BỊ (Equipment)
+        // =====================================================================
+        public System.Collections.Generic.IReadOnlyList<GearItem> Gear => Data.gear;
+
+        public GearItem FindGear(int uid) => uid > 0 ? Data.gear.Find(g => g.uid == uid) : null;
+
+        public GearItem GetEquippedGear(GearCatalog.Slot slot) => FindGear(Data.equippedGear[(int)slot]);
+
+        public bool IsEquipped(GearItem item) => item != null && Data.equippedGear[item.slot] == item.uid;
+
+        private static GearItem NewGear(SaveData save, GearCatalog.Slot slot, GearCatalog.Rarity rarity)
+        {
+            var item = new GearItem { uid = save.nextGearUid++, slot = (int)slot, rarity = (int)rarity, level = 1 };
+            save.gear.Add(item);
+            return item;
+        }
+
+        /// <summary>Thêm 1 món vào kho và lưu (rơi khi thắng màn, quà...).</summary>
+        public GearItem AddGear(GearCatalog.Slot slot, GearCatalog.Rarity rarity)
+        {
+            GearItem item = NewGear(Data, slot, rarity);
+            Flush();
+            NotifyChanged();
+            return item;
+        }
+
+        /// <summary>Mặc món <paramref name="uid"/> vào ô của nó (thay món cũ).</summary>
+        public bool EquipGear(int uid)
+        {
+            GearItem item = FindGear(uid);
+            if (item == null) return false;
+            data.equippedGear[item.slot] = uid;
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        public void UnequipGear(GearCatalog.Slot slot)
+        {
+            if (Data.equippedGear[(int)slot] == 0) return;
+            data.equippedGear[(int)slot] = 0;
+            Flush();
+            NotifyChanged();
+        }
+
+        /// <summary>Nâng 1 cấp bằng Coin. False nếu đã max hoặc thiếu Coin.</summary>
+        public bool TryUpgradeGear(int uid)
+        {
+            GearItem item = FindGear(uid);
+            if (item == null) return false;
+            var rarity = (GearCatalog.Rarity)item.rarity;
+            if (item.level >= GearCatalog.MaxLevel(rarity)) return false;
+            if (!TrySpendCurrency(CurrencyType.Gold, GearCatalog.UpgradeCost(rarity, item.level))) return false;
+
+            item.level++;
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        /// <summary>Số món cùng ô + cùng độ hiếm với <paramref name="item"/> (tính cả nó).</summary>
+        public int CountMergeable(GearItem item) =>
+            item == null ? 0 : Data.gear.FindAll(g => g.slot == item.slot && g.rarity == item.rarity).Count;
+
+        /// <summary>
+        /// Gộp <paramref name="uid"/> với 2 món cùng loại (ưu tiên món không mặc, cấp thấp) thành
+        /// 1 món hiếm hơn, giữ cấp cao nhất trong 3 món. Món mới được mặc nếu một trong 3 đang mặc.
+        /// </summary>
+        public bool TryMergeGear(int uid, out GearItem result)
+        {
+            result = null;
+            GearItem item = FindGear(uid);
+            if (item == null || item.rarity >= GearCatalog.RarityCount - 1) return false;
+
+            var others = data.gear.FindAll(g => g != item && g.slot == item.slot && g.rarity == item.rarity);
+            if (others.Count < GearCatalog.MergeCount - 1) return false;
+            others.Sort((a, b) => IsEquipped(a) != IsEquipped(b) ? (IsEquipped(a) ? 1 : -1) : a.level.CompareTo(b.level));
+
+            var used = new System.Collections.Generic.List<GearItem> { item };
+            used.AddRange(others.GetRange(0, GearCatalog.MergeCount - 1));
+            bool wasEquipped = false;
+            int level = 1;
+            foreach (GearItem g in used)
+            {
+                wasEquipped |= IsEquipped(g);
+                level = Mathf.Max(level, g.level);
+                data.gear.Remove(g);
+            }
+
+            result = NewGear(data, (GearCatalog.Slot)item.slot, (GearCatalog.Rarity)(item.rarity + 1));
+            result.level = Mathf.Min(level, GearCatalog.MaxLevel((GearCatalog.Rarity)result.rarity));
+            data.equippedGear[item.slot] = wasEquipped ? result.uid : (FindGear(data.equippedGear[item.slot]) != null ? data.equippedGear[item.slot] : 0);
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        /// <summary>Tổng chỉ số từ các món đang mặc.</summary>
+        public GearCatalog.Bonus GetEquippedGearBonus()
+        {
+            var bonus = new GearCatalog.Bonus();
+            for (int i = 0; i < GearCatalog.SlotCount; i++)
+            {
+                GearItem item = GetEquippedGear((GearCatalog.Slot)i);
+                if (item != null) bonus.Add((GearCatalog.Slot)i, (GearCatalog.Rarity)item.rarity, item.level);
+            }
+            return bonus;
+        }
+
+        // =====================================================================
+        // SKILL LAB (mở khoá / nâng bậc kỹ năng trong trận)
+        // =====================================================================
+        public int GetSkillLabLevel(RunSkillCatalog.Id id) => Data.skillLab[(int)id];
+
+        /// <summary>Mở khoá hoặc nâng 1 bậc Lab bằng Coin. False nếu đã max hoặc thiếu Coin.</summary>
+        public bool TryUpgradeSkillLab(RunSkillCatalog.Id id)
+        {
+            EnsureLoaded();
+
+            int level = GetSkillLabLevel(id);
+            if (level >= RunSkillCatalog.MaxLabLevel)
+                return false;
+
+            if (!TrySpendCurrency(CurrencyType.Gold, RunSkillCatalog.LabCost(level)))
+                return false;
+
+            data.skillLab[(int)id] = level + 1;
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        // =====================================================================
+        // PHI CÔNG
+        // =====================================================================
+        public int SelectedPilot => Data.selectedPilot;
+        public int GetPilotLevel(int id) => Data.pilotLevels[id];
+
+        /// <summary>Chỉ số vào trận: trang bị đang mặc + phi công đang chọn.</summary>
+        public GearCatalog.Bonus GetLoadoutBonus()
+        {
+            GearCatalog.Bonus bonus = GetEquippedGearBonus();
+            PilotCatalog.AddTo(ref bonus, SelectedPilot, GetPilotLevel(SelectedPilot));
+            return bonus;
+        }
+
+        /// <summary>Mở khoá phi công bằng Coin hoặc Gem (theo giá của phi công đó).</summary>
+        public bool TryUnlockPilot(int id)
+        {
+            EnsureLoaded();
+            if (id < 0 || id >= PilotCatalog.Count || data.pilotLevels[id] > 0)
+                return false;
+
+            PilotCatalog.Pilot pilot = PilotCatalog.All[id];
+            bool paid = pilot.UnlockGems > 0
+                ? TrySpendCurrency(CurrencyType.Gem, pilot.UnlockGems)
+                : TrySpendCurrency(CurrencyType.Gold, pilot.UnlockCoins);
+            if (!paid)
+                return false;
+
+            data.pilotLevels[id] = 1;
+            data.selectedPilot = id;
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        public bool TryUpgradePilot(int id)
+        {
+            EnsureLoaded();
+            if (id < 0 || id >= PilotCatalog.Count)
+                return false;
+            int level = data.pilotLevels[id];
+            if (level <= 0 || level >= PilotCatalog.MaxLevel || !TrySpendCurrency(CurrencyType.Gold, PilotCatalog.UpgradeCost(level)))
+                return false;
+
+            data.pilotLevels[id] = level + 1;
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        public bool SelectPilot(int id)
+        {
+            EnsureLoaded();
+            if (id < 0 || id >= PilotCatalog.Count || data.pilotLevels[id] <= 0)
+                return false;
+            data.selectedPilot = id;
+            Flush();
+            NotifyChanged();
+            return true;
+        }
+
+        // =====================================================================
+        // GOLD DUNGEON (vé ngày, reset 0h UTC)
+        // =====================================================================
+        public int GoldDungeonTicketsLeft
+        {
+            get
+            {
+                SaveData save = Data;
+                int used = save.goldDungeonDay == GetDailyLoginDay(UtcNow) ? save.goldDungeonRuns : 0;
+                return Mathf.Max(0, GoldDungeonCatalog.DailyTickets - used);
+            }
+        }
+
+        /// <summary>Dùng 1 vé Gold Dungeon. False nếu hôm nay đã hết vé.</summary>
+        public bool TryUseGoldDungeonTicket()
+        {
+            EnsureLoaded();
+            int left = GoldDungeonTicketsLeft;
+            if (left <= 0)
+                return false;
+
+            data.goldDungeonDay = GetDailyLoginDay(UtcNow);
+            data.goldDungeonRuns = GoldDungeonCatalog.DailyTickets - left + 1;
             Flush();
             NotifyChanged();
             return true;

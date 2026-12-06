@@ -102,7 +102,7 @@ namespace GalaxyStrike.UI.Home
         }
         private Coroutine navSelectionRoutine;
 
-        public enum GameMode { Campaign, Challenge }
+        public enum GameMode { Campaign, Challenge, GoldDungeon }
         private GameMode currentMode = GameMode.Campaign;
 
         private void OnEnable()
@@ -127,6 +127,14 @@ namespace GalaxyStrike.UI.Home
             backpackUI = GetComponent<BackpackUIController>();
             if (backpackUI == null)
                 backpackUI = gameObject.AddComponent<BackpackUIController>();
+            if (GetComponent<SkillLabPanelUI>() == null)
+                gameObject.AddComponent<SkillLabPanelUI>();
+            if (GetComponent<EquipmentPanelUI>() == null)
+                gameObject.AddComponent<EquipmentPanelUI>();
+            if (GetComponent<GoldDungeonPanelUI>() == null)
+                gameObject.AddComponent<GoldDungeonPanelUI>();
+            if (GetComponent<PilotsPanelUI>() == null)
+                gameObject.AddComponent<PilotsPanelUI>();
 
             if (backpackButton == null)
             {
@@ -180,7 +188,8 @@ namespace GalaxyStrike.UI.Home
             currentShipIndex = SaveManager.Instance.SelectedShipIndex;
 
             string savedMode = PlayerPrefs.GetString("SelectedGameMode", GameMode.Campaign.ToString());
-            if (System.Enum.TryParse(savedMode, out GameMode parsedMode))
+            // Gold Dungeon chỉ vào qua bảng riêng, nút Play ở Home không giữ chế độ này.
+            if (System.Enum.TryParse(savedMode, out GameMode parsedMode) && parsedMode != GameMode.GoldDungeon)
             {
                 currentMode = parsedMode;
             }
@@ -378,6 +387,11 @@ namespace GalaxyStrike.UI.Home
                 button.image.overrideSprite = isUnlocked ? null : lockedSprite;
         }
 
+        public void PlayGoldDungeon()
+        {
+            StartGameWithMode(GameMode.GoldDungeon);
+        }
+
         public void PlayCampaignFromMap()
         {
             StartGameWithMode(GameMode.Campaign);
@@ -410,7 +424,9 @@ namespace GalaxyStrike.UI.Home
 
             gameStarting = true;
             // Mọi chế độ đều tiêu năng lượng (Challenge miễn phí từng cho phép cày thưởng vô hạn).
-            if (save.TryConsumeEnergy())
+            // Gold Dungeon dùng vé ngày thay cho năng lượng.
+            bool dungeon = mode == GameMode.GoldDungeon;
+            if (dungeon ? save.TryUseGoldDungeonTicket() : save.TryConsumeEnergy())
             {
                 Debug.Log($"[HomeSceneManager] Starting Game - Mode: {currentMode} | Ship Index: {currentShipIndex}");
 
@@ -418,11 +434,19 @@ namespace GalaxyStrike.UI.Home
 
                 PlayerPrefs.SetString("SelectedGameMode", currentMode.ToString());
                 // Chiến dịch: màn chọn từ bản đồ, hoặc màn xa nhất đã mở khi bấm Play.
+                // Tạo LevelManager sống qua Scene ngay từ Home cho mọi chế độ: nếu không, bản đặt sẵn trong
+                // GameScene (useSavedProgress tắt để test) thắng và Challenge/Gold Dungeon luôn chơi màn 1.
+                LevelManager levels = LevelManager.Instance;
                 if (currentMode == GameMode.Campaign)
-                    LevelManager.Instance.SetLevel(stage ?? LevelManager.FrontierLevel);
+                    levels.SetLevel(stage ?? LevelManager.FrontierLevel);
                 PlayerPrefs.Save();
 
                 LoadingSceneController.LoadScene("GameScene");
+            }
+            else if (dungeon)
+            {
+                gameStarting = false;
+                Toast.Show("No Gold Dungeon tickets left today.", ToastKind.Warning);
             }
             else
             {

@@ -159,6 +159,13 @@ public class PlayerController : MonoBehaviour
         fireRate = ShipUpgradeCatalog.ApplyFireRate(baseFireRate, save.fireRateUpgrade);
         moveSpeed = ShipUpgradeCatalog.ApplyMoveSpeed(baseMoveSpeed, save.moveSpeedUpgrade);
         playerDamage = ShipUpgradeCatalog.ApplyDamage(1, save.damageUpgrade);
+
+        // Trang bị đang mặc + phi công đang chọn cộng thêm lên chỉ số đã nâng cấp.
+        GearCatalog.Bonus gear = SaveManager.Instance.GetLoadoutBonus();
+        playerDamage += gear.Damage;
+        maxHealth += gear.Health;
+        currentHealth = maxHealth;
+        fireRate *= 1f - gear.FireRatePercent / 100f;
     }
 
     // Sat thuong goc cua mot vien dan (truoc khi ap nang cap).

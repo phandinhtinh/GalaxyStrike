@@ -102,7 +102,9 @@ public class VictoryPanelUI : MonoBehaviour
 
         if (subtitleText != null)
         {
-            if (isChallenge)
+            if (levels.IsGoldDungeon)
+                subtitleText.text = "GOLD DUNGEON CLEARED";
+            else if (isChallenge)
                 subtitleText.text = $"CHALLENGE · LEVEL {levelNum:00} CLEARED";
             else if (campaignComplete)
                 subtitleText.text = hasTitleArt ? "GALAXY LIBERATED · ALL 50 CLEARED" : "ALL 50 LEVELS CLEARED!";

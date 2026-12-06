@@ -55,6 +55,31 @@ namespace GalaxyStrike.Tests
         }
 
         [Test]
+        public void RunCap_FollowsLabLevel()
+        {
+            Assert.AreEqual(0, RunSkillCatalog.RunCap(SkillId.Missile, 0));
+            Assert.AreEqual(3, RunSkillCatalog.RunCap(SkillId.Missile, 1));
+            Assert.AreEqual(5, RunSkillCatalog.RunCap(SkillId.Missile, RunSkillCatalog.MaxLabLevel));
+            Assert.AreEqual(1, RunSkillCatalog.RunCap(SkillId.Attack, 1));
+        }
+
+        [Test]
+        public void Roll_SkipsLockedAndCappedSkills()
+        {
+            var owned = new Dictionary<SkillId, int> { { SkillId.Drone, 3 } };
+            for (int seed = 0; seed < 200; seed++)
+            {
+                var picks = RunSkillCatalog.Roll(owned, new System.Random(seed), null,
+                    id => RunSkillCatalog.RunCap(id, RunSkillCatalog.DefaultLabLevel(id)));
+                foreach (SkillId id in picks)
+                {
+                    Assert.IsTrue(RunSkillCatalog.Get(id).StartsUnlocked, id + " is locked");
+                    Assert.AreNotEqual(SkillId.Drone, id, "Drone is at its lab cap");
+                }
+            }
+        }
+
+        [Test]
         public void ExpToNext_GrowsWithLevel()
         {
             Assert.Greater(RunSkillCatalog.ExpToNext(5, 200), RunSkillCatalog.ExpToNext(1, 200));

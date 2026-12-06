@@ -747,5 +747,144 @@ namespace GalaxyStrike.Tests
             Assert.AreEqual(0, save.Gems);
             Assert.AreEqual(coins, save.Coins);
         }
+
+        // =====================================================================
+        // SKILL LAB
+        // =====================================================================
+
+        [Test]
+        public void SkillLab_DefaultsUnlockAndUpgradeCostsCoins()
+        {
+            SaveManager save = CreateManager();
+            Assert.AreEqual(1, save.GetSkillLabLevel(RunSkillCatalog.Id.Drone));
+            Assert.AreEqual(0, save.GetSkillLabLevel(RunSkillCatalog.Id.Lightning));
+
+            save.Data.coins = RunSkillCatalog.LabCost(0) + 10;
+            Assert.IsTrue(save.TryUpgradeSkillLab(RunSkillCatalog.Id.Lightning));
+            Assert.AreEqual(1, save.GetSkillLabLevel(RunSkillCatalog.Id.Lightning));
+            Assert.AreEqual(10, save.Coins);
+            Assert.IsFalse(save.TryUpgradeSkillLab(RunSkillCatalog.Id.Lightning), "not enough coins");
+
+            // Mở lại game: bậc Lab được lưu.
+            Assert.AreEqual(1, CreateManager().GetSkillLabLevel(RunSkillCatalog.Id.Lightning));
+        }
+
+        [Test]
+        public void Pilots_NovaStartsSelected_UnlockUpgradeAndBonus()
+        {
+            SaveManager save = CreateManager();
+            Assert.AreEqual(0, save.SelectedPilot);
+            Assert.AreEqual(1, save.GetPilotLevel(0));
+            Assert.AreEqual(0, save.GetPilotLevel(1));
+            Assert.IsFalse(save.SelectPilot(1), "locked pilot can't be selected");
+            Assert.AreEqual(1, save.GetLoadoutBonus().Health, "Nova Lv1 = +1 HP");
+
+            save.Data.coins = PilotCatalog.All[1].UnlockCoins + PilotCatalog.UpgradeCost(1);
+            Assert.IsTrue(save.TryUnlockPilot(1));
+            Assert.AreEqual(1, save.SelectedPilot, "unlocking selects the pilot");
+            Assert.IsTrue(save.TryUpgradePilot(1));
+            Assert.AreEqual(0, save.Coins);
+            Assert.AreEqual(12f, save.GetLoadoutBonus().ExpPercent, "Lyra Lv2 = +12% EXP");
+            Assert.AreEqual(0, save.GetLoadoutBonus().Health, "only the selected pilot counts");
+
+            save.Data.gems = PilotCatalog.All[2].UnlockGems - 1;
+            Assert.IsFalse(save.TryUnlockPilot(2), "gem pilot needs gems");
+
+            SaveManager reloaded = CreateManager();
+            Assert.AreEqual(1, reloaded.SelectedPilot);
+            Assert.AreEqual(2, reloaded.GetPilotLevel(1));
+        }
+
+        [Test]
+        public void GoldDungeon_TicketsRunOutAndResetNextDay()
+        {
+            SaveManager save = CreateManager();
+            for (int i = 0; i < GoldDungeonCatalog.DailyTickets; i++)
+                Assert.IsTrue(save.TryUseGoldDungeonTicket());
+            Assert.IsFalse(save.TryUseGoldDungeonTicket(), "out of tickets today");
+            Assert.AreEqual(0, CreateManager().GoldDungeonTicketsLeft, "used tickets are saved");
+
+            now = Start.AddDays(1);
+            Assert.AreEqual(GoldDungeonCatalog.DailyTickets, save.GoldDungeonTicketsLeft);
+            Assert.IsTrue(save.TryUseGoldDungeonTicket());
+            Assert.AreEqual(GoldDungeonCatalog.DailyTickets - 1, save.GoldDungeonTicketsLeft);
+        }
+
+        [Test]
+        public void GoldDungeon_PartialRewardScalesWithKills()
+        {
+            int full = GoldDungeonCatalog.Reward(10);
+            Assert.AreEqual(0, GoldDungeonCatalog.PartialReward(10, 0, 40));
+            Assert.AreEqual(full / 2, GoldDungeonCatalog.PartialReward(10, 20, 40));
+            Assert.AreEqual(full, GoldDungeonCatalog.PartialReward(10, 99, 40), "never more than a clear");
+            Assert.AreEqual(1, GoldDungeonCatalog.Stage(0, 50), "new player starts at stage 1");
+        }
+
+        // =====================================================================
+        // TRANG BỊ
+        // =====================================================================
+
+        [Test]
+        public void Gear_EquipUpgradeAndBonus()
+        {
+            SaveManager save = CreateManager();
+            GearItem weapon = save.AddGear(GearCatalog.Slot.Weapon, GearCatalog.Rarity.Rare);
+            Assert.IsTrue(save.EquipGear(weapon.uid));
+            Assert.AreEqual(2, save.GetEquippedGearBonus().Damage);
+
+            save.Data.coins = GearCatalog.UpgradeCost(GearCatalog.Rarity.Rare, 1);
+            Assert.IsTrue(save.TryUpgradeGear(weapon.uid));
+            Assert.AreEqual(2, save.FindGear(weapon.uid).level);
+            Assert.AreEqual(0, save.Coins);
+            Assert.IsFalse(save.TryUpgradeGear(weapon.uid), "no coins left");
+
+            // Mở lại game: vẫn đang mặc.
+            SaveManager reopened = CreateManager();
+            Assert.AreEqual(weapon.uid, reopened.GetEquippedGear(GearCatalog.Slot.Weapon).uid);
+        }
+
+        [Test]
+        public void Gear_MergeThreeIntoNextRarity_KeepsEquipAndHighestLevel()
+        {
+            SaveManager save = CreateManager();
+            GearItem a = save.AddGear(GearCatalog.Slot.Armor, GearCatalog.Rarity.Common);
+            GearItem b = save.AddGear(GearCatalog.Slot.Armor, GearCatalog.Rarity.Common);
+            save.FindGear(b.uid).level = 7;
+            Assert.IsFalse(save.TryMergeGear(a.uid, out _), "needs 3");
+            save.AddGear(GearCatalog.Slot.Armor, GearCatalog.Rarity.Common);
+            save.AddGear(GearCatalog.Slot.Engine, GearCatalog.Rarity.Common);
+            save.EquipGear(a.uid);
+
+            Assert.IsTrue(save.TryMergeGear(a.uid, out GearItem merged));
+            Assert.AreEqual((int)GearCatalog.Rarity.Rare, merged.rarity);
+            Assert.AreEqual(7, merged.level);
+            Assert.AreEqual(2, save.Gear.Count, "3 armors became 1, engine untouched");
+            Assert.AreEqual(merged.uid, save.GetEquippedGear(GearCatalog.Slot.Armor).uid);
+        }
+
+        [Test]
+        public void LootBox_WithGearRoll_AddsOneGear()
+        {
+            SaveManager save = CreateManager();
+            save.Data.coins = 10000;
+            Assert.IsTrue(save.TryOpenLootBox(0, false, 0.5f, 0.3f, out _, out GearItem gear));
+            Assert.IsNotNull(gear);
+            Assert.AreEqual(1, save.Gear.Count);
+            Assert.IsTrue(save.TryOpenLootBox(0, false, 0.5f, out _), "old overload gives no gear");
+            Assert.AreEqual(1, save.Gear.Count);
+        }
+
+        [Test]
+        public void GearRoll_ReachesEverySlot_AndNeverZeroWeightRarity()
+        {
+            var seen = new HashSet<GearCatalog.Slot>();
+            for (int i = 0; i < 1000; i++)
+            {
+                GearCatalog.Roll(GearCatalog.LootBoxWeights[2], i / 1000f, out GearCatalog.Slot slot, out GearCatalog.Rarity rarity);
+                seen.Add(slot);
+                Assert.AreNotEqual(GearCatalog.Rarity.Common, rarity, "Nova crate has no commons");
+            }
+            Assert.AreEqual(GearCatalog.SlotCount, seen.Count);
+        }
     }
 }
