@@ -71,6 +71,15 @@ namespace GalaxyStrike.UI.Home
                 return;
             }
 
+            // The Upgrade layout builder places a styled entry button in the scene; reuse it when present.
+            Transform existing = upgrade.transform.Find("Equipment_Button");
+            Button styled = existing != null ? existing.GetComponent<Button>() : null;
+            if (styled != null)
+            {
+                styled.onClick.AddListener(Open);
+                return;
+            }
+
             Button entry = AddButton(upgrade.transform, "Equipment_Button", Color.white);
             entry.image.sprite = tabSprite;
             entry.image.type = Image.Type.Sliced;

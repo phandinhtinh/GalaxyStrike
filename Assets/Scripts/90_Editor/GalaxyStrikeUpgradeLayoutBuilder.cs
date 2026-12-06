@@ -1,6 +1,6 @@
 #if UNITY_EDITOR
-using System;
 using GalaxyStrike.Save;
+using GalaxyStrike.UI.Shop;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -8,11 +8,15 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Creates the scene-editable upgrade screen hierarchy from the supplied UI kit.</summary>
+/// <summary>Builds the 2D-cartoon upgrade screen: title, ship hero with summary + Equipment entry,
+/// and one card per upgrade (icon, level pips, current → next value, buy button).</summary>
 public static class GalaxyStrikeUpgradeLayoutBuilder
 {
-    private const string SpriteFolder = "Assets/Sprites/UI/Upgrade_Panel/Sliced";
-    private const string PanelPath = "Canvas/SafeArea_Container/UI_Panels/Upgrade_Panel";
+    private const string ArtFolder = "Assets/Art/UI/Upgrade";
+    private const string CoinSprite = "Assets/Art/UI/Home/coin.png";
+    private const string EquipmentIcon = "Assets/Art/UI/Shop/tab_weapons.png";
+    private const string OutlineMaterial = "Assets/Art/UI/GameOver/GO_Label_Outline.mat";
+    private static readonly Color32 Navy = new Color32(10, 16, 46, 255);
 
     private static readonly ShipUpgradeType[] UpgradeTypes =
     {
@@ -23,304 +27,236 @@ public static class GalaxyStrikeUpgradeLayoutBuilder
     };
 
     [MenuItem("Tools/GalaxyStrike/Build Upgrade Layout")]
-    private static void BuildUpgradeLayout()
+    public static void BuildUpgradeLayout()
     {
         Scene scene = SceneManager.GetActiveScene();
         Transform panel = FindInScene(scene, "Upgrade_Panel");
         if (panel == null)
         {
-            Debug.LogError("[Upgrade UI] Could not find " + PanelPath + " in the active scene.");
+            Debug.LogError("[Upgrade UI] Could not find Upgrade_Panel in the active scene.");
             return;
         }
 
-        // Keep the Inspector on the persistent parent before rebuilding its children.
-        Selection.activeGameObject = panel.gameObject;
-
-        PrepareSprites();
         Undo.RegisterFullObjectHierarchyUndo(panel.gameObject, "Build Upgrade Layout");
 
-        RectTransform panelRect = panel as RectTransform;
-        panelRect.anchorMin = Vector2.zero;
-        panelRect.anchorMax = Vector2.one;
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.anchoredPosition = Vector2.zero;
-        panelRect.sizeDelta = Vector2.zero;
-
-        Image panelBackground = panel.GetComponent<Image>();
-        if (panelBackground != null)
+        // The ship showcase (pedestal + ship) is hand-tuned in the scene, so it is kept and only moved.
+        for (int i = panel.childCount - 1; i >= 0; i--)
         {
-            panelBackground.enabled = false;
-            panelBackground.raycastTarget = false;
+            GameObject child = panel.GetChild(i).gameObject;
+            if (child.name != "Ship_Showcase")
+                Undo.DestroyObjectImmediate(child);
         }
 
-        while (panel.childCount > 0)
-            Undo.DestroyObjectImmediate(panel.GetChild(0).gameObject);
+        TextMeshProUGUI title = Text(panel, "Title", "UPGRADE", 72f, TextAlignmentOptions.Center, Color.white);
+        title.fontStyle = FontStyles.Bold | FontStyles.Italic;
+        Outline(title);
+        Place(title.rectTransform, new Vector2(0f, -165f), new Vector2(760f, 100f));
 
-        CreateImage(panel, "Title_Logo", "TitleUpgrade",
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -245f), new Vector2(930f, 228f));
-
-        TextMeshProUGUI subtitle = CreateText(panel, "Upgrade_Subtitle",
-            "STRONGER SHIP   •   HIGHER POWER   •   VICTORY", 25f,
-            TextAlignmentOptions.Center, new Color32(0, 232, 255, 255));
-        SetRect(subtitle.rectTransform,
-            new Vector2(0.12f, 1f), new Vector2(0.88f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -376f), new Vector2(0f, 46f));
+        TextMeshProUGUI subtitle = Text(panel, "Subtitle", "POWER UP YOUR SHIP BEFORE BATTLE", 24f,
+            TextAlignmentOptions.Center, new Color32(173, 216, 255, 255));
         subtitle.fontStyle = FontStyles.Bold;
-        subtitle.characterSpacing = 1.2f;
+        Place(subtitle.rectTransform, new Vector2(0f, -228f), new Vector2(840f, 36f));
 
-        CreateStatCard(panel, "Stat_Damage", ShipUpgradeType.Damage,
-            new Vector2(-350f, -505f));
-        CreateStatCard(panel, "Stat_FireRate", ShipUpgradeType.FireRate,
-            new Vector2(-350f, -705f));
-        CreateStatCard(panel, "Stat_MaxHealth", ShipUpgradeType.MaxHealth,
-            new Vector2(350f, -505f));
-        CreateStatCard(panel, "Stat_MoveSpeed", ShipUpgradeType.MoveSpeed,
-            new Vector2(350f, -705f));
+        Transform showcase = panel.Find("Ship_Showcase");
+        if (showcase != null)
+        {
+            RectTransform rect = (RectTransform)showcase;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -250f);
+        }
 
-        CreateImage(panel, "Ship_Showcase", "ShipArt",
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -610f), new Vector2(352f, 414f));
+        BuildSummary(panel);
+        BuildEquipmentButton(panel);
 
-        Transform details = CreateDetailsPanel(panel);
+        RectTransform rows = Rect(panel, "Upgrade_Rows");
+        rows.anchorMin = Vector2.zero;
+        rows.anchorMax = Vector2.one;
+        rows.offsetMin = new Vector2(40f, 24f);
+        rows.offsetMax = new Vector2(-40f, -700f);
+        VerticalLayoutGroup layout = rows.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 22f;
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
         for (int i = 0; i < UpgradeTypes.Length; i++)
-            CreateUpgradeRow(details, UpgradeTypes[i], i);
+            BuildRow(rows, UpgradeTypes[i]);
 
         EditorUtility.SetDirty(panel.gameObject);
         EditorSceneManager.MarkSceneDirty(scene);
-        Selection.activeGameObject = panel.gameObject;
         Debug.Log("[Upgrade UI] Built the upgrade layout in Upgrade_Panel.");
     }
 
-    private static void PrepareSprites()
+    private static void BuildSummary(Transform panel)
     {
-        string[] names =
-        {
-            "TitleUpgrade", "MenuButton", "ShipShowcase", "ShipArt", "StatFirepower", "StatHP",
-            "StatBullets", "StatShield", "DetailRowDamage", "DetailRowFireRate", "DetailRowMaxHP",
-            "DetailRowShield", "IconDamage", "IconFireRate", "IconMaxHP", "IconShield",
-            "UpgradeButtonSmall", "UpgradeButtonBlank", "DetailsFrameOnly", "UpgradeRowFrameClean",
-            "UpgradeRowFrameCleanTight", "UpgradeButtonFrameClean", "UpgradeStatCardFrameClean"
-        };
+        ShopPanelGraphic card = Frame(panel, "Summary", new Color32(22, 48, 100, 250), new Color32(10, 24, 60, 250),
+            new Color32(0, 190, 255, 255), 26f, 3f, 7f);
+        Place(card.rectTransform, new Vector2(-345f, -465f), new Vector2(270f, 170f));
 
-        for (int i = 0; i < names.Length; i++)
-        {
-            string path = SpriteFolder + "/" + names[i] + ".png";
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        TextMeshProUGUI label = Text(card.transform, "Label", "UPGRADES", 24f, TextAlignmentOptions.Center,
+            new Color32(155, 186, 219, 255));
+        label.fontStyle = FontStyles.Bold;
+        Anchor(label.rectTransform, new Vector2(0f, 0.6f), new Vector2(1f, 0.92f));
 
-            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null)
-                continue;
-
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = false;
-            importer.spritePixelsPerUnit = 100f;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            if (names[i] == "UpgradeRowFrameCleanTight")
-                importer.spriteBorder = Vector4.zero;
-            else if (names[i] == "UpgradeButtonFrameClean")
-                importer.spriteBorder = Vector4.zero;
-            else if (names[i] == "UpgradeStatCardFrameClean")
-                importer.spriteBorder = Vector4.zero;
-            EditorUtility.SetDirty(importer);
-            importer.SaveAndReimport();
-        }
-
-        AssetDatabase.Refresh();
-    }
-
-    private static void CreateStatCard(Transform panel, string objectName,
-        ShipUpgradeType type, Vector2 position)
-    {
-        Image card = CreateImage(panel, objectName, "UpgradeStatCardFrameClean",
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            position, new Vector2(326f, 166f));
-        card.type = Image.Type.Simple;
-        card.preserveAspect = true;
-        RectTransform rect = card.rectTransform;
-
-        Image icon = CreateImage(rect, "Stat_Icon", GetRowIcon(type),
-            new Vector2(0.045f, 0.13f), new Vector2(0.35f, 0.87f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
-        icon.preserveAspect = true;
-
-        TextMeshProUGUI title = CreateText(rect, "Title", GetTitle(type), 22f,
-            TextAlignmentOptions.MidlineLeft, Color.white);
-        title.fontStyle = FontStyles.Bold;
-        SetRect(title.rectTransform,
-            new Vector2(0.4f, 0.64f), new Vector2(0.83f, 0.94f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
-
-        TextMeshProUGUI level = CreateText(rect, "Level", "Lv.0", 25f,
-            TextAlignmentOptions.MidlineLeft, Color.white);
-        level.fontStyle = FontStyles.Bold;
-        SetRect(level.rectTransform,
-            new Vector2(0.4f, 0.34f), new Vector2(0.82f, 0.68f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
-
-        TextMeshProUGUI value = CreateText(rect, "Value", "", 18f,
-            TextAlignmentOptions.MidlineLeft, new Color32(65, 226, 255, 255));
+        TextMeshProUGUI value = Text(card.transform, "Value", "0/40", 52f, TextAlignmentOptions.Center,
+            new Color32(255, 213, 74, 255));
         value.fontStyle = FontStyles.Bold;
-        SetRect(value.rectTransform,
-            new Vector2(0.4f, 0.08f), new Vector2(0.82f, 0.39f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
-
-        TextMeshProUGUI arrow = CreateText(rect, "Arrow", "↑", 30f,
-            TextAlignmentOptions.Center, new Color32(72, 255, 139, 255));
-        arrow.fontStyle = FontStyles.Bold;
-        SetRect(arrow.rectTransform,
-            new Vector2(0.84f, 0.28f), new Vector2(0.98f, 0.77f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
+        Outline(value);
+        Anchor(value.rectTransform, new Vector2(0f, 0.1f), new Vector2(1f, 0.64f));
     }
 
-    private static Transform CreateDetailsPanel(Transform panel)
+    private static void BuildEquipmentButton(Transform panel)
     {
-        Image frame = CreateImage(panel, "Upgrade_Details_Panel", "DetailsFrameOnly",
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -910f), new Vector2(1030f, 740f));
-        frame.type = Image.Type.Simple;
-        frame.preserveAspect = false;
+        ShopPanelGraphic frame = Frame(panel, "Equipment_Button", new Color32(255, 176, 64, 255),
+            new Color32(232, 112, 28, 255), new Color32(255, 226, 120, 255), 26f, 3f, 7f);
+        frame.raycastTarget = true;
+        Place(frame.rectTransform, new Vector2(345f, -465f), new Vector2(270f, 170f));
+        Button button = frame.gameObject.AddComponent<Button>();
+        button.targetGraphic = frame;
 
-        RectTransform rowsRoot = CreateRectTransform(frame.transform, "Upgrade_Rows",
-            Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        rowsRoot.SetAsLastSibling();
-        return rowsRoot;
+        Image icon = Img(frame.transform, "Icon", EquipmentIcon);
+        Anchor(icon.rectTransform, new Vector2(0.3f, 0.36f), new Vector2(0.7f, 0.94f));
+
+        TextMeshProUGUI label = Text(frame.transform, "Label", "EQUIPMENT", 28f, TextAlignmentOptions.Center, Color.white);
+        label.fontStyle = FontStyles.Bold;
+        Outline(label);
+        Anchor(label.rectTransform, new Vector2(0f, 0.06f), new Vector2(1f, 0.38f));
     }
 
-    private static void CreateUpgradeRow(Transform rowsRoot, ShipUpgradeType type, int index)
+    private static void BuildRow(Transform rows, ShipUpgradeType type)
     {
-        Image row = CreateImage(rowsRoot, "UpgradeRow_" + type, "UpgradeRowFrameCleanTight",
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -190f - index * 135f), new Vector2(940f, 130f));
-        row.type = Image.Type.Simple;
-        row.preserveAspect = false;
+        Color accent = UpgradePanelUI.AccentColor(type);
+        ShopPanelGraphic card = Frame(rows, "UpgradeRow_" + type, new Color32(22, 46, 96, 250),
+            new Color32(10, 22, 56, 250), accent, 30f, 3f, 7f);
+        LayoutElement element = card.gameObject.AddComponent<LayoutElement>();
+        element.minHeight = 170f;
+        element.preferredHeight = 275f;
 
-        Image icon = CreateImage(row.transform, "Stat_Icon", GetRowIcon(type),
-            new Vector2(0.045f, 0.13f), new Vector2(0.145f, 0.87f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
-        icon.preserveAspect = true;
+        // Round icon badge whose size follows the row height.
+        ShopPanelGraphic badge = Frame(card.transform, "Badge", Color.Lerp(accent, Navy, 0.4f),
+            Color.Lerp(accent, Navy, 0.7f), accent, 999f, 2.5f, 0f);
+        RectTransform badgeRect = badge.rectTransform;
+        badgeRect.anchorMin = new Vector2(0f, 0f);
+        badgeRect.anchorMax = new Vector2(0f, 1f);
+        badgeRect.pivot = new Vector2(0f, 0.5f);
+        badgeRect.offsetMin = new Vector2(26f, 26f);
+        badgeRect.offsetMax = new Vector2(200f, -26f);
+        AspectRatioFitter fitter = badge.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+        fitter.aspectRatio = 1f;
 
-        RectTransform dividerRect = CreateRectTransform(row.transform, "Values_Divider",
-            new Vector2(0.51f, 0.14f), new Vector2(0.515f, 0.86f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
-        Image divider = dividerRect.gameObject.AddComponent<Image>();
-        divider.sprite = BuiltinUiSprite();
-        divider.color = new Color32(0, 148, 226, 210);
-        divider.raycastTarget = false;
+        Image icon = Img(badge.transform, "Icon", ArtFolder + "/" + UpgradePanelUI.IconName(type) + ".png");
+        Anchor(icon.rectTransform, new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f));
 
-        TextMeshProUGUI name = CreateText(row.transform, "Name", GetTitle(type), 24f,
+        TextMeshProUGUI name = Text(card.transform, "Name", UpgradePanelUI.UpgradeTitle(type).ToUpperInvariant(), 40f,
             TextAlignmentOptions.MidlineLeft, Color.white);
-        name.fontStyle = FontStyles.Bold;
-        SetRect(name.rectTransform,
-            new Vector2(0.17f, 0.53f), new Vector2(0.49f, 0.94f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
+        name.fontStyle = FontStyles.Bold | FontStyles.Italic;
+        Outline(name);
+        Column(name.rectTransform, 0.6f, 0.92f);
 
-        TextMeshProUGUI description = CreateText(row.transform, "Description", GetDescription(type), 17f,
-            TextAlignmentOptions.MidlineLeft, new Color32(203, 226, 255, 255));
-        SetRect(description.rectTransform,
-            new Vector2(0.17f, 0.1f), new Vector2(0.49f, 0.52f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
+        TextMeshProUGUI values = Text(card.transform, "Values", "", 30f, TextAlignmentOptions.MidlineLeft, Color.white);
+        values.fontStyle = FontStyles.Bold;
+        Column(values.rectTransform, 0.34f, 0.6f);
 
-        TextMeshProUGUI currentLevel = CreateText(row.transform, "CurrentLevel", "Lv.0", 21f,
-            TextAlignmentOptions.MidlineLeft, Color.white);
-        currentLevel.fontStyle = FontStyles.Bold;
-        SetRect(currentLevel.rectTransform,
-            new Vector2(0.53f, 0.55f), new Vector2(0.65f, 0.94f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
+        RectTransform pips = Rect(card.transform, "Pips");
+        Column(pips, 0.12f, 0.3f);
+        pips.offsetMax = new Vector2(-420f, pips.offsetMax.y);
+        HorizontalLayoutGroup pipLayout = pips.gameObject.AddComponent<HorizontalLayoutGroup>();
+        pipLayout.spacing = 6f;
+        pipLayout.childControlWidth = pipLayout.childControlHeight = true;
+        pipLayout.childForceExpandWidth = pipLayout.childForceExpandHeight = true;
+        for (int i = 0; i < ShipUpgradeCatalog.MaxLevel; i++)
+            Frame(pips, "Pip_" + i, accent, accent, Navy, 6f, 1f, 0f);
 
-        TextMeshProUGUI arrow = CreateText(row.transform, "NextArrow", "›", 26f,
-            TextAlignmentOptions.Center, Color.white);
-        SetRect(arrow.rectTransform,
-            new Vector2(0.647f, 0.55f), new Vector2(0.68f, 0.94f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
+        TextMeshProUGUI level = Text(card.transform, "Level", "Lv.0", 26f, TextAlignmentOptions.MidlineLeft,
+            new Color32(255, 213, 74, 255));
+        level.fontStyle = FontStyles.Bold;
+        RectTransform levelRect = level.rectTransform;
+        Column(levelRect, 0.1f, 0.32f);
+        levelRect.offsetMin = new Vector2(levelRect.offsetMin.x + 320f, levelRect.offsetMin.y);
 
-        TextMeshProUGUI nextLevel = CreateText(row.transform, "NextLevel", "Lv.1", 21f,
-            TextAlignmentOptions.MidlineLeft, new Color32(255, 218, 85, 255));
-        nextLevel.fontStyle = FontStyles.Bold;
-        SetRect(nextLevel.rectTransform,
-            new Vector2(0.68f, 0.55f), new Vector2(0.77f, 0.94f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
+        ShopPanelGraphic buttonFrame = Frame(card.transform, "UpgradeButton", Color.white, Color.white, Color.white,
+            24f, 3f, 6f);
+        buttonFrame.raycastTarget = true;
+        RectTransform buttonRect = buttonFrame.rectTransform;
+        buttonRect.anchorMin = new Vector2(1f, 0.16f);
+        buttonRect.anchorMax = new Vector2(1f, 0.84f);
+        buttonRect.pivot = new Vector2(1f, 0.5f);
+        buttonRect.sizeDelta = new Vector2(250f, 0f);
+        buttonRect.anchoredPosition = new Vector2(-26f, 0f);
+        Button button = buttonFrame.gameObject.AddComponent<Button>();
+        button.targetGraphic = buttonFrame;
+        // MAX disables the button; keep its gold instead of the default grey tint.
+        ColorBlock colors = button.colors;
+        colors.disabledColor = Color.white;
+        button.colors = colors;
 
-        TextMeshProUGUI currentValue = CreateText(row.transform, "CurrentValue", "", 21f,
-            TextAlignmentOptions.MidlineLeft, Color.white);
-        SetRect(currentValue.rectTransform,
-            new Vector2(0.53f, 0.08f), new Vector2(0.65f, 0.51f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
+        TextMeshProUGUI label = Text(buttonRect, "Label", "UPGRADE", 28f, TextAlignmentOptions.Center, Color.white);
+        label.fontStyle = FontStyles.Bold;
+        Outline(label);
+        Anchor(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.94f));
 
-        TextMeshProUGUI nextValue = CreateText(row.transform, "NextValue", "", 21f,
-            TextAlignmentOptions.MidlineLeft, new Color32(0, 255, 176, 255));
-        nextValue.fontStyle = FontStyles.Bold;
-        SetRect(nextValue.rectTransform,
-            new Vector2(0.68f, 0.08f), new Vector2(0.77f, 0.51f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
-
-        RectTransform buttonRect = CreateRectTransform(row.transform, "UpgradeButton",
-            new Vector2(0.78f, 0.26f), new Vector2(0.99f, 0.74f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
-        Image buttonImage = buttonRect.gameObject.AddComponent<Image>();
-        buttonImage.sprite = LoadSprite("UpgradeButtonFrameClean");
-        buttonImage.type = Image.Type.Simple;
-        buttonImage.fillCenter = true;
-        buttonImage.preserveAspect = true;
-        buttonImage.raycastTarget = true;
-        Button button = buttonRect.gameObject.AddComponent<Button>();
-        button.targetGraphic = buttonImage;
-        button.transition = Selectable.Transition.None;
-
-        Image coinIcon = CreateImage(buttonRect, "Coin_Icon", "Assets/Sprites/coin.png",
-            new Vector2(0.13f, 0.56f), new Vector2(0.34f, 0.94f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
-        coinIcon.preserveAspect = true;
-
-        TextMeshProUGUI cost = CreateText(buttonRect, "Cost", "0", 22f,
-            TextAlignmentOptions.MidlineLeft, new Color32(45, 22, 0, 255));
+        RectTransform costRow = Rect(buttonRect, "Cost_Row");
+        Anchor(costRow, new Vector2(0f, 0.08f), new Vector2(1f, 0.52f));
+        Image coin = Img(costRow, "Coin_Icon", CoinSprite);
+        Anchor(coin.rectTransform, new Vector2(0.1f, 0f), new Vector2(0.34f, 1f));
+        TextMeshProUGUI cost = Text(costRow, "Cost", "0", 30f, TextAlignmentOptions.MidlineLeft, Color.white);
         cost.fontStyle = FontStyles.Bold;
-        SetRect(cost.rectTransform,
-            new Vector2(0.35f, 0.56f), new Vector2(0.88f, 0.94f), new Vector2(0f, 0.5f),
-            Vector2.zero, Vector2.zero);
-
-        TextMeshProUGUI buttonLabel = CreateText(buttonRect, "Button_Label", "UPGRADE", 19f,
-            TextAlignmentOptions.Center, Color.white);
-        buttonLabel.fontStyle = FontStyles.Bold;
-        buttonLabel.outlineWidth = 0.18f;
-        buttonLabel.outlineColor = new Color32(112, 23, 5, 255);
-        SetRect(buttonLabel.rectTransform,
-            new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.49f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, Vector2.zero);
-
-        ShipUpgradeType capturedType = type;
-        button.onClick.AddListener(() =>
-        {
-            UpgradePanelUI controller = rowsRoot.GetComponentInParent<UpgradePanelUI>();
-            if (controller != null)
-                controller.OnUpgradeButtonClicked(capturedType);
-        });
+        Outline(cost);
+        Anchor(cost.rectTransform, new Vector2(0.38f, 0f), new Vector2(0.96f, 1f));
     }
 
-    private static Image CreateImage(Transform parent, string name, string spriteName,
-        Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
+    // Shared navy-outline material: setting outlineWidth in edit mode would spawn per-object material instances.
+    private static void Outline(TextMeshProUGUI tmp)
     {
-        RectTransform rect = CreateRectTransform(parent, name, anchorMin, anchorMax, pivot, position, size);
-        Image image = rect.gameObject.AddComponent<Image>();
-        image.sprite = LoadSprite(spriteName);
-        image.color = Color.white;
-        image.preserveAspect = false;
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(OutlineMaterial);
+        if (material != null)
+            tmp.fontSharedMaterial = material;
+    }
+
+    // Text column between the icon badge and the buy button.
+    private static void Column(RectTransform rect, float yMin, float yMax)
+    {
+        rect.anchorMin = new Vector2(0f, yMin);
+        rect.anchorMax = new Vector2(1f, yMax);
+        rect.offsetMin = new Vector2(275f, 0f);
+        rect.offsetMax = new Vector2(-300f, 0f);
+    }
+
+    private static ShopPanelGraphic Frame(Transform parent, string name, Color top, Color bottom, Color border,
+        float corner, float borderWidth, float shadow)
+    {
+        RectTransform rect = Rect(parent, name);
+        ShopPanelGraphic frame = rect.gameObject.AddComponent<ShopPanelGraphic>();
+        frame.topColor = top;
+        frame.bottomColor = bottom;
+        frame.borderColor = border;
+        frame.cornerCut = corner;
+        frame.borderWidth = borderWidth;
+        frame.glowWidth = shadow;
+        frame.raycastTarget = false;
+        return frame;
+    }
+
+    private static Image Img(Transform parent, string name, string path)
+    {
+        Image image = Rect(parent, name).gameObject.AddComponent<Image>();
+        image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (image.sprite == null)
+            Debug.LogError("[Upgrade UI] Missing sprite: " + path);
+        image.preserveAspect = true;
         image.raycastTarget = false;
         return image;
     }
 
-    private static TextMeshProUGUI CreateText(Transform parent, string name, string text, float fontSize,
+    private static TextMeshProUGUI Text(Transform parent, string name, string text, float size,
         TextAlignmentOptions alignment, Color color)
     {
-        RectTransform rect = CreateRectTransform(parent, name, Vector2.zero, Vector2.one,
-            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        TextMeshProUGUI tmp = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI tmp = Rect(parent, name).gameObject.AddComponent<TextMeshProUGUI>();
         tmp.text = text;
-        tmp.fontSize = fontSize;
+        tmp.fontSize = size;
         tmp.alignment = alignment;
-        tmp.verticalAlignment = VerticalAlignmentOptions.Middle;
         tmp.textWrappingMode = TextWrappingModes.NoWrap;
         tmp.overflowMode = TextOverflowModes.Ellipsis;
         tmp.color = color;
@@ -330,97 +266,38 @@ public static class GalaxyStrikeUpgradeLayoutBuilder
         return tmp;
     }
 
-    private static RectTransform CreateRectTransform(Transform parent, string name,
-        Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
+    private static RectTransform Rect(Transform parent, string name)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
         Undo.RegisterCreatedObjectUndo(go, "Create Upgrade UI Element");
         go.layer = parent.gameObject.layer;
         RectTransform rect = go.GetComponent<RectTransform>();
         rect.SetParent(parent, false);
-        SetRect(rect, anchorMin, anchorMax, pivot, position, size);
+        Anchor(rect, Vector2.zero, Vector2.one);
         return rect;
     }
 
-    private static void SetRect(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax,
-        Vector2 pivot, Vector2 position, Vector2 size)
+    private static void Anchor(RectTransform rect, Vector2 min, Vector2 max)
     {
-        rect.anchorMin = anchorMin;
-        rect.anchorMax = anchorMax;
-        rect.pivot = pivot;
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+
+    // Top-centre anchored element at a fixed size.
+    private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = position;
         rect.sizeDelta = size;
     }
 
-    private static Sprite LoadSprite(string name)
-    {
-        string path = name.StartsWith("Assets/", StringComparison.Ordinal)
-            ? name
-            : SpriteFolder + "/" + name + ".png";
-        Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        if (sprite == null)
-            Debug.LogError("[Upgrade UI] Missing sprite: " + path);
-        return sprite;
-    }
-
-    private static Sprite BuiltinUiSprite()
-    {
-        return AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-    }
-
-    private static string GetRowSprite(ShipUpgradeType type)
-    {
-        switch (type)
-        {
-            case ShipUpgradeType.Damage: return "DetailRowDamage";
-            case ShipUpgradeType.FireRate: return "DetailRowFireRate";
-            case ShipUpgradeType.MaxHealth: return "DetailRowMaxHP";
-            default: return "DetailRowShield";
-        }
-    }
-
-    private static string GetRowIcon(ShipUpgradeType type)
-    {
-        switch (type)
-        {
-            case ShipUpgradeType.Damage: return "IconDamage";
-            case ShipUpgradeType.FireRate: return "IconFireRate";
-            case ShipUpgradeType.MaxHealth: return "IconMaxHP";
-            default: return "IconFireRate";
-        }
-    }
-
-    private static string GetTitle(ShipUpgradeType type)
-    {
-        switch (type)
-        {
-            case ShipUpgradeType.Damage: return "FIREPOWER";
-            case ShipUpgradeType.FireRate: return "FIRE RATE";
-            case ShipUpgradeType.MaxHealth: return "MAX HP";
-            default: return "MOVE SPEED";
-        }
-    }
-
-    private static string GetDescription(ShipUpgradeType type)
-    {
-        switch (type)
-        {
-            case ShipUpgradeType.Damage: return "Increase bullet damage";
-            case ShipUpgradeType.FireRate: return "Reduce time between shots";
-            case ShipUpgradeType.MaxHealth: return "Increase maximum health";
-            default: return "Increase ship movement speed";
-        }
-    }
-
     private static Transform FindInScene(Scene scene, string name)
     {
-        Transform[] transforms = Resources.FindObjectsOfTypeAll<Transform>();
-        for (int i = 0; i < transforms.Length; i++)
-        {
-            Transform candidate = transforms[i];
+        foreach (Transform candidate in Resources.FindObjectsOfTypeAll<Transform>())
             if (candidate.name == name && candidate.gameObject.scene == scene)
                 return candidate;
-        }
         return null;
     }
 }
