@@ -208,6 +208,7 @@ MonoBehaviour:
   topColor: {r: 1, g: 0.90588236, b: 0.09803922, a: 1}
   bottomColor: {r: 1, g: 0.6666667, b: 0, a: 1}
   borderColor: {r: 1, g: 0.9490196, b: 0.45490196, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 18
   borderWidth: 3
   glowWidth: 5
@@ -324,6 +325,7 @@ MonoBehaviour:
   topColor: {r: 0.0627451, g: 0.15294118, b: 0.3254902, a: 0.98039216}
   bottomColor: {r: 0.011764706, g: 0.05882353, b: 0.16078432, a: 0.98039216}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 12
   borderWidth: 2
   glowWidth: 2
@@ -616,6 +618,7 @@ MonoBehaviour:
   topColor: {r: 0.0627451, g: 0.15294118, b: 0.3254902, a: 0.98039216}
   bottomColor: {r: 0.011764706, g: 0.05882353, b: 0.16078432, a: 0.98039216}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 24
   borderWidth: 2
   glowWidth: 5
@@ -814,7 +817,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4251780504824977020
 RectTransform:
   m_ObjectHideFlags: 0
@@ -865,6 +868,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.7, b: 1, a: 0.25}
   bottomColor: {r: 0, g: 0.7, b: 1, a: 0.25}
   borderColor: {r: 0.19215687, g: 0.4627451, b: 0.9019608, a: 0.39215687}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 10
   borderWidth: 2
   glowWidth: 0

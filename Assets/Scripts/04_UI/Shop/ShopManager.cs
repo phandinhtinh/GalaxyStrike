@@ -141,22 +141,11 @@ namespace GalaxyStrike.UI
                 coinsBtn, coinPacksHeader);
         }
 
-        /// <summary>Tìm Button theo tên trong toàn bộ scene (kể cả object đang tắt).</summary>
-        private static Button FindTabButton(string objectName)
+        /// <summary>Tìm Button theo tên trong Shop_Panel (Backpack cũng có Tab_Items cùng tên).</summary>
+        private Button FindTabButton(string objectName)
         {
-            Button[] buttons = Resources.FindObjectsOfTypeAll<Button>();
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                if (buttons[i] == null || buttons[i].gameObject.name != objectName)
-                    continue;
-
-                // Loại object thuộc Prefab/asset (Resources.FindObjectsOfTypeAll trả về cả asset).
-                if (!buttons[i].gameObject.scene.IsValid())
-                    continue;
-
-                return buttons[i];
-            }
-
+            foreach (Button button in GetComponentsInChildren<Button>(true))
+                if (button.gameObject.name == objectName) return button;
             return null;
         }
 
@@ -172,11 +161,38 @@ namespace GalaxyStrike.UI
             gemPacksHeader = FindHeader("Header_GemPacks");
             coinPacksHeader = FindHeader("Header_CoinPacks");
 
+            foreach (Transform child in contentRoot)
+                if (child.name.StartsWith("Header_")) StyleSectionHeader((RectTransform)child);
+
             // Header gói IAP được tạo bằng code sau mỗi lần populate -> cập nhật lại điểm đến.
             var scroller = GetComponent<ShopCategoryScroller>();
             if (scroller != null)
             {
                 scroller.UpdateTargets(shipsHeader, weaponsHeader, boostersHeader, gemPacksHeader, coinPacksHeader);
+            }
+        }
+
+        /// <summary>One cartoon look for scene-made and code-made headers: big italic title, detail on the right.</summary>
+        private static void StyleSectionHeader(RectTransform header)
+        {
+            const float height = 64f;
+            header.sizeDelta = new Vector2(header.sizeDelta.x, height);
+            var element = header.GetComponent<LayoutElement>();
+            if (element == null) element = header.gameObject.AddComponent<LayoutElement>();
+            element.minHeight = element.preferredHeight = height;
+            foreach (TMPro.TextMeshProUGUI text in header.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
+            {
+                bool detail = text.name == "Detail";
+                var rect = text.rectTransform;
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = new Vector2(20f, 0f);
+                rect.offsetMax = new Vector2(detail ? -40f : -20f, 0f);
+                text.enableAutoSizing = false;
+                text.fontSize = detail ? 24f : 40f;
+                text.fontStyle = detail ? TMPro.FontStyles.Bold : TMPro.FontStyles.Bold | TMPro.FontStyles.Italic;
+                text.alignment = detail ? TMPro.TextAlignmentOptions.MidlineRight : TMPro.TextAlignmentOptions.MidlineLeft;
+                text.color = detail ? new Color32(155, 186, 219, 255) : Color.white;
             }
         }
 

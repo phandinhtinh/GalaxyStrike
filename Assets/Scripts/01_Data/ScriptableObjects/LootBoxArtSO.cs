@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace GalaxyStrike.Data
 {
@@ -11,12 +11,20 @@ namespace GalaxyStrike.Data
     {
         public Sprite[] closed;
         public Sprite[] open;
+        /// <summary>Shop card backdrop per box; corners are already rounded to fit the card frame.</summary>
+        public Sprite[] cardBackground;
 
         public static LootBoxArtSO Load() => Resources.Load<LootBoxArtSO>("LootBoxArt");
 
         public Sprite Get(int index, bool isOpen)
         {
-            Sprite[] set = isOpen ? open : closed;
+            return Pick(isOpen ? open : closed, index);
+        }
+
+        public Sprite GetCardBackground(int index) => Pick(cardBackground, index);
+
+        private static Sprite Pick(Sprite[] set, int index)
+        {
             return set != null && index >= 0 && index < set.Length ? set[index] : null;
         }
     }

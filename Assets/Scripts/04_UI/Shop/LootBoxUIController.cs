@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using GalaxyStrike.Data;
@@ -25,6 +25,7 @@ namespace GalaxyStrike.UI.Shop
 
         private readonly List<Button> buyButtons = new List<Button>(3);
         private readonly List<TextMeshProUGUI> buyLabels = new List<TextMeshProUGUI>(3);
+        private readonly List<ShopPanelGraphic> buyFrames = new List<ShopPanelGraphic>(3);
         private LootBoxArtSO art;
         private RectTransform overlay;
         private Image glow;
@@ -59,6 +60,7 @@ namespace GalaxyStrike.UI.Shop
         {
             buyButtons.Clear();
             buyLabels.Clear();
+            buyFrames.Clear();
             for (int i = 0; i < LootBoxCatalog.Boxes.Count; i++)
                 BuildCard(grid, i, cardSprite);
             RefreshCards();
@@ -70,15 +72,32 @@ namespace GalaxyStrike.UI.Shop
             Image card = AddImage(grid, "LootBox_" + index, cardSprite != null ? Color.white : CardColor);
             card.sprite = cardSprite;
             card.type = cardSprite != null && cardSprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
-            Outline edge = card.gameObject.AddComponent<Outline>();
-            edge.effectColor = TierColors[index];
-            edge.effectDistance = new Vector2(3f, -3f);
+            if (cardSprite == null)
+            {
+                card.color = Color.clear; // the cartoon frame below draws the card
+                ShopPanelGraphic frame = Frame(card.transform, TierColors[index], 24f);
+                frame.glowWidth = 5f;
+                frame.topColor = Color.Lerp(new Color32(16, 39, 83, 250), TierColors[index], 0.18f);
+                Sprite backdrop = art != null ? art.GetCardBackground(index) : null;
+                if (backdrop != null)
+                {
+                    Image bg = AddImage(card.transform, "Card_Bg", Color.white);
+                    bg.sprite = backdrop;
+                    bg.rectTransform.SetSiblingIndex(1); // above the frame, below crate and texts
+                    Anchor(bg.rectTransform, Vector2.zero, Vector2.one);
+                    bg.rectTransform.offsetMin = Vector2.one * frame.ContentInset;
+                    bg.rectTransform.offsetMax = -Vector2.one * frame.ContentInset;
+                }
+            }
 
             Image icon = AddImage(card.transform, "Crate_Art", Color.white);
             Anchor(icon.rectTransform, new Vector2(0.08f, 0.38f), new Vector2(0.92f, 0.95f));
             SetSprite(icon, art != null ? art.Get(index, false) : null, index);
 
-            TextMeshProUGUI title = Text(card.transform, box.Name, 34f, TierColors[index]);
+            // White with a dark outline: the tier colour already fills the card backdrop.
+            TextMeshProUGUI title = Text(card.transform, box.Name, 34f, Color.white);
+            title.outlineWidth = 0.28f;
+            title.outlineColor = new Color32(10, 16, 46, 255);
             title.enableAutoSizing = true;
             title.fontSizeMin = 18f;
             title.fontSizeMax = 34f;
@@ -86,6 +105,11 @@ namespace GalaxyStrike.UI.Shop
 
             Button buy = AddButton(card.transform, "Open_Button", TierColors[index]);
             Anchor(buy.image.rectTransform, new Vector2(0.08f, 0.04f), new Vector2(0.92f, 0.25f));
+            buy.image.color = Color.clear; // keeps the hit area; the frame shows the state colour
+            ShopPanelGraphic buyFrame = Frame(buy.transform, Color.white, 18f);
+            buyFrame.borderWidth = 3f;
+            buyFrame.glowWidth = 5f;
+            buyFrames.Add(buyFrame);
             TextMeshProUGUI label = Text(buy.transform, "", 30f, Color.white);
             label.enableAutoSizing = true;
             label.fontSizeMin = 14f;
@@ -120,7 +144,11 @@ namespace GalaxyStrike.UI.Shop
                 }
                 buyLabels[i].text = text;
                 buyButtons[i].interactable = affordable && !opening;
-                buyButtons[i].image.color = affordable ? (free ? FreeColor : TierColors[i]) : LockedColor;
+                Color state = affordable ? (free ? FreeColor : TierColors[i]) : LockedColor;
+                buyFrames[i].topColor = Color.Lerp(state, Color.white, 0.15f);
+                buyFrames[i].bottomColor = state * new Color(0.8f, 0.8f, 0.8f, 1f);
+                buyFrames[i].borderColor = Color.Lerp(state, Color.white, 0.45f);
+                buyFrames[i].SetVerticesDirty();
             }
         }
 
@@ -318,6 +346,18 @@ namespace GalaxyStrike.UI.Shop
         {
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
+        }
+
+        private static ShopPanelGraphic Frame(Transform parent, Color border, float corner)
+        {
+            RectTransform rect = Rect(parent, "Frame");
+            rect.SetAsFirstSibling();
+            Anchor(rect, Vector2.zero, Vector2.one);
+            ShopPanelGraphic frame = rect.gameObject.AddComponent<ShopPanelGraphic>();
+            frame.borderColor = border;
+            frame.cornerCut = corner;
+            frame.raycastTarget = false;
+            return frame;
         }
 
         private static Image AddImage(Transform parent, string name, Color color)

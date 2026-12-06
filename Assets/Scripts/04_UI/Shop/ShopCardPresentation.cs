@@ -1,4 +1,4 @@
-using GalaxyStrike.Data;
+﻿using GalaxyStrike.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,8 +24,6 @@ namespace GalaxyStrike.UI.Shop
             if (fireRate) fireRate.text = "<color=#9BBADB>FIRE/s</color>  <b>" + (1f / Mathf.Max(0.01f, data.fireRate)).ToString("0.00") + "</b>";
             ConfigureCurrency(data.currencyType);
             Color accent = data.currencyType == CurrencyType.Gem ? new Color32(191, 81, 255, 255) : new Color32(0, 201, 255, 255);
-            if (index == 2 || index == 6) accent = new Color32(255, 197, 44, 255);
-            if (index == 4) accent = new Color32(190, 81, 255, 255);
             if (frame) { frame.borderColor = accent; frame.SetVerticesDirty(); }
             if (badge) { badge.borderColor = accent; badge.topColor = Color.Lerp(new Color32(9,30,69,255),accent,0.45f); badge.SetVerticesDirty(); }
         }

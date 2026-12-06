@@ -2290,6 +2290,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.9411765, b: 1, a: 1}
   bottomColor: {r: 0, g: 0.4117647, b: 0.9490196, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 5
   borderWidth: 2
   glowWidth: 3
@@ -5153,6 +5154,7 @@ MonoBehaviour:
   topColor: {r: 0.0627451, g: 0.15294118, b: 0.3254902, a: 0.98039216}
   bottomColor: {r: 0.011764706, g: 0.05882353, b: 0.16078432, a: 0.98039216}
   borderColor: {r: 0.13725491, g: 0.36078432, b: 0.6392157, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 2
   glowWidth: 0
@@ -15121,11 +15123,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1519037506}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 7, y: -7}
-  m_SizeDelta: {x: 970, y: 314}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -22.799988, y: -22.799988}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &334407965
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15139,14 +15141,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.38}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 25c6e360076329248ac1224ef185760d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d32a4a0dd8428bc44a570ece5350337e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -15860,6 +15862,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.69411767, b: 0.9607843, a: 1}
   bottomColor: {r: 0, g: 0.23137255, b: 0.8392157, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 3
   glowWidth: 9
@@ -17035,6 +17038,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.9411765, b: 1, a: 1}
   bottomColor: {r: 0, g: 0.4117647, b: 0.9490196, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 5
   borderWidth: 2
   glowWidth: 3
@@ -19109,8 +19113,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 62, y: -12}
-  m_SizeDelta: {x: 64, y: 63}
+  m_AnchoredPosition: {x: 56, y: -8}
+  m_SizeDelta: {x: 76, y: 76}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &422545560
 MonoBehaviour:
@@ -19132,7 +19136,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4fe0913dc2f34d44f86b09917d84ba14, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 8ccc258e3e3e5ea4bb2780c0c6c42f48, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -26699,7 +26703,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: db1b554037242e64da7b1e547dce0975, type: 2}
+      objectReference: {fileID: 21300000, guid: 1202d40ea564a8b4f85582c4eb8d145c, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -26855,8 +26859,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -190}
-  m_SizeDelta: {x: -96, y: -1156}
+  m_AnchoredPosition: {x: 0, y: -299}
+  m_SizeDelta: {x: -96, y: -938}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &551974543
 MonoBehaviour:
@@ -27743,7 +27747,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -140}
-  m_SizeDelta: {x: 190, y: 143}
+  m_SizeDelta: {x: 183, y: 183}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &578489108
 MonoBehaviour:
@@ -27765,7 +27769,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 7fcec8371bc6ca7439c377e7685e44b6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a8e900565f6b40743b3649231d95cf48, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -29464,6 +29468,7 @@ MonoBehaviour:
   topColor: {r: 1, g: 0.90588236, b: 0.09803922, a: 1}
   bottomColor: {r: 1, g: 0.6666667, b: 0, a: 1}
   borderColor: {r: 1, g: 0.9490196, b: 0.45490196, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 18
   borderWidth: 3
   glowWidth: 5
@@ -31095,6 +31100,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.9411765, b: 1, a: 1}
   bottomColor: {r: 0, g: 0.4117647, b: 0.9490196, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 5
   borderWidth: 2
   glowWidth: 3
@@ -31551,8 +31557,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 62, y: -12}
-  m_SizeDelta: {x: 64, y: 63}
+  m_AnchoredPosition: {x: 56, y: -8}
+  m_SizeDelta: {x: 76, y: 76}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &649868809
 MonoBehaviour:
@@ -33127,6 +33133,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.9411765, b: 1, a: 1}
   bottomColor: {r: 0, g: 0.4117647, b: 0.9490196, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 5
   borderWidth: 2
   glowWidth: 3
@@ -39183,6 +39190,7 @@ MonoBehaviour:
   topColor: {r: 0.0627451, g: 0.15294118, b: 0.3254902, a: 0.98039216}
   bottomColor: {r: 0.011764706, g: 0.05882353, b: 0.16078432, a: 0.98039216}
   borderColor: {r: 0.13725491, g: 0.36078432, b: 0.6392157, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 2
   glowWidth: 0
@@ -44929,8 +44937,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 62, y: -12}
-  m_SizeDelta: {x: 64, y: 63}
+  m_AnchoredPosition: {x: 56, y: -8}
+  m_SizeDelta: {x: 76, y: 76}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &939329602
 MonoBehaviour:
@@ -47486,6 +47494,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.69411767, b: 0.9607843, a: 1}
   bottomColor: {r: 0, g: 0.23137255, b: 0.8392157, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 3
   glowWidth: 9
@@ -47508,7 +47517,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: f681441a670926c45a25c5e884fcc263, type: 2}
+      objectReference: {fileID: 21300000, guid: 41b714d7f3dfd3b46b75bfe080f52fd3, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -50227,6 +50236,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.9411765, b: 1, a: 1}
   bottomColor: {r: 0, g: 0.4117647, b: 0.9490196, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 5
   borderWidth: 2
   glowWidth: 3
@@ -50540,6 +50550,7 @@ MonoBehaviour:
   topColor: {r: 0.0627451, g: 0.15294118, b: 0.3254902, a: 0.98039216}
   bottomColor: {r: 0.011764706, g: 0.05882353, b: 0.16078432, a: 0.98039216}
   borderColor: {r: 0.13725491, g: 0.36078432, b: 0.6392157, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 2
   glowWidth: 0
@@ -55962,6 +55973,7 @@ MonoBehaviour:
   topColor: {r: 0.6392157, g: 0.13333334, b: 0.8784314, a: 1}
   bottomColor: {r: 0.3254902, g: 0.023529412, b: 0.61960787, a: 1}
   borderColor: {r: 0.827451, g: 0.29803923, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 13
   borderWidth: 2
   glowWidth: 3
@@ -57290,8 +57302,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 62, y: -12}
-  m_SizeDelta: {x: 64, y: 63}
+  m_AnchoredPosition: {x: 56, y: -8}
+  m_SizeDelta: {x: 76, y: 76}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1233703880
 MonoBehaviour:
@@ -57313,7 +57325,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 5e0ef80687445d64db31785e63d90ef0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 440a712463584b04e834df9ecdfabbe8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -60585,6 +60597,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.9411765, b: 1, a: 1}
   bottomColor: {r: 0, g: 0.4117647, b: 0.9490196, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 5
   borderWidth: 2
   glowWidth: 3
@@ -61159,7 +61172,7 @@ PrefabInstance:
     - target: {fileID: 5959775362279312123, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 1fd5a5ac414a418408173a43220b3e14, type: 3}
+      objectReference: {fileID: 21300000, guid: 9a55d2d2e29c1d2408fdc4788da972ff, type: 3}
     - target: {fileID: 5959775362279312123, guid: 2ab42d3800d8bca43877a84bf0495289, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -69165,6 +69178,7 @@ MonoBehaviour:
   topColor: {r: 0.05882353, g: 0.09803922, b: 0.29411766, a: 0.9411765}
   bottomColor: {r: 0.007843138, g: 0.06666667, b: 0.2, a: 0.9607843}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 30
   borderWidth: 3
   glowWidth: 10
@@ -70161,6 +70175,7 @@ MonoBehaviour:
   topColor: {r: 0.0627451, g: 0.15294118, b: 0.3254902, a: 0.98039216}
   bottomColor: {r: 0.011764706, g: 0.05882353, b: 0.16078432, a: 0.98039216}
   borderColor: {r: 0.13725491, g: 0.36078432, b: 0.6392157, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 2
   glowWidth: 0
@@ -74752,7 +74767,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 9278facc796e61b449f32a1e522f6e77, type: 2}
+      objectReference: {fileID: 21300000, guid: cf234f6f14fb36c4483c74c18d7e8950, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -75235,6 +75250,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.69411767, b: 0.9607843, a: 1}
   bottomColor: {r: 0, g: 0.23137255, b: 0.8392157, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 3
   glowWidth: 9
@@ -76757,8 +76773,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 62, y: -12}
-  m_SizeDelta: {x: 64, y: 63}
+  m_AnchoredPosition: {x: 56, y: -8}
+  m_SizeDelta: {x: 76, y: 76}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1695701818
 MonoBehaviour:
@@ -76780,7 +76796,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ed19b715067889040a37ec63e54fa714, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 00cda0e89c3bed3459f2abd81e95a87f, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -81429,6 +81445,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.69411767, b: 0.9607843, a: 1}
   bottomColor: {r: 0, g: 0.23137255, b: 0.8392157, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 3
   glowWidth: 9
@@ -84897,7 +84914,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -141}
-  m_SizeDelta: {x: 170, y: 170}
+  m_SizeDelta: {x: 196, y: 196}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1874978719
 MonoBehaviour:
@@ -84919,7 +84936,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6d256a931497cd0409c7828d1e396d08, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 147a16c1ac554a94182612ae3e7c2d98, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -91460,6 +91477,7 @@ MonoBehaviour:
   topColor: {r: 0, g: 0.69411767, b: 0.9607843, a: 1}
   bottomColor: {r: 0, g: 0.23137255, b: 0.8392157, a: 1}
   borderColor: {r: 0, g: 0.81960785, b: 1, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 3
   glowWidth: 9
@@ -93419,6 +93437,7 @@ MonoBehaviour:
   topColor: {r: 0.0627451, g: 0.15294118, b: 0.3254902, a: 0.98039216}
   bottomColor: {r: 0.011764706, g: 0.05882353, b: 0.16078432, a: 0.98039216}
   borderColor: {r: 0.13725491, g: 0.36078432, b: 0.6392157, a: 1}
+  outlineColor: {r: 0.039215688, g: 0.0627451, b: 0.18039216, a: 1}
   cornerCut: 20
   borderWidth: 2
   glowWidth: 0
@@ -95865,7 +95884,7 @@ PrefabInstance:
     - target: {fileID: 2569236753589335807, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 8f83896b6dabb0c41bdafe63894c70b6, type: 2}
+      objectReference: {fileID: 21300000, guid: 75fd07b06772fff4b8744f0a95366a4f, type: 3}
     - target: {fileID: 4489464825319823684, guid: a6587349b7918f949acfb7fd2f89246c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
