@@ -382,7 +382,8 @@ namespace GalaxyStrike.UI.Home
             if (!button)
                 return;
 
-            button.interactable = isUnlocked;
+            // Stays clickable: StartGameWithMode explains the lock and opens the Store.
+            button.interactable = true;
             if (button.image)
                 button.image.overrideSprite = isUnlocked ? null : lockedSprite;
         }

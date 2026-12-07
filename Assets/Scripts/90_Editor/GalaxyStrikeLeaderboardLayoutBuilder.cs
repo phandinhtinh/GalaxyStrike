@@ -138,7 +138,7 @@ public static class GalaxyStrikeLeaderboardLayoutBuilder
         Button button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         button.transition = Selectable.Transition.None;
-        button.interactable = selected;
+        button.interactable = true; // all tabs are live; LeaderboardPanelUI highlights the selected one
     }
 
     private static Transform CreateLeaderboardFrame(Transform panel)

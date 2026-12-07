@@ -544,8 +544,11 @@ namespace GalaxyStrike.UI
             // Header vẫn tạo để người chơi biết vị trí, nhưng hiện "SẮP RA MẮT" khi catalog rỗng.
             CreateSectionHeader(headerName, hasPacks ? headerLabel : $"{headerLabel} (SẮP RA MẮT)");
 
-            GameObject gridObj = CreateSectionGrid(headerName.Replace("Header_", "Grid_"), wideLayout ? 2 : 3,
-                wideLayout ? new Vector2(474f, 340f) : new Vector2(200f, 280f),
+            // 3 gói trên lưới 2 cột để lại một thẻ lẻ loi: xếp 3 thẻ hẹp một hàng như Loot Box.
+            int packCount = hasPacks ? packs.Length : 0;
+            bool threeAcross = wideLayout && packCount == 3;
+            GameObject gridObj = CreateSectionGrid(headerName.Replace("Header_", "Grid_"), wideLayout && !threeAcross ? 2 : 3,
+                !wideLayout ? new Vector2(200f, 280f) : threeAcross ? new Vector2(308f, 400f) : new Vector2(474f, 340f),
                 wideLayout ? new Vector2(24f, 24f) : new Vector2(15f, 20f));
 
             if (!hasPacks)

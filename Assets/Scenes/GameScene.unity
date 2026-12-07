@@ -1866,8 +1866,8 @@ MonoBehaviour:
   totalEnemiesInLevel: 16
   totalStageHP: 16
   currentStageHP: 16
-  reviveBaseCost: 900
-  reviveCostStep: 500
+  reviveBaseCost: 250
+  reviveCostStep: 250
   reviveShieldSeconds: 3
   explosionPrefab: {fileID: 0}
   hitSparkPrefab: {fileID: 0}

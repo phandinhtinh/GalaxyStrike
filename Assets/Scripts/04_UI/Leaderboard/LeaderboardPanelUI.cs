@@ -40,7 +40,17 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
     private TextMeshProUGUI yourRankNumber;
     private GameObject yourRankAvatar;
     private bool isBound;
-    private bool isLoading;
+    private LeaderboardScope scope = LeaderboardScope.Global;
+    private int requestId;
+
+    private static readonly (string name, LeaderboardScope scope)[] Tabs =
+    {
+        ("Tab_Global", LeaderboardScope.Global),
+        ("Tab_Friends", LeaderboardScope.Friends),
+        ("Tab_Weekly", LeaderboardScope.Weekly),
+    };
+    private readonly List<(UnityEngine.UI.Button button, LeaderboardScope scope)> tabButtons =
+        new List<(UnityEngine.UI.Button, LeaderboardScope)>();
 
     private readonly struct RowView
     {
@@ -129,6 +139,53 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
         if (yourRankNumber != null)
             yourRankNumber.text = "-";
         yourRankAvatar = yourRank != null ? CreateAvatarOverlay(yourRank) : null;
+
+        BindTabs();
+    }
+
+    private void BindTabs()
+    {
+        tabButtons.Clear();
+        Transform root = transform.Find("TabButtons");
+        if (root == null)
+            return;
+
+        foreach (var (name, tabScope) in Tabs)
+        {
+            Transform tab = root.Find(name);
+            UnityEngine.UI.Button button = tab != null ? tab.GetComponent<UnityEngine.UI.Button>() : null;
+            if (button == null)
+                continue;
+
+            button.interactable = true; // the layout builder left Friends/Weekly disabled
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(() => SelectTab(tabScope));
+            tabButtons.Add((button, tabScope));
+        }
+        PaintTabs();
+    }
+
+    private void SelectTab(LeaderboardScope next)
+    {
+        if (next == scope)
+            return;
+
+        scope = next;
+        if (AudioManager.Instance != null && AudioManager.Instance.buttonClickSFX != null)
+            AudioManager.Instance.PlaySFX(AudioManager.Instance.buttonClickSFX);
+        PaintTabs();
+        RequestRefresh();
+    }
+
+    // Only Global has a "selected" sprite, so the active tab is shown by brightness and size.
+    private void PaintTabs()
+    {
+        foreach (var (button, tabScope) in tabButtons)
+        {
+            bool active = tabScope == scope;
+            button.image.color = active ? Color.white : new Color(0.55f, 0.6f, 0.72f, 1f);
+            button.transform.localScale = active ? new Vector3(1.06f, 1.06f, 1f) : Vector3.one;
+        }
     }
 
     /// <summary>
@@ -177,21 +234,19 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
 
     private void RequestRefresh()
     {
-        if (isLoading)
-            return;
-
         LeaderboardService service = LeaderboardService.Instance;
         if (service == null)
             return;
 
-        isLoading = true;
         // Font LiberationSans không có dấu tiếng Việt nên thông báo dùng tiếng Anh như phần còn lại của UI.
         SetStatus("LOADING RANKINGS...");
 
-        service.Fetch(LeaderboardType.HighScore, (entries, isOnline) =>
+        // Switching tabs quickly: only the latest request may render.
+        int id = ++requestId;
+        service.Fetch(LeaderboardType.HighScore, scope, (entries, isOnline) =>
         {
-            isLoading = false;
-            RenderEntries(entries, isOnline);
+            if (id == requestId)
+                RenderEntries(entries, isOnline);
         });
     }
 
@@ -205,7 +260,7 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
             for (int i = 0; i < rows.Count; i++)
                 rows[i].Root.SetActive(false);
 
-            SetStatus(isOnline ? "NO SCORES YET\nPlay a battle to set the first record." : OfflineMessage);
+            SetStatus(isOnline ? EmptyMessage() : OfflineMessage);
             return;
         }
 
@@ -248,6 +303,8 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
         // Offline chỉ có thành tích của chính người chơi: giải thích vì sao bảng trống phía dưới.
         if (!isOnline)
             SetStatus(OfflineMessage);
+        else if (scope == LeaderboardScope.Friends && entries.Length == 1 && entries[0].IsCurrentPlayer)
+            SetStatus(EmptyMessage());
         else if (statusText != null)
             statusText.gameObject.SetActive(false);
     }
@@ -260,9 +317,19 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
         RequestRefresh();
     }
 
+    private string EmptyMessage()
+    {
+        switch (scope)
+        {
+            case LeaderboardScope.Friends: return "NO FRIENDS ON THE BOARD YET\nInvite friends on Google Play Games.";
+            case LeaderboardScope.Weekly: return "NO SCORES THIS WEEK\nPlay a battle to take the top spot.";
+            default: return "NO SCORES YET\nPlay a battle to set the first record.";
+        }
+    }
+
     private void HandleLeaderboardLoaded(LeaderboardType type, LeaderboardEntry[] entries, bool isOnline)
     {
-        if (type == LeaderboardType.HighScore)
+        if (type == LeaderboardType.HighScore && scope == LeaderboardScope.Global)
             RenderEntries(entries, isOnline);
     }
 

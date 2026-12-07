@@ -17,7 +17,7 @@ public partial class Enemy
     private void UpdateShooting()
     {
         if (aimWarning != null) aimWarning.enabled = false;
-        if (!canShoot || bulletPrefab == null || Time.timeScale <= 0f || isPhasing || elapsed < 0.75f)
+        if (!canShoot || bulletPrefab == null || Time.timeScale <= 0f || isPhasing || elapsed < 0.75f || SuppressVolleys)
             return;
 
         // Chỉ bắn khi đã thực sự nằm trong khung hình.
@@ -274,6 +274,15 @@ public partial class Enemy
         Vector3 dir = (playerTarget.position - transform.position).normalized;
         return dir.sqrMagnitude > 0.001f ? dir : Vector3.down;
     }
+
+    /// <summary>Boss đang tung đòn đặc biệt (quét đạn, lao, dịch chuyển): tạm ngưng loạt bắn thường.</summary>
+    public bool SuppressVolleys { get; set; }
+
+    /// <summary>Cho BossController bắn từng viên theo hướng riêng (dùng pool và biến thể đạn như loạt thường).</summary>
+    public void FireBullet(Vector3 direction) => SpawnBullet(direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.down);
+
+    /// <summary>Hướng từ quái tới người chơi (xuống dưới nếu không có người chơi).</summary>
+    public Vector3 DirectionToPlayer() => GetDirectionToPlayer();
 
     /// <summary>
     /// Bắn đúng 1 viên theo hướng cho trước.

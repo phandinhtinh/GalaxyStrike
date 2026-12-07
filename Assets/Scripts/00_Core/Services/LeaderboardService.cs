@@ -272,6 +272,12 @@ namespace GalaxyStrike.Leaderboard
         /// </summary>
         public void Fetch(LeaderboardType type, Action<LeaderboardEntry[], bool> onDone)
         {
+            Fetch(type, LeaderboardScope.Global, onDone);
+        }
+
+        /// <summary>Như trên, với phạm vi Global / Friends / Weekly.</summary>
+        public void Fetch(LeaderboardType type, LeaderboardScope scope, Action<LeaderboardEntry[], bool> onDone)
+        {
             string id = Config != null ? Config.GetLeaderboardId(type) : null;
             if (!isSignedIn || PlayGamesPlatform.Instance == null || string.IsNullOrEmpty(id))
             {
@@ -289,8 +295,8 @@ namespace GalaxyStrike.Leaderboard
                 id,
                 LeaderboardStart.TopScores,
                 count,
-                LeaderboardCollection.Public,
-                LeaderboardTimeSpan.AllTime,
+                scope == LeaderboardScope.Friends ? LeaderboardCollection.Social : LeaderboardCollection.Public,
+                scope == LeaderboardScope.Weekly ? LeaderboardTimeSpan.Weekly : LeaderboardTimeSpan.AllTime,
                 data =>
                 {
                     if (data == null || !data.Valid)
@@ -331,7 +337,9 @@ namespace GalaxyStrike.Leaderboard
 
                         LeaderboardEntry[] entries = buffer.ToArray();
                         onDone?.Invoke(entries, true);
-                        OnLeaderboardLoaded?.Invoke(type, entries, true);
+                        // Sự kiện chung chỉ báo bảng toàn cầu; Friends/Weekly chỉ trả qua callback.
+                        if (scope == LeaderboardScope.Global)
+                            OnLeaderboardLoaded?.Invoke(type, entries, true);
                     });
                 });
 #pragma warning restore CS0618

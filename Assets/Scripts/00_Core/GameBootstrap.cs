@@ -45,6 +45,10 @@ public static class GameBootstrap
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Initialize()
     {
+        // Bản release: bỏ Debug.Log (ads, leaderboard, firebase...) nhưng giữ warning/error cho Crashlytics.
+        if (!Debug.isDebugBuild)
+            Debug.unityLogger.filterLogType = LogType.Warning;
+
         // CreateIfMissing: getter Instance KHÔNG tự tạo, nên phải tạo tường minh ở đây.
         // Tạo SaveManager trước để save sẵn sàng khi service khác cần đọc.
         SaveManager.CreateIfMissing();

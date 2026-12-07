@@ -16,7 +16,8 @@ namespace GalaxyStrike.Save
         {
             int baseCost = GetBaseCost(type);
             int level = Mathf.Clamp(currentLevel, 0, MaxLevel);
-            return Mathf.RoundToInt(baseCost * Mathf.Pow(1.55f, level));
+            // 1.35: max 4 chỉ số ≈ 36k coin, khớp thu nhập một lượt chiến dịch + replay (1.55 cần ≈ 96k).
+            return Mathf.RoundToInt(baseCost * Mathf.Pow(1.35f, level));
         }
 
         private static int GetBaseCost(ShipUpgradeType type)

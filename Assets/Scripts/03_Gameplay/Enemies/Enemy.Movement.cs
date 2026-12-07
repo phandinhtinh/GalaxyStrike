@@ -323,6 +323,13 @@ public partial class Enemy
         HiveSpawned?.Invoke(this, minionPrefab);
     }
 
+    /// <summary>Boss triệu hồi: Spawner tạo và theo dõi tàu con như Carrier/Hive.</summary>
+    public void SummonMinions(GameObject prefab)
+    {
+        if (prefab != null)
+            HiveSpawned?.Invoke(this, prefab);
+    }
+
     /// <summary>Spawner lắng nghe sự kiện này để tạo quái con (giữ Enemy không phụ thuộc Spawner).</summary>
     public static event System.Action<Enemy, GameObject> HiveSpawned;
 

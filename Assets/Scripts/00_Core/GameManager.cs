@@ -43,9 +43,9 @@ public class GameManager : MonoBehaviour
 
     [Header("Revive")]
     [Tooltip("Giá Coin lần hồi sinh đầu tiên trong màn")]
-    [SerializeField] private int reviveBaseCost = 900;
+    [SerializeField] private int reviveBaseCost = 250;
     [Tooltip("Mỗi lần hồi sinh tiếp theo trong cùng màn cộng thêm chừng này")]
-    [SerializeField] private int reviveCostStep = 500;
+    [SerializeField] private int reviveCostStep = 250;
     [Tooltip("Số giây bất tử sau khi hồi sinh")]
     [SerializeField] private float reviveShieldSeconds = 3f;
 

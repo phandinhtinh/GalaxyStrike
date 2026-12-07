@@ -90,6 +90,7 @@ public partial class Enemy
         volleyPatternIndex = 0;
         projectileVariantCursor = 0;
         bossPhase = 1;
+        SuppressVolleys = false;
         staysInUpperLane = false;
         hasPreviousPosition = false;
         fireRate = initialFireRate;

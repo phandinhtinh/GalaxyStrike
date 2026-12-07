@@ -108,11 +108,11 @@ public partial class Enemy
 
         TryDropPowerUp();
         DropCoinVisual(coinValue);
-        RunSkills.Instance?.AddExp(enemyName.Contains("Boss") ? 10 : 1, transform.position);
+        bool isBossHull = IsBoss;
+        RunSkills.Instance?.AddExp(isBossHull ? 10 : 1, transform.position);
         OnEnemyDied?.Invoke(this);
 
         // VFX: nổ theo kích thước quái; Boss nổ to hơn + rung camera mạnh.
-        bool isBossHull = enemyName != null && enemyName.Contains("Boss");
         VfxSpawner.SpawnExplosion(
             transform.position,
             isBossHull ? 2.4f : 1f,
@@ -121,7 +121,10 @@ public partial class Enemy
         // Handheld.Vibrate rung cố định ~0.4s: rung mỗi lần hạ quái thường biến chuỗi hạ
         // liên tiếp thành một cơn rung dài -> chỉ rung khi hạ Boss.
         if (isBossHull)
+        {
             Haptics.Heavy();
+            HitStop.Play(0.12f);
+        }
 
         if (AudioManager.Instance != null && AudioManager.Instance.enemyExplodeSFX != null)
             AudioManager.Instance.PlaySFX(AudioManager.Instance.enemyExplodeSFX);
@@ -156,7 +159,7 @@ public partial class Enemy
     /// </summary>
     private void TryDropPowerUp()
     {
-        bool isBoss = enemyName.Contains("Boss");
+        bool isBoss = IsBoss;
         float chance = Mathf.Clamp01(bulletUpgradeDropChance);
         if (isBoss)
         {
@@ -165,7 +168,7 @@ public partial class Enemy
         }
         else
         {
-            if (enemyName.Contains("Elite") || maxHealth >= 15)
+            if ((enemyName != null && enemyName.Contains("Elite")) || maxHealth >= 15)
                 chance *= 1.6f;
             else if (maxHealth >= 8)
                 chance *= 1.35f;

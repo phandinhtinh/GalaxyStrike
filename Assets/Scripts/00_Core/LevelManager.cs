@@ -270,20 +270,12 @@ public class LevelManager : MonoBehaviour
         bool isMiniBossLevel = (levelNum % 5 == 0 && !isMajorBossLevel);
 
         if (isMajorBossLevel)
-        {
             data.levelTitle = $"LEVEL {levelNum}: BOSS SHOWDOWN";
-            data.rewardCoins = 150 + levelNum * 10;
-        }
         else if (isMiniBossLevel)
-        {
             data.levelTitle = $"LEVEL {levelNum}: ELITE COMMANDER";
-            data.rewardCoins = 80 + levelNum * 5;
-        }
         else
-        {
             data.levelTitle = $"LEVEL {levelNum}";
-            data.rewardCoins = 30 + levelNum * 2;
-        }
+        data.rewardCoins = GetRewardCoins(levelNum);
 
         // Tạo danh sách các Wave dựa theo tiến độ của Level
         data.waves = levelNum == 1 && !IsChallengeMode
@@ -293,11 +285,31 @@ public class LevelManager : MonoBehaviour
         // HP quái thường tăng dần theo màn: nâng cấp Damage (tới x11) không còn làm
         // các khu vực cuối trở nên quá dễ. Màn 1 = x1, màn 25 ≈ x1.7, màn 50 ≈ x2.5.
         float healthMultiplier = GetEnemyHealthMultiplier(levelNum);
+        // Boss có HP gốc riêng theo zone; trước đây bị bỏ qua nên màn 2–10 gặp cùng một boss 30 HP.
+        float bossMultiplier = GetBossHealthMultiplier(levelNum);
         foreach (var wave in data.waves)
             if (wave.formation != FormationType.Boss)
                 wave.healthMultiplier = healthMultiplier;
+            else if (Mathf.Approximately(wave.healthMultiplier, 1f)) // Mini-boss màn Elite đã có hệ số riêng.
+                wave.healthMultiplier = bossMultiplier;
 
         return data;
+    }
+
+    /// <summary>Coin thưởng khi qua màn (gấp đôi bản cũ để theo kịp giá nâng cấp).</summary>
+    public static int GetRewardCoins(int levelNum)
+    {
+        if (levelNum % 10 == 0) return 300 + levelNum * 20;
+        if (levelNum % 5 == 0) return 160 + levelNum * 10;
+        return 60 + levelNum * 4;
+    }
+
+    /// <summary>Tăng trong mỗi zone 10 màn (boss zone sau đã có HP gốc cao hơn); màn boss lớn (10, 20...) thêm x1.3.</summary>
+    public static float GetBossHealthMultiplier(int levelNum)
+    {
+        int step = (Mathf.Max(1, levelNum) - 1) % 10;
+        float multiplier = 1f + step * 0.12f;
+        return levelNum % 10 == 0 ? multiplier * 1.3f : multiplier;
     }
 
     public static float GetEnemyHealthMultiplier(int levelNum)

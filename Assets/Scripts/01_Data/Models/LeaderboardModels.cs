@@ -16,6 +16,14 @@ namespace GalaxyStrike.Leaderboard
         TotalKills = 2
     }
 
+    /// <summary>Phạm vi bảng: toàn cầu, bạn bè, hay chỉ tuần này (khớp các tab trên UI).</summary>
+    public enum LeaderboardScope
+    {
+        Global = 0,
+        Friends = 1,
+        Weekly = 2
+    }
+
     /// <summary>Một dòng trong bảng xếp hạng.</summary>
     public struct LeaderboardEntry
     {

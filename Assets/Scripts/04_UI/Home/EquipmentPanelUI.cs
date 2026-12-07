@@ -372,7 +372,10 @@ namespace GalaxyStrike.UI.Home
             upgradeText.text = maxed ? "MAX" : $"UPGRADE\n<color=#FFE066>{GearCatalog.UpgradeCost(rarity, item.level):N0}</color>";
             int same = save.CountMergeable(item);
             bool canMerge = rarity < GearCatalog.Rarity.Legendary;
-            mergeButton.interactable = canMerge && same >= GearCatalog.MergeCount;
+            // Clickable even when not ready so the tap can explain why; dimmed to show it is not ready.
+            bool mergeReady = canMerge && same >= GearCatalog.MergeCount;
+            mergeButton.interactable = true;
+            mergeButton.image.color = mergeReady ? Color.white : new Color(0.55f, 0.6f, 0.7f, 1f);
             mergeText.text = canMerge ? $"MERGE\n{Mathf.Min(same, GearCatalog.MergeCount)}/{GearCatalog.MergeCount}" : "MERGE\n-";
             detail.SetActive(true);
             detail.transform.SetAsLastSibling();
@@ -398,7 +401,21 @@ namespace GalaxyStrike.UI.Home
 
         private void MergeSelected()
         {
-            if (!SaveManager.Instance.TryMergeGear(detailUid, out GearItem result)) return;
+            SaveManager save = SaveManager.Instance;
+            GearItem selected = save.FindGear(detailUid);
+            if (selected == null) return;
+            if ((GearCatalog.Rarity)selected.rarity >= GearCatalog.Rarity.Legendary)
+            {
+                Toast.Show("Legendary gear is already the highest rarity.", ToastKind.Info);
+                return;
+            }
+            int same = save.CountMergeable(selected);
+            if (same < GearCatalog.MergeCount)
+            {
+                Toast.Show($"Need {GearCatalog.MergeCount} identical items to merge (have {same}).", ToastKind.Warning);
+                return;
+            }
+            if (!save.TryMergeGear(detailUid, out GearItem result)) return;
             AudioManager.Play(SfxCue.ChestOpen);
             var rarity = (GearCatalog.Rarity)result.rarity;
             Toast.Show("MERGED: " + GearCatalog.RarityNames[result.rarity] + " " + GearCatalog.ItemName((GearCatalog.Slot)result.slot, rarity), ToastKind.Success);

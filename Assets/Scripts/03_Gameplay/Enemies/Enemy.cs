@@ -27,6 +27,9 @@ public partial class Enemy : MonoBehaviour, IPoolable
     [SerializeField] private int scoreValue = 100;
     [SerializeField] private int coinValue = 1;
 
+    /// <summary>Boss or mini-boss. BossController can be added while pooling, so this is not cached.</summary>
+    public bool IsBoss => GetComponent<BossController>() != null || (enemyName != null && enemyName.Contains("Boss"));
+
     [Header("Damage Impact VFX")]
     [SerializeField] private Color hitColor = new Color(1f, 0.7f, 0.25f);
     [SerializeField, Range(3, 18)] private int hitSparkCount = 6;
