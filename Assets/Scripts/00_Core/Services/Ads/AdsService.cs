@@ -23,6 +23,11 @@ namespace GalaxyStrike.Ads
     {
         private AdsConfig config;
         private LevelPlayRewardedAd rewardedAd;
+        private LevelPlayInterstitialAd interstitialAd;
+        private bool interstitialShowing;
+        private bool interstitialRetryPending;
+        // Mốc thời gian thực của quảng cáo toàn màn hình gần nhất (rewarded hoặc interstitial), để giãn cách.
+        private float lastFullscreenAdTime = float.NegativeInfinity;
 
         private bool initStarted;
         private bool initialized;
@@ -65,6 +70,7 @@ namespace GalaxyStrike.Ads
             LevelPlay.OnInitSuccess -= HandleInitSuccess;
             LevelPlay.OnInitFailed -= HandleInitFailed;
             DestroyRewardedAd();
+            DestroyInterstitialAd();
         }
 
         // =====================================================================
@@ -143,6 +149,8 @@ namespace GalaxyStrike.Ads
 
             CreateRewardedAd();
             LoadRewarded();
+            CreateInterstitialAd();
+            LoadInterstitial();
         }
 
         private void HandleInitFailed(LevelPlayInitError error)
@@ -213,10 +221,7 @@ namespace GalaxyStrike.Ads
             OnRewardedAvailabilityChanged?.Invoke();
 
             Debug.Log("[Ads] Hiện rewarded ad (hồi sinh)");
-#if UNITY_EDITOR
-            editorTimeScaleBeforeAd = Time.timeScale;
-            Time.timeScale = 1f;
-#endif
+            BeginFullscreenAd();
             rewardedAd.ShowAd();
             return true;
         }
@@ -281,13 +286,7 @@ namespace GalaxyStrike.Ads
         private void Finish(bool rewarded)
         {
             isShowing = false;
-#if UNITY_EDITOR
-            if (editorTimeScaleBeforeAd >= 0f)
-            {
-                Time.timeScale = editorTimeScaleBeforeAd;
-                editorTimeScaleBeforeAd = -1f;
-            }
-#endif
+            EndFullscreenAd();
             Action<bool> callback = pendingCallback;
             pendingCallback = null;
             OnRewardedAvailabilityChanged?.Invoke();
@@ -320,6 +319,131 @@ namespace GalaxyStrike.Ads
             yield return new WaitForSecondsRealtime(config.reloadDelaySeconds);
             loadRetryPending = false;
             LoadRewarded();
+        }
+
+        // =====================================================================
+        // INTERSTITIAL (sau Victory)
+        // =====================================================================
+
+        private void CreateInterstitialAd()
+        {
+            if (interstitialAd != null || string.IsNullOrEmpty(config.InterstitialAdUnitId))
+                return;
+
+            interstitialAd = new LevelPlayInterstitialAd(config.InterstitialAdUnitId);
+            interstitialAd.OnAdLoaded += HandleInterstitialLoaded;
+            interstitialAd.OnAdLoadFailed += HandleInterstitialLoadFailed;
+            interstitialAd.OnAdDisplayFailed += HandleInterstitialDisplayFailed;
+            interstitialAd.OnAdClosed += HandleInterstitialClosed;
+            interstitialAd.OnAdImpressionDataReady += HandleImpressionData;
+        }
+
+        private void DestroyInterstitialAd()
+        {
+            if (interstitialAd == null)
+                return;
+
+            interstitialAd.OnAdLoaded -= HandleInterstitialLoaded;
+            interstitialAd.OnAdLoadFailed -= HandleInterstitialLoadFailed;
+            interstitialAd.OnAdDisplayFailed -= HandleInterstitialDisplayFailed;
+            interstitialAd.OnAdClosed -= HandleInterstitialClosed;
+            interstitialAd.OnAdImpressionDataReady -= HandleImpressionData;
+            interstitialAd.DestroyAd();
+            interstitialAd = null;
+        }
+
+        private void LoadInterstitial()
+        {
+            if (interstitialAd != null && !interstitialShowing)
+                interstitialAd.LoadAd();
+        }
+
+        /// <summary>
+        /// Chiếu interstitial sau khi thắng màn <paramref name="level"/> nếu đủ điều kiện:
+        /// đã qua màn tối thiểu, đã đủ thời gian giãn cách với quảng cáo trước và đang có quảng cáo sẵn.
+        /// Trả true nếu đã bắt đầu chiếu.
+        /// </summary>
+        public bool TryShowInterstitialAfterVictory(int level)
+        {
+            if (!initialized || interstitialAd == null || isShowing || interstitialShowing)
+                return false;
+            if (level < config.interstitialMinLevel)
+                return false;
+            if (Time.realtimeSinceStartup - lastFullscreenAdTime < config.interstitialCooldownSeconds)
+                return false;
+            if (!interstitialAd.IsAdReady())
+                return false;
+
+            Debug.Log($"[Ads] Hiện interstitial sau Victory (màn {level})");
+            interstitialShowing = true;
+            BeginFullscreenAd();
+            interstitialAd.ShowAd();
+            return true;
+        }
+
+        /// <summary>Giây chờ sau khi bảng Victory hiện rồi mới gọi <see cref="TryShowInterstitialAfterVictory"/>.</summary>
+        public float InterstitialDelayAfterVictory => config.interstitialDelayAfterVictory;
+
+        private void HandleInterstitialLoaded(LevelPlayAdInfo adInfo)
+        {
+            Debug.Log($"[Ads] Interstitial loaded ({adInfo.AdNetwork})");
+        }
+
+        private void HandleInterstitialLoadFailed(LevelPlayAdError error)
+        {
+            Debug.LogWarning($"[Ads] Interstitial tải lỗi ({error.ErrorCode}): {error.ErrorMessage}");
+            if (!interstitialRetryPending && isActiveAndEnabled)
+                StartCoroutine(ReloadInterstitialAfterDelay());
+        }
+
+        private IEnumerator ReloadInterstitialAfterDelay()
+        {
+            interstitialRetryPending = true;
+            yield return new WaitForSecondsRealtime(config.reloadDelaySeconds);
+            interstitialRetryPending = false;
+            LoadInterstitial();
+        }
+
+        private void HandleInterstitialDisplayFailed(LevelPlayAdInfo adInfo, LevelPlayAdError error)
+        {
+            Debug.LogWarning($"[Ads] Interstitial không hiện được ({error.ErrorCode}): {error.ErrorMessage}");
+            interstitialShowing = false;
+            EndFullscreenAd();
+            LoadInterstitial();
+        }
+
+        private void HandleInterstitialClosed(LevelPlayAdInfo adInfo)
+        {
+            Debug.Log("[Ads] Interstitial closed");
+            interstitialShowing = false;
+            EndFullscreenAd();
+            LoadInterstitial();
+        }
+
+        // =====================================================================
+        // DÙNG CHUNG CHO QUẢNG CÁO TOÀN MÀN HÌNH
+        // =====================================================================
+
+        private void BeginFullscreenAd()
+        {
+            lastFullscreenAdTime = Time.realtimeSinceStartup;
+#if UNITY_EDITOR
+            editorTimeScaleBeforeAd = Time.timeScale;
+            Time.timeScale = 1f;
+#endif
+        }
+
+        private void EndFullscreenAd()
+        {
+            // Tính giãn cách từ lúc quảng cáo đóng, không phải lúc mở.
+            lastFullscreenAdTime = Time.realtimeSinceStartup;
+#if UNITY_EDITOR
+            if (editorTimeScaleBeforeAd >= 0f)
+            {
+                Time.timeScale = editorTimeScaleBeforeAd;
+                editorTimeScaleBeforeAd = -1f;
+            }
+#endif
         }
 
         /// <summary>

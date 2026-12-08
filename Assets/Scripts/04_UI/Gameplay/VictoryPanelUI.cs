@@ -96,6 +96,22 @@ public class VictoryPanelUI : MonoBehaviour
             clearSeconds = Time.timeSinceLevelLoad,
         }, OnClickMainMenu, celebration != null ? celebration.transform : null,
             hasNextLevel ? "Next Level" : null, OnClickNextLevel);
+
+        StartCoroutine(ShowInterstitialAfterDelay(levelNum));
+    }
+
+    /// <summary>Cho người chơi xem kết quả một lúc rồi mới chiếu interstitial (nếu đủ điều kiện).</summary>
+    private System.Collections.IEnumerator ShowInterstitialAfterDelay(int levelNum)
+    {
+        GalaxyStrike.Ads.AdsService ads = GalaxyStrike.Ads.AdsService.Instance;
+        if (ads == null) yield break;
+
+        // Thời gian thực vì bảng Victory đặt timeScale = 0.
+        yield return new WaitForSecondsRealtime(ads.InterstitialDelayAfterVictory);
+
+        // Người chơi đã bấm chuyển màn thì thôi, không chen quảng cáo vào lúc đang load.
+        if (!transitionStarted && isActiveAndEnabled)
+            ads.TryShowInterstitialAfterVictory(levelNum);
     }
 
     public void OnClickNextLevel()

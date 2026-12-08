@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GalaxyStrike.Ads.AdsConfig
   androidAppKey: 2a050268d
   androidRewardedAdUnitId: gbgq3rp0jegq48f9
+  androidInterstitialAdUnitId: wysimvu5wjwzmtit
   launchTestSuite: 0
   reloadDelaySeconds: 30
