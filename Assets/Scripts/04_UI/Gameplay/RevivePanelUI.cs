@@ -24,6 +24,8 @@ public sealed class RevivePanelUI : MonoBehaviour
     [SerializeField] private Button declineButton;
     [SerializeField] private TextMeshProUGUI costText;
     [SerializeField] private TextMeshProUGUI shieldText;
+    [Tooltip(">0: nút Coin và nút Ad đặt cạnh nhau (x = ±giá trị này); không có quảng cáo thì nút Coin ra giữa.")]
+    [SerializeField] private float pairOffsetX;
 
     private bool hasOffer;
     private bool adRequestInFlight;
@@ -196,6 +198,13 @@ public sealed class RevivePanelUI : MonoBehaviour
 
         if (adButtonIsClone)
             ApplyAdLayout(show);
+        else if (pairOffsetX > 0f && reviveCoinButton != null)
+        {
+            var coin = (RectTransform)reviveCoinButton.transform;
+            coin.anchoredPosition = new Vector2(show ? -pairOffsetX : 0f, coin.anchoredPosition.y);
+            var ad = (RectTransform)reviveAdButton.transform;
+            ad.anchoredPosition = new Vector2(pairOffsetX, ad.anchoredPosition.y);
+        }
     }
 
     private void ApplyAdLayout(bool withAdButton)

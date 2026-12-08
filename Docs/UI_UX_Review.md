@@ -100,7 +100,7 @@ Style chung cho mọi prompt (theo art direction đã chốt): *2D cartoon, glos
 - **B20** Avatar có nhãn "PILOTS" để biết bấm vào mở bảng Phi công.
 - **B21** Settings: thêm hàng VIBRATION (icon `Pause/PAU_Icon_Vibration.png`, ChatGPT) ở cả Home và Pause, dòng phiên bản ở Settings của Home; khung Settings cao hơn cho đủ chỗ. Chưa có ngôn ngữ / cloud save.
 - **B22** Top bar: số năng lượng tách khỏi tia sét, hiện "8/30" + đồng hồ hồi nhỏ bên dưới.
-- **B8 (art)** Màn hồi sinh: tiêu đề mới "REVIVE?" (`Popup/title_revive.png`, ChatGPT) thay "GAME OVER".
+- **B8** Bỏ khung "GAME OVER" cũ (người dùng chỉ dùng Battle Defeat): lời mời hồi sinh giờ nằm ngay trên bảng Battle Defeat xám — số liệu trận phía trên, "CONTINUE THE FIGHT?" + nút REVIVE (coin) / WATCH AD cạnh nhau + SKIP (đếm ngược) thay chỗ Confirm/Replay; bỏ qua thì hiện lại Confirm/Replay. Nhóm `Revive_Actions` dựng sẵn trong `DefeatPanel/BattleResult/Content`.
 - **A11** Thanh máu trong trận: dòng trên thanh hiện "HP 3/4" (xanh lá / đỏ khi ≤1/3) thay tên phi công; mất máu thì thanh rung nhẹ.
 - **A13 (Collection)** Tab My Ships có hình minh hoạ + "Unlock more ships in the Shop." ở khoảng trống dưới.
 - **B13 (Task)** Tên nhiệm vụ dài tự co chữ và không chạm icon thưởng.

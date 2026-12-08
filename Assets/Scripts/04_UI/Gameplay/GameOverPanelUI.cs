@@ -42,13 +42,13 @@ public class GameOverPanelUI : MonoBehaviour
         if (reviveOffer == null)
             return false;
 
-        if (gameOverActions != null)
-            gameOverActions.SetActive(false);
-        foreach (Transform child in transform) // bảng kết quả dựng sẵn che mất lời mời hồi sinh -> ẩn nó, bật lại khung cũ
-            child.gameObject.SetActive(child.GetComponent<BattleResultView>() == null);
-
+        // Lời mời hồi sinh nằm ngay trên bảng "Battle Defeat" (xám): số liệu trận ở trên,
+        // nút Revive / Watch Ad / Skip thay chỗ Confirm / Replay cho tới khi người chơi chọn.
         GalaxyStrike.UI.PopupTransition.Attach(gameObject);
         gameObject.SetActive(true);
+        RefreshSummary();
+        BattleResultView view = GetComponentInChildren<BattleResultView>(true);
+        if (view != null) view.SetReviveMode(true);
         reviveOffer.ShowRevive(coinCost, shieldSeconds);
         return true;
     }

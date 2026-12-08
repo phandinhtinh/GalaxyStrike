@@ -198,6 +198,7 @@ public sealed class BattleResultView : MonoBehaviour
         var group = new List<Button>();
         if (confirm != null)
         {
+            confirm.gameObject.SetActive(true);
             group.Add(confirm);
             Vector2 p = confirm.GetComponent<RectTransform>().anchoredPosition;
             confirm.GetComponent<RectTransform>().anchoredPosition = new Vector2(two ? -230f : 0f, p.y);
@@ -229,6 +230,19 @@ public sealed class BattleResultView : MonoBehaviour
         }
 
         if (isActiveAndEnabled) StartCoroutine(PopIn());
+    }
+
+    /// <summary>
+    /// Đang mời hồi sinh: ẩn Confirm / Replay và dòng kỹ năng gợi ý để nhường chỗ cho nút Revive / Watch Ad / Skip.
+    /// Lần <see cref="Show"/> kế tiếp (khi bỏ qua hồi sinh) tự bật lại.
+    /// </summary>
+    public void SetReviveMode(bool reviving)
+    {
+        foreach (string path in new[] { "Confirm", "Second", "Recommended" })
+        {
+            Transform t = root != null ? root.Find(path) : null;
+            if (t != null && reviving) t.gameObject.SetActive(false);
+        }
     }
 
     private static void Wire(Button button, UnityAction onClick, List<Button> group)
