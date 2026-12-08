@@ -14,13 +14,25 @@ public sealed class RunSkillUI : MonoBehaviour
 {
     private const float FirstPickDelay = 3.5f;
     private const float CardWidth = 320f, CardHeight = 650f;
+    private const float PipSize = 22f, PipGap = 10f;
+    private const float SlotSize = 96f, SlotGap = 14f, SlotGroupGap = 44f;
     private static readonly Color WeaponTint = new Color(1f, 0.55f, 0.15f);
     private static readonly Color StatTint = new Color(0.2f, 0.75f, 1f);
+    private static readonly Color PipOwned = new Color(1f, 0.82f, 0.2f);
+    private static readonly Color PipNext = new Color(0.4f, 1f, 0.5f);
+    private static readonly Color PipEmpty = new Color(0.12f, 0.14f, 0.2f, 0.9f);
+    private static readonly Color NewBadgeColor = new Color(0.9f, 0.15f, 0.2f);
+    private static readonly Color SlotEmpty = new Color(0.08f, 0.1f, 0.18f, 0.9f);
+
+    private static readonly int MaxPips = MaxSkillLevel();
+    private static readonly int PassiveSlots = CountSkills(weapon: false);
 
     private RunSkills skills;
     private RunSkillArtSO art;
     private GameObject overlay;
     private readonly List<Button> cards = new List<Button>();
+    private readonly List<Image> weaponSlots = new List<Image>();
+    private readonly List<Image> passiveSlots = new List<Image>();
     private Button rerollButton;
     private TextMeshProUGUI rerollText;
     private List<SkillId> choices;
@@ -100,7 +112,9 @@ public sealed class RunSkillUI : MonoBehaviour
         dim.color = new Color(0.01f, 0.02f, 0.07f, 0.88f);
 
         TextMeshProUGUI title = Text(root, "LEVEL UP!\n<size=55%>CHOOSE A SKILL</size>", 84f, new Color(1f, 0.85f, 0.25f));
-        Place(title.rectTransform, new Vector2(0f, 560f), new Vector2(1000f, 220f));
+        Place(title.rectTransform, new Vector2(0f, 580f), new Vector2(1000f, 200f));
+
+        BuildSlotBar(root);
 
         for (int i = 0; i < RunSkillCatalog.ChoiceCount; i++)
         {
@@ -112,10 +126,19 @@ public sealed class RunSkillUI : MonoBehaviour
             Place(icon.rectTransform, new Vector2(0f, 134f), new Vector2(190f, 190f));
 
             Place(Text(card.transform, "", 34f, Color.white, "Name").rectTransform, new Vector2(0f, 285f), new Vector2(270f, 52f));
-            Place(Text(card.transform, "", 30f, new Color(1f, 0.85f, 0.25f), "Level").rectTransform, new Vector2(0f, -32f), new Vector2(270f, 46f));
+            Place(Text(card.transform, "", 30f, new Color(1f, 0.85f, 0.25f), "Level").rectTransform, new Vector2(0f, -54f), new Vector2(270f, 46f));
+
+            RectTransform pips = Rect(card.transform, "Pips");
+            Place(pips, new Vector2(0f, -14f), new Vector2(270f, PipSize));
+            for (int p = 0; p < MaxPips; p++)
+                AddImage(pips, "Pip_" + p, Color.white);
+
+            Image badge = AddImage(card.transform, "NewBadge", NewBadgeColor);
+            Place(badge.rectTransform, new Vector2(CardWidth * 0.5f - 50f, CardHeight * 0.5f + 6f), new Vector2(112f, 48f));
+            Anchor(Text(badge.transform, "NEW", 30f, Color.white).rectTransform, Vector2.zero, Vector2.one);
             TextMeshProUGUI desc = Text(card.transform, "", 30f, new Color(0.9f, 0.95f, 1f), "Desc");
             desc.fontStyle = FontStyles.Normal;
-            Place(desc.rectTransform, new Vector2(0f, -170f), new Vector2(270f, 220f));
+            Place(desc.rectTransform, new Vector2(0f, -185f), new Vector2(270f, 200f));
 
             int index = i;
             card.onClick.AddListener(() => Pick(index));
@@ -173,12 +196,103 @@ public sealed class RunSkillUI : MonoBehaviour
 
             card.Find("Name").GetComponent<TextMeshProUGUI>().text = skill.Name;
             card.Find("Level").GetComponent<TextMeshProUGUI>().text =
-                next == 1 ? (skill.IsWeapon ? "NEW WEAPON" : "NEW") : $"LV {next - 1} > {next}";
+                next == 1 ? (skill.IsWeapon ? "WEAPON" : "PASSIVE") : $"LV {next - 1} > {next}";
             card.Find("Desc").GetComponent<TextMeshProUGUI>().text = skill.Levels[next - 1];
+            card.Find("NewBadge").gameObject.SetActive(next == 1);
+            ShowPips(card.Find("Pips"), next - 1, RunSkills.RunCap(skill.Id));
         }
 
+        RefreshSlots();
         rerollButton.interactable = rerollsLeft > 0;
         rerollText.text = $"REFRESH ({rerollsLeft})";
+    }
+
+    /// <summary>Chấm cấp: vàng = đã có, xanh = cấp sắp nhận, tối = còn lại (tới cấp tối đa trong trận).</summary>
+    private static void ShowPips(Transform pips, int owned, int cap)
+    {
+        float left = -(cap * PipSize + (cap - 1) * PipGap) * 0.5f + PipSize * 0.5f;
+        for (int p = 0; p < pips.childCount; p++)
+        {
+            Image pip = pips.GetChild(p).GetComponent<Image>();
+            bool shown = p < cap;
+            pip.gameObject.SetActive(shown);
+            if (!shown) continue;
+            Place(pip.rectTransform, new Vector2(left + p * (PipSize + PipGap), 0f), new Vector2(PipSize, PipSize));
+            pip.color = p < owned ? PipOwned : p == owned ? PipNext : PipEmpty;
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Hàng ô kỹ năng đang có (vũ khí | chỉ số)
+    // ---------------------------------------------------------------------
+
+    private void BuildSlotBar(RectTransform parent)
+    {
+        int total = RunSkillCatalog.MaxWeapons + PassiveSlots;
+        float width = total * SlotSize + (total - 2) * SlotGap + SlotGroupGap;
+        float x = -width * 0.5f + SlotSize * 0.5f;
+        for (int i = 0; i < total; i++)
+        {
+            bool weapon = i < RunSkillCatalog.MaxWeapons;
+            Image slot = AddImage(parent, "Slot_" + i, SlotEmpty);
+            Place(slot.rectTransform, new Vector2(x, 410f), new Vector2(SlotSize, SlotSize));
+            x += SlotSize + (i == RunSkillCatalog.MaxWeapons - 1 ? SlotGroupGap : SlotGap);
+
+            Image icon = AddImage(slot.transform, "Icon", Color.white);
+            icon.preserveAspect = true;
+            Place(icon.rectTransform, Vector2.zero, new Vector2(SlotSize - 14f, SlotSize - 14f));
+
+            TextMeshProUGUI level = Text(slot.transform, "", 26f, Color.white, "Lv");
+            level.alignment = TextAlignmentOptions.BottomRight;
+            Place(level.rectTransform, new Vector2(4f, -4f), new Vector2(SlotSize, SlotSize));
+
+            (weapon ? weaponSlots : passiveSlots).Add(slot);
+        }
+    }
+
+    private void RefreshSlots()
+    {
+        int w = 0, s = 0;
+        foreach (KeyValuePair<SkillId, int> pair in skills.Owned)
+        {
+            if (pair.Value <= 0) continue;
+            RunSkillCatalog.Skill skill = RunSkillCatalog.Get(pair.Key);
+            List<Image> row = skill.IsWeapon ? weaponSlots : passiveSlots;
+            int index = skill.IsWeapon ? w++ : s++;
+            if (index < row.Count) FillSlot(row[index], skill, pair.Value);
+        }
+        for (; w < weaponSlots.Count; w++) FillSlot(weaponSlots[w], null, 0);
+        for (; s < passiveSlots.Count; s++) FillSlot(passiveSlots[s], null, 0);
+    }
+
+    private void FillSlot(Image slot, RunSkillCatalog.Skill skill, int level)
+    {
+        Color tint = skill == null ? Color.clear : skill.IsWeapon ? WeaponTint : StatTint;
+        slot.color = skill == null ? SlotEmpty : tint * 0.45f + new Color(0f, 0f, 0f, 0.55f);
+
+        Image icon = slot.transform.Find("Icon").GetComponent<Image>();
+        Sprite sprite = skill != null && art != null ? art.Icon(skill.Id) : null;
+        icon.sprite = sprite;
+        icon.enabled = skill != null;
+        icon.color = sprite != null ? Color.white : tint;
+
+        slot.transform.Find("Lv").GetComponent<TextMeshProUGUI>().text = skill != null ? level.ToString() : "";
+    }
+
+    private static int MaxSkillLevel()
+    {
+        int max = 1;
+        foreach (RunSkillCatalog.Skill skill in RunSkillCatalog.All)
+            max = Mathf.Max(max, skill.MaxLevel);
+        return max;
+    }
+
+    private static int CountSkills(bool weapon)
+    {
+        int count = 0;
+        foreach (RunSkillCatalog.Skill skill in RunSkillCatalog.All)
+            if (skill.IsWeapon == weapon) count++;
+        return count;
     }
 
     private void Reroll()

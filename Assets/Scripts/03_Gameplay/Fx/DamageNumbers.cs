@@ -34,6 +34,8 @@ public sealed class DamageNumbers : MonoBehaviour
         public float pop;
         public int value;
         public bool kill;
+        public string message;
+        public Color messageColor;
     }
 
     private static DamageNumbers instance;
@@ -57,6 +59,21 @@ public sealed class DamageNumbers : MonoBehaviour
             instance.Build();
         }
         instance.Spawn(owner, damage, position, killingBlow);
+    }
+
+    /// <summary>Chữ bay lên (vd "LEVEL UP!") dùng chung pool với số sát thương.</summary>
+    public static void ShowText(string message, Vector3 position, Color color)
+    {
+        if (string.IsNullOrEmpty(message) || !Application.isPlaying)
+            return;
+
+        if (instance == null)
+        {
+            var go = new GameObject("[DamageNumbers]");
+            instance = go.AddComponent<DamageNumbers>();
+            instance.Build();
+        }
+        instance.Spawn(null, 0, position, false, message, color);
     }
 
     private void OnDestroy()
@@ -98,7 +115,7 @@ public sealed class DamageNumbers : MonoBehaviour
         }
     }
 
-    private void Spawn(Object owner, int damage, Vector3 position, bool kill)
+    private void Spawn(Object owner, int damage, Vector3 position, bool kill, string message = null, Color messageColor = default)
     {
         float now = Time.time;
 
@@ -126,6 +143,8 @@ public sealed class DamageNumbers : MonoBehaviour
         slot.owner = owner;
         slot.value = damage;
         slot.kill = kill;
+        slot.message = message;
+        slot.messageColor = messageColor;
         slot.age = 0f;
         slot.lastHit = now;
         slot.pop = 1f;
@@ -138,6 +157,13 @@ public sealed class DamageNumbers : MonoBehaviour
 
     private static void Apply(Label label)
     {
+        if (label.message != null)
+        {
+            label.text.SetText(label.message);
+            label.text.fontSize = BaseFontSize * 1.2f;
+            label.text.color = label.messageColor;
+            return;
+        }
         label.text.SetText("{0}", label.value);
         label.text.fontSize = BaseFontSize * (label.kill ? 1.3f : 1f);
         label.text.color = label.kill ? KillColor : label.value >= 5 ? HeavyColor : NormalColor;
