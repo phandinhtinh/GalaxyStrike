@@ -125,7 +125,7 @@ public static class GalaxyStrikeShopLayoutBuilder
 
     private static void AssignItemIcon(string name,string icon)
     {
-        ItemDataSO item = AssetDatabase.LoadAssetAtPath<ItemDataSO>("Assets/ScriptableObject/ItemData/"+name+".asset");
+        ItemDataSO item = AssetDatabase.LoadAssetAtPath<ItemDataSO>("Assets/Data/ItemData/"+name+".asset");
         if (item == null) return;
         item.itemIcon = Load(Folder+icon+".asset"); EditorUtility.SetDirty(item);
     }
@@ -153,7 +153,7 @@ public static class GalaxyStrikeShopLayoutBuilder
         // The art and text remain separate; the ship is the exact NOVA sprite used in combat.
         Image nebula = Image(frame.transform,"Banner_Nebula",Find("Background_Image").GetComponent<Image>().sprite);
         Top(nebula.rectTransform,7,7,970,314); nebula.color=new Color(1,1,1,.38f); nebula.preserveAspect=false;
-        ShipDataSO nova=AssetDatabase.LoadAssetAtPath<ShipDataSO>("Assets/ScriptableObject/ShipData/ShipData_3.asset");
+        ShipDataSO nova=AssetDatabase.LoadAssetAtPath<ShipDataSO>("Assets/Data/ShipData/ShipData_3.asset");
         Image ship=Image(frame.transform,"Featured_NOVA",nova.shipSprite); Top(ship.rectTransform,92,57,336,230);
         ship.rectTransform.localEulerAngles=new Vector3(0,0,-20);
         Shadow(ship.gameObject,new Vector2(8,-10),new Color(0,.6f,1,.35f));
@@ -172,7 +172,7 @@ public static class GalaxyStrikeShopLayoutBuilder
     {
         var root=Rect(panel,"Category_Tabs"); Top(root,48,712,984,128);
         string[] names={"Ships","Weapons","Items","Gems","Coins"};
-        Sprite[] icons={AssetDatabase.LoadAssetAtPath<ShipDataSO>("Assets/ScriptableObject/ShipData/ShipData_1.asset").shipSprite,Load(Folder+"CategoryWeapons.asset"),Load(Folder+"CategoryItems.asset"),gem,coin};
+        Sprite[] icons={AssetDatabase.LoadAssetAtPath<ShipDataSO>("Assets/Data/ShipData/ShipData_1.asset").shipSprite,Load(Folder+"CategoryWeapons.asset"),Load(Folder+"CategoryItems.asset"),gem,coin};
         var result=new Button[5];
         for(int i=0;i<5;i++)
         {

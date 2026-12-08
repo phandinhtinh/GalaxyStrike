@@ -59,6 +59,12 @@ public static class GalaxyStrikeLoadingSceneBuilder
         Image background = CreateImage(canvasRect, "Background_Image", BackgroundSprite,
             Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         background.preserveAspect = false;
+        // Cover the screen without squashing on phones taller than the 9:16 art.
+        AspectRatioFitter backgroundFitter = background.gameObject.AddComponent<AspectRatioFitter>();
+        backgroundFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        backgroundFitter.aspectRatio = background.sprite != null
+            ? background.sprite.rect.width / background.sprite.rect.height
+            : 9f / 16f;
 
         Image logo = CreateImage(canvasRect, "GalaxyStrike_Logo", LogoSprite,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
@@ -119,7 +125,7 @@ public static class GalaxyStrikeLoadingSceneBuilder
         frame.preserveAspect = false;
 
         progressFill = CreateImage(bar, "Progress_Fill", null,
-            new Vector2(0.07f, 0.2f), new Vector2(0.93f, 0.8f), new Vector2(0.5f, 0.5f),
+            new Vector2(0.08f, 0.3f), new Vector2(0.92f, 0.7f), new Vector2(0.5f, 0.5f),
             Vector2.zero, Vector2.zero);
         progressFill.sprite = BuiltinUiSprite();
         progressFill.type = Image.Type.Filled;
