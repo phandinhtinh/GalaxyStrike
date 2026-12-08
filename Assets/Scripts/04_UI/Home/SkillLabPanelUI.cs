@@ -130,7 +130,11 @@ namespace GalaxyStrike.UI.Home
             viewport.gameObject.AddComponent<RectMask2D>();
             viewport.gameObject.AddComponent<Image>().color = Color.clear; // nhận kéo cuộn
             RectTransform content = Rect(viewport, "Content");
-            float contentHeight = RunSkillCatalog.All.Length * 138f + 10f;
+            // Thẻ phụ/tiến hoá đi theo vũ khí gốc, không nâng ở Lab.
+            var labSkills = new List<RunSkillCatalog.Skill>();
+            foreach (RunSkillCatalog.Skill skill in RunSkillCatalog.All)
+                if (skill.IsCore) labSkills.Add(skill);
+            float contentHeight = labSkills.Count * 138f + 10f;
             content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 1f);
             Place(content, new Vector2(0f, 0f), new Vector2(940f, contentHeight));
             ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
@@ -139,8 +143,8 @@ namespace GalaxyStrike.UI.Home
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
 
-            for (int i = 0; i < RunSkillCatalog.All.Length; i++)
-                rows.Add(BuildRow(content, RunSkillCatalog.All[i], new Vector2(0f, contentHeight * 0.5f - 69f - i * 138f), slot, tab));
+            for (int i = 0; i < labSkills.Count; i++)
+                rows.Add(BuildRow(content, labSkills[i], new Vector2(0f, contentHeight * 0.5f - 69f - i * 138f), slot, tab));
 
             PopupTransition.Attach(overlay, panel);
             overlay.SetActive(false);

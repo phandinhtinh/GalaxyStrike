@@ -36,8 +36,13 @@ public sealed class RunSkillUI : MonoBehaviour
     private Button rerollButton;
     private TextMeshProUGUI rerollText;
     private List<SkillId> choices;
+    private TextMeshProUGUI titleText;
     private int rerollsLeft = 1;
-    private bool isOpen;
+    private bool isOpen, evolving;
+
+    private const string LevelUpTitle = "LEVEL UP!\n<size=55%>CHOOSE A SKILL</size>";
+    private const string EvolutionTitle = "WEAPON EVOLUTION!\n<size=55%>CHOOSE ONE PATH</size>";
+    private static readonly Color EvolutionTint = new Color(1f, 0.82f, 0.35f);
 
     public static void Create(RunSkills owner)
     {
@@ -84,7 +89,7 @@ public sealed class RunSkillUI : MonoBehaviour
             return;
         }
 
-        if (!isOpen && skills.PendingPicks > 0 && CanOpen())
+        if (!isOpen && (skills.PendingPicks > 0 || skills.PendingEvolution != null) && CanOpen())
             Open();
     }
 
@@ -111,8 +116,8 @@ public sealed class RunSkillUI : MonoBehaviour
         Image dim = overlay.AddComponent<Image>();
         dim.color = new Color(0.01f, 0.02f, 0.07f, 0.88f);
 
-        TextMeshProUGUI title = Text(root, "LEVEL UP!\n<size=55%>CHOOSE A SKILL</size>", 84f, new Color(1f, 0.85f, 0.25f));
-        Place(title.rectTransform, new Vector2(0f, 580f), new Vector2(1000f, 200f));
+        titleText = Text(root, LevelUpTitle, 84f, new Color(1f, 0.85f, 0.25f));
+        Place(titleText.rectTransform, new Vector2(0f, 580f), new Vector2(1000f, 200f));
 
         BuildSlotBar(root);
 
@@ -138,7 +143,11 @@ public sealed class RunSkillUI : MonoBehaviour
             Anchor(Text(badge.transform, "NEW", 30f, Color.white).rectTransform, Vector2.zero, Vector2.one);
             TextMeshProUGUI desc = Text(card.transform, "", 30f, new Color(0.9f, 0.95f, 1f), "Desc");
             desc.fontStyle = FontStyles.Normal;
-            Place(desc.rectTransform, new Vector2(0f, -185f), new Vector2(270f, 200f));
+            Place(desc.rectTransform, new Vector2(0f, -168f), new Vector2(270f, 170f));
+
+            Image element = AddImage(card.transform, "Element", Color.white);
+            Place(element.rectTransform, new Vector2(0f, -284f), new Vector2(160f, 40f));
+            Anchor(Text(element.transform, "", 26f, Color.white).rectTransform, Vector2.zero, Vector2.one);
 
             int index = i;
             card.onClick.AddListener(() => Pick(index));
@@ -157,7 +166,14 @@ public sealed class RunSkillUI : MonoBehaviour
 
     private void Open()
     {
-        choices = skills.RollChoices();
+        evolving = skills.PendingEvolution != null;
+        choices = evolving ? skills.EvolutionChoices() : skills.RollChoices();
+        if (evolving && choices.Count == 0)
+        {
+            evolving = false;
+            choices = skills.RollChoices();
+            if (skills.PendingPicks <= 0) return;
+        }
         if (choices.Count == 0)
         {
             // Mọi kỹ năng đã max: lần lên cấp này thành hồi 1 máu.
@@ -175,6 +191,7 @@ public sealed class RunSkillUI : MonoBehaviour
 
     private void ShowChoices()
     {
+        titleText.text = evolving ? EvolutionTitle : LevelUpTitle;
         for (int i = 0; i < cards.Count; i++)
         {
             bool has = i < choices.Count;
@@ -182,29 +199,57 @@ public sealed class RunSkillUI : MonoBehaviour
             if (!has) continue;
 
             RunSkillCatalog.Skill skill = RunSkillCatalog.Get(choices[i]);
+            RunSkillCatalog.Skill parent = skill.Requires != null ? RunSkillCatalog.Get(skill.Requires.Value) : null;
+            // Thẻ phụ/tiến hoá mang dáng vũ khí gốc.
+            bool weaponLook = skill.IsWeapon || parent != null;
             int next = skills.Level(skill.Id) + 1;
             Transform card = cards[i].transform;
+            Place((RectTransform)card, new Vector2((i - (choices.Count - 1) * 0.5f) * (CardWidth + 22f), -20f), new Vector2(CardWidth, CardHeight));
 
-            Sprite frame = art != null ? (skill.IsWeapon ? art.weaponCard : art.statCard) : null;
+            Sprite frame = art != null ? (weaponLook ? art.weaponCard : art.statCard) : null;
             cards[i].image.sprite = frame;
-            cards[i].image.color = frame != null ? Color.white : (skill.IsWeapon ? WeaponTint : StatTint) * 0.6f;
+            Color baseTint = frame != null ? Color.white : (weaponLook ? WeaponTint : StatTint) * 0.6f;
+            cards[i].image.color = skill.IsEvolution ? EvolutionTint : baseTint;
 
-            Sprite iconSprite = art != null ? art.Icon(skill.Id) : null;
+            Sprite iconSprite = art != null ? (art.Icon(skill.Id) ?? (parent != null ? art.Icon(parent.Id) : null)) : null;
             Image icon = card.Find("Icon").GetComponent<Image>();
             icon.sprite = iconSprite;
-            icon.color = iconSprite != null ? Color.white : (skill.IsWeapon ? WeaponTint : StatTint);
+            icon.color = iconSprite != null ? Color.white : (weaponLook ? WeaponTint : StatTint);
 
             card.Find("Name").GetComponent<TextMeshProUGUI>().text = skill.Name;
             card.Find("Level").GetComponent<TextMeshProUGUI>().text =
-                next == 1 ? (skill.IsWeapon ? "WEAPON" : "PASSIVE") : $"LV {next - 1} > {next}";
+                skill.IsEvolution ? "EVOLUTION"
+                : parent != null ? $"{parent.Name} +"
+                : next == 1 ? (skill.IsWeapon ? "WEAPON" : "PASSIVE") : $"LV {next - 1} > {next}";
             card.Find("Desc").GetComponent<TextMeshProUGUI>().text = skill.Levels[next - 1];
-            card.Find("NewBadge").gameObject.SetActive(next == 1);
-            ShowPips(card.Find("Pips"), next - 1, RunSkills.RunCap(skill.Id));
+            card.Find("NewBadge").gameObject.SetActive(next == 1 && skill.IsCore);
+            ShowPips(card.Find("Pips"), next - 1, skill.IsEvolution ? 0 : RunSkills.RunCap(skill.Id));
+            ShowElement(card.Find("Element"), RunSkillCatalog.ElementOf(skill.Id));
         }
 
         RefreshSlots();
+        rerollButton.gameObject.SetActive(!evolving);
         rerollButton.interactable = rerollsLeft > 0;
         rerollText.text = $"REFRESH ({rerollsLeft})";
+    }
+
+    private static void ShowElement(Transform pill, RunSkillCatalog.Element element)
+    {
+        pill.gameObject.SetActive(element != RunSkillCatalog.Element.None);
+        if (element == RunSkillCatalog.Element.None) return;
+        pill.GetComponent<Image>().color = ElementColor(element);
+        pill.GetComponentInChildren<TextMeshProUGUI>().text = element.ToString().ToUpperInvariant();
+    }
+
+    private static Color ElementColor(RunSkillCatalog.Element element)
+    {
+        switch (element)
+        {
+            case RunSkillCatalog.Element.Fire: return new Color(0.9f, 0.35f, 0.12f);
+            case RunSkillCatalog.Element.Frost: return new Color(0.2f, 0.6f, 0.95f);
+            case RunSkillCatalog.Element.Energy: return new Color(0.6f, 0.3f, 0.95f);
+            default: return new Color(0.5f, 0.5f, 0.55f);
+        }
     }
 
     /// <summary>Chấm cấp: vàng = đã có, xanh = cấp sắp nhận, tối = còn lại (tới cấp tối đa trong trận).</summary>
@@ -257,6 +302,7 @@ public sealed class RunSkillUI : MonoBehaviour
         {
             if (pair.Value <= 0) continue;
             RunSkillCatalog.Skill skill = RunSkillCatalog.Get(pair.Key);
+            if (!skill.IsCore) continue;
             List<Image> row = skill.IsWeapon ? weaponSlots : passiveSlots;
             int index = skill.IsWeapon ? w++ : s++;
             if (index < row.Count) FillSlot(row[index], skill, pair.Value);
@@ -289,7 +335,7 @@ public sealed class RunSkillUI : MonoBehaviour
 
     private void Reroll()
     {
-        if (rerollsLeft <= 0) return;
+        if (rerollsLeft <= 0 || evolving) return;
         rerollsLeft--;
         choices = skills.RollChoices();
         ShowChoices();

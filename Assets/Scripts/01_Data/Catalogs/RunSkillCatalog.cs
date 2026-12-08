@@ -19,7 +19,11 @@ namespace GalaxyStrike.Data
 
         // Chỉ thêm vào cuối: save Skill Lab lưu theo số thứ tự Id.
         public enum Id { Missile, Drone, SideCannon, Shockwave, Lightning, Firepower, Attack, RapidFire, Hull, Barrier,
-                         SolarLance, StarSaws, NovaSlash, SeekerShards, LuckyStar, VitalCore, PhaseShrink }
+                         SolarLance, StarSaws, NovaSlash, SeekerShards, LuckyStar, VitalCore, PhaseShrink,
+                         LanceOvercharge, TwinOrbit, RazorEdge, ShardStorm,
+                         TwinLance, EternalLance, BladeBarrier, SawTempest, CrescentNova, EchoSlash, SplinterShards, ShardSwarm }
+
+        public enum Element { None, Physical, Fire, Frost, Energy }
 
         public sealed class Skill
         {
@@ -31,6 +35,13 @@ namespace GalaxyStrike.Data
             public bool StartsUnlocked;
             /// <summary>Mô tả theo cấp sắp nhận (index 0 = cấp 1).</summary>
             public string[] Levels;
+            /// <summary>Thẻ gắn với vũ khí này: chỉ xuất hiện khi đã có nó, không chiếm ô, không qua Skill Lab.</summary>
+            public Id? Requires;
+            /// <summary>Tiến hoá: chỉ nhận ở màn chọn riêng khi vũ khí gốc đạt cấp tối đa, chọn 1 trong 2.</summary>
+            public bool IsEvolution;
+
+            /// <summary>Thẻ thường (vũ khí/chỉ số) — có ô, có Skill Lab.</summary>
+            public bool IsCore => Requires == null;
         }
 
         public static readonly Skill[] All =
@@ -69,9 +80,65 @@ namespace GalaxyStrike.Data
                 { "Max HP +20% and heal that much", "Max HP +20% and heal that much", "Max HP +20% and heal that much" } },
             new Skill { Id = Id.PhaseShrink, Name = "PHASE SHRINK", MaxLevel = 2, Levels = new[]
                 { "Ship and hitbox 12% smaller", "Ship and hitbox 12% smaller" } },
+
+            // Thẻ phụ theo vũ khí.
+            new Skill { Id = Id.LanceOvercharge, Requires = Id.SolarLance, Name = "LANCE OVERCHARGE", MaxLevel = 2, Levels = new[]
+                { "Beam lasts +0.5s and is 20% wider", "Beam lasts +0.5s and is 20% wider" } },
+            new Skill { Id = Id.TwinOrbit, Requires = Id.StarSaws, Name = "TWIN ORBIT", MaxLevel = 2, Levels = new[]
+                { "+1 saw blade", "+1 saw blade" } },
+            new Skill { Id = Id.RazorEdge, Requires = Id.NovaSlash, Name = "RAZOR EDGE", MaxLevel = 2, Levels = new[]
+                { "Slash range +15% and damage +1", "Slash range +15% and damage +1" } },
+            new Skill { Id = Id.ShardStorm, Requires = Id.SeekerShards, Name = "SHARD STORM", MaxLevel = 2, Levels = new[]
+                { "+1 shard per launch", "+1 shard per launch" } },
+
+            // Tiến hoá: mỗi vũ khí 2 nhánh, chọn 1.
+            new Skill { Id = Id.TwinLance, Requires = Id.SolarLance, IsEvolution = true, Name = "TWIN LANCE", MaxLevel = 1, Levels = new[]
+                { "Fires two beams side by side" } },
+            new Skill { Id = Id.EternalLance, Requires = Id.SolarLance, IsEvolution = true, Name = "ETERNAL LANCE", MaxLevel = 1, Levels = new[]
+                { "Beam lasts twice as long" } },
+            new Skill { Id = Id.BladeBarrier, Requires = Id.StarSaws, IsEvolution = true, Name = "BLADE BARRIER", MaxLevel = 1, Levels = new[]
+                { "Saws destroy enemy bullets they touch" } },
+            new Skill { Id = Id.SawTempest, Requires = Id.StarSaws, IsEvolution = true, Name = "SAW TEMPEST", MaxLevel = 1, Levels = new[]
+                { "+2 saw blades" } },
+            new Skill { Id = Id.CrescentNova, Requires = Id.NovaSlash, IsEvolution = true, Name = "CRESCENT NOVA", MaxLevel = 1, Levels = new[]
+                { "Slash range +50%" } },
+            new Skill { Id = Id.EchoSlash, Requires = Id.NovaSlash, IsEvolution = true, Name = "ECHO SLASH", MaxLevel = 1, Levels = new[]
+                { "Every slash strikes twice" } },
+            new Skill { Id = Id.SplinterShards, Requires = Id.SeekerShards, IsEvolution = true, Name = "SPLINTER SHARDS", MaxLevel = 1, Levels = new[]
+                { "Shards pierce through 3 enemies" } },
+            new Skill { Id = Id.ShardSwarm, Requires = Id.SeekerShards, IsEvolution = true, Name = "SHARD SWARM", MaxLevel = 1, Levels = new[]
+                { "+3 shards per launch" } },
         };
 
         public static Skill Get(Id id) => All[(int)id];
+
+        /// <summary>Nguyên tố hiển thị trên thẻ; thẻ phụ/tiến hoá theo vũ khí gốc. Chỉ số = None.</summary>
+        public static Element ElementOf(Id id)
+        {
+            Skill skill = Get(id);
+            if (skill.Requires != null) return ElementOf(skill.Requires.Value);
+            switch (id)
+            {
+                case Id.Drone: case Id.SideCannon: return Element.Physical;
+                case Id.Missile: case Id.SolarLance: return Element.Fire;
+                case Id.StarSaws: case Id.SeekerShards: return Element.Frost;
+                case Id.Shockwave: case Id.Lightning: case Id.NovaSlash: return Element.Energy;
+                default: return Element.None;
+            }
+        }
+
+        /// <summary>2 nhánh tiến hoá của <paramref name="weapon"/> khi nó đã max và chưa tiến hoá; rỗng nếu không có.</summary>
+        public static List<Id> Evolutions(Id weapon, IReadOnlyDictionary<Id, int> owned)
+        {
+            var list = new List<Id>();
+            foreach (Skill skill in All)
+            {
+                if (!skill.IsEvolution || skill.Requires != weapon) continue;
+                if (owned.TryGetValue(skill.Id, out int level) && level > 0) return new List<Id>(); // đã tiến hoá
+                list.Add(skill.Id);
+            }
+            return list;
+        }
 
         /// <summary>
         /// Rút tối đa <see cref="ChoiceCount"/> thẻ khác nhau. Bỏ thẻ đã max cấp, thẻ
@@ -83,7 +150,7 @@ namespace GalaxyStrike.Data
         {
             int weapons = 0, passives = 0;
             foreach (KeyValuePair<Id, int> pair in owned)
-                if (pair.Value > 0)
+                if (pair.Value > 0 && Get(pair.Key).IsCore)
                 {
                     if (Get(pair.Key).IsWeapon) weapons++;
                     else passives++;
@@ -92,9 +159,14 @@ namespace GalaxyStrike.Data
             var pool = new List<Id>();
             foreach (Skill skill in All)
             {
+                if (skill.IsEvolution) continue;
                 owned.TryGetValue(skill.Id, out int level);
-                if (level >= (runCap != null ? runCap(skill.Id) : skill.MaxLevel)) continue;
-                if (level == 0 && (skill.IsWeapon ? weapons >= MaxWeapons : passives >= MaxPassives)) continue;
+                if (level >= (skill.IsCore && runCap != null ? runCap(skill.Id) : skill.MaxLevel)) continue;
+                if (skill.IsCore)
+                {
+                    if (level == 0 && (skill.IsWeapon ? weapons >= MaxWeapons : passives >= MaxPassives)) continue;
+                }
+                else if (!owned.TryGetValue(skill.Requires.Value, out int baseLevel) || baseLevel <= 0) continue;
                 if (isBlocked != null && isBlocked(skill.Id)) continue;
                 pool.Add(skill.Id);
             }
@@ -120,8 +192,9 @@ namespace GalaxyStrike.Data
         /// </summary>
         public static int RunCap(Id id, int labLevel)
         {
-            if (labLevel <= 0) return 0;
             int max = Get(id).MaxLevel;
+            if (!Get(id).IsCore) return max; // thẻ phụ/tiến hoá không qua Skill Lab
+            if (labLevel <= 0) return 0;
             return Math.Max(1, max - (MaxLabLevel - Math.Min(labLevel, MaxLabLevel)));
         }
 

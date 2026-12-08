@@ -34,7 +34,12 @@ public sealed class RunSkills : MonoBehaviour
     private PlayerEquipment equipment;
     private float missileTimer, droneTimer, sideTimer, shockTimer, zapTimer, barrierTimer;
     private float beamTimer, beamLeft, beamTick, slashTimer, seekerTimer, sawAngle;
-    private LineRenderer bolt, beam, slash;
+    private LineRenderer bolt, slash;
+    private readonly LineRenderer[] beams = new LineRenderer[2];
+    private const float TwinLanceOffset = 0.45f;
+    private float echoDelay = -1f;
+    private readonly Collider2D[] bulletBuffer = new Collider2D[16];
+    private static readonly ContactFilter2D BulletFilter = new ContactFilter2D { useTriggers = true };
     private float expBonusPercent, expRemainder;
     private float boltAlpha, slashAlpha;
     private readonly List<Transform> saws = new List<Transform>();
@@ -63,7 +68,8 @@ public sealed class RunSkills : MonoBehaviour
         // Cưa/tia không phải con của tàu: tàu bị huỷ (Game Over) thì dọn theo.
         foreach (Transform saw in saws)
             if (saw != null) Destroy(saw.gameObject);
-        if (beam != null) Destroy(beam.gameObject);
+        foreach (LineRenderer line in beams)
+            if (line != null) Destroy(line.gameObject);
         if (slash != null) Destroy(slash.gameObject);
     }
 
@@ -113,11 +119,22 @@ public sealed class RunSkills : MonoBehaviour
         Changed?.Invoke();
     }
 
+    /// <summary>Vũ khí vừa đạt cấp tối đa và đang chờ chọn nhánh tiến hoá (thẻ thưởng, không tốn lượt).</summary>
+    public SkillId? PendingEvolution { get; private set; }
+
+    public List<SkillId> EvolutionChoices() =>
+        PendingEvolution != null ? RunSkillCatalog.Evolutions(PendingEvolution.Value, owned) : new List<SkillId>();
+
     public void Choose(SkillId id)
     {
-        PendingPicks = Mathf.Max(0, PendingPicks - 1);
+        RunSkillCatalog.Skill skill = RunSkillCatalog.Get(id);
+        if (skill.IsEvolution) PendingEvolution = null;
+        else PendingPicks = Mathf.Max(0, PendingPicks - 1);
         int level = Level(id) + 1;
         owned[id] = level;
+
+        if (skill.IsWeapon && level >= skill.MaxLevel && RunSkillCatalog.Evolutions(id, owned).Count > 0)
+            PendingEvolution = id;
 
         switch (id)
         {
@@ -149,7 +166,9 @@ public sealed class RunSkills : MonoBehaviour
         if (Time.timeScale <= 0f || player == null || player.IsDowned ||
             (GameManager.Instance != null && GameManager.Instance.IsRoundOver))
         {
-            if (beam != null && Time.timeScale > 0f) beam.enabled = false;
+            if (Time.timeScale > 0f)
+                foreach (LineRenderer line in beams)
+                    if (line != null) line.enabled = false;
             return;
         }
 
@@ -405,29 +424,39 @@ public sealed class RunSkills : MonoBehaviour
         int level = Level(SkillId.SolarLance);
         if (level == 0) return;
 
+        int over = Level(SkillId.LanceOvercharge);
         if (beamLeft <= 0f)
         {
             if (!Due(ref beamTimer, level >= 5 ? 3.5f : 5f, dt)) return;
-            beamLeft = 2f + (level >= 3 ? 1f : 0f);
+            beamLeft = (2f + (level >= 3 ? 1f : 0f) + over * 0.5f) * (Level(SkillId.EternalLance) > 0 ? 2f : 1f);
             beamTick = 0f;
             AudioManager.Play(SfxCue.Skill);
         }
 
-        beamLeft -= dt;
-        float width = 0.35f * (level >= 2 ? 1.4f : 1f);
-        if (beam == null) beam = NewLine("RunSolarLance", width, 45);
-        if (beamLeft <= 0f) { beam.enabled = false; return; }
+        bool twin = Level(SkillId.TwinLance) > 0;
+        for (int b = 0; b < beams.Length; b++)
+            if (beams[b] == null) beams[b] = NewLine("RunSolarLance_" + b, 0.35f, 45);
 
+        beamLeft -= dt;
+        if (beamLeft <= 0f) { foreach (LineRenderer line in beams) line.enabled = false; return; }
+
+        float width = 0.35f * (level >= 2 ? 1.4f : 1f) * (1f + 0.2f * over);
         Vector3 from = transform.position + Vector3.up * 0.3f;
         Camera cam = Camera.main;
         float top = cam != null ? cam.ViewportToWorldPoint(new Vector3(0.5f, 1.05f, 0f)).y : from.y + 12f;
-        beam.enabled = true;
-        beam.positionCount = 2;
-        beam.SetPosition(0, from);
-        beam.SetPosition(1, new Vector3(from.x, top, from.z));
-        beam.widthMultiplier = width * Random.Range(0.85f, 1.1f);
-        beam.startColor = BeamCore;
-        beam.endColor = BeamColor;
+        for (int b = 0; b < beams.Length; b++)
+        {
+            LineRenderer line = beams[b];
+            line.enabled = twin || b == 0;
+            if (!line.enabled) continue;
+            float x = from.x + (twin ? (b == 0 ? -TwinLanceOffset : TwinLanceOffset) : 0f);
+            line.positionCount = 2;
+            line.SetPosition(0, new Vector3(x, from.y, from.z));
+            line.SetPosition(1, new Vector3(x, top, from.z));
+            line.widthMultiplier = width * Random.Range(0.85f, 1.1f);
+            line.startColor = BeamCore;
+            line.endColor = BeamColor;
+        }
 
         beamTick -= dt;
         if (beamTick > 0f) return;
@@ -442,8 +471,12 @@ public sealed class RunSkills : MonoBehaviour
             Enemy enemy = enemies[i];
             if (enemy == null || enemy.IsDead) continue;
             Vector3 p = enemy.transform.position;
-            if (p.y >= from.y - 0.2f && p.y <= top && Mathf.Abs(p.x - from.x) <= reach)
-                enemy.TakeDamage(player.RollCrit(damage), new Vector3(from.x, p.y, p.z));
+            if (p.y < from.y - 0.2f || p.y > top) continue;
+            // Quái nằm giữa hai tia đôi chỉ bị tính một lần.
+            float dx = Mathf.Abs(p.x - from.x);
+            bool inside = twin ? Mathf.Abs(dx - TwinLanceOffset) <= reach : dx <= reach;
+            if (inside)
+                enemy.TakeDamage(player.RollCrit(damage), new Vector3(p.x, p.y, p.z));
         }
     }
 
@@ -456,8 +489,10 @@ public sealed class RunSkills : MonoBehaviour
         int level = Level(SkillId.StarSaws);
         if (level == 0) return;
 
-        int count = 1 + (level >= 2 ? 1 : 0) + (level >= 4 ? 1 : 0);
+        int count = 1 + (level >= 2 ? 1 : 0) + (level >= 4 ? 1 : 0) + Level(SkillId.TwinOrbit)
+                    + (Level(SkillId.SawTempest) > 0 ? 2 : 0);
         EnsureSaws(count);
+        bool barrier = Level(SkillId.BladeBarrier) > 0;
         float radius = 1.1f * (level >= 5 ? 1.25f : 1f);
         sawAngle += 200f * (level >= 5 ? 1.5f : 1f) * dt;
         int damage = 2 + (level >= 3 ? 2 : 0) + player.RunBonusDamage;
@@ -471,6 +506,14 @@ public sealed class RunSkills : MonoBehaviour
             Vector3 pos = transform.position + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius;
             saws[s].position = pos;
             saws[s].Rotate(0f, 0f, -720f * dt);
+
+            if (barrier)
+            {
+                int n = Physics2D.OverlapCircle(pos, HitRadius, BulletFilter, bulletBuffer);
+                for (int b = 0; b < n; b++)
+                    if (bulletBuffer[b] != null && bulletBuffer[b].TryGetComponent(out EnemyBullet bullet))
+                        BulletPool.Release(bullet.gameObject);
+            }
 
             var enemies = Enemy.ActiveEnemies;
             for (int i = enemies.Count - 1; i >= 0; i--)
@@ -509,12 +552,28 @@ public sealed class RunSkills : MonoBehaviour
     private void TickNovaSlash(float dt)
     {
         int level = Level(SkillId.NovaSlash);
-        if (level == 0 || !Due(ref slashTimer, level >= 4 ? 1.4f : 2f, dt))
-            return;
+        if (level == 0) return;
 
-        float radius = 1.8f * (level >= 2 ? 1.25f : 1f);
+        // ECHO SLASH: nhát thứ hai 0.3s sau nhát chính.
+        if (echoDelay > 0f)
+        {
+            echoDelay -= dt;
+            if (echoDelay <= 0f) Slash(level);
+        }
+
+        if (!Due(ref slashTimer, level >= 4 ? 1.4f : 2f, dt))
+            return;
+        Slash(level);
+        if (Level(SkillId.EchoSlash) > 0) echoDelay = 0.3f;
+    }
+
+    private void Slash(int level)
+    {
+        int edge = Level(SkillId.RazorEdge);
+        float radius = 1.8f * (level >= 2 ? 1.25f : 1f) * (1f + 0.15f * edge)
+                       * (Level(SkillId.CrescentNova) > 0 ? 1.5f : 1f);
         bool full = level >= 5;
-        int damage = 3 + (level >= 3 ? 2 : 0) + player.RunBonusDamage;
+        int damage = 3 + (level >= 3 ? 2 : 0) + edge + player.RunBonusDamage;
         Vector3 center = transform.position;
 
         bool hit = false;
@@ -557,12 +616,14 @@ public sealed class RunSkills : MonoBehaviour
         if (shardSprite == null) shardSprite = MakeShardSprite();
         SpriteRenderer hull = GetComponent<SpriteRenderer>();
         int layer = hull != null ? hull.sortingLayerID : 0, order = hull != null ? hull.sortingOrder + 2 : 10;
-        int count = 2 + (level >= 2 ? 1 : 0) + (level >= 5 ? 2 : 0);
+        int count = 2 + (level >= 2 ? 1 : 0) + (level >= 5 ? 2 : 0) + Level(SkillId.ShardStorm)
+                    + (Level(SkillId.ShardSwarm) > 0 ? 3 : 0);
         int damage = 2 + (level >= 3 ? 2 : 0) + player.RunBonusDamage;
+        int pierce = Level(SkillId.SplinterShards) > 0 ? 3 : 1;
         for (int i = 0; i < count; i++)
         {
             float angle = count == 1 ? 0f : Mathf.Lerp(-60f, 60f, i / (float)(count - 1));
-            SeekerShard.Launch(transform.position, angle, damage, shardSprite, layer, order, ShardColor);
+            SeekerShard.Launch(transform.position, angle, damage, pierce, shardSprite, layer, order, ShardColor);
         }
     }
 

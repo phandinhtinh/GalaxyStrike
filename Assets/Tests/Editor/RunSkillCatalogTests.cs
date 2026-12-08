@@ -40,6 +40,45 @@ namespace GalaxyStrike.Tests
         }
 
         [Test]
+        public void Roll_SubCardsNeedTheirWeapon_AndEvolutionsNeverRoll()
+        {
+            bool sawOvercharge = false;
+            var without = new Dictionary<SkillId, int>();
+            // Đủ 5 ô chỉ số: thẻ phụ vẫn ra được vì không chiếm ô.
+            var with = new Dictionary<SkillId, int>
+            {
+                { SkillId.SolarLance, 1 }, { SkillId.Firepower, 1 }, { SkillId.Attack, 1 },
+                { SkillId.RapidFire, 1 }, { SkillId.Hull, 1 }, { SkillId.Barrier, 1 },
+            };
+            for (int seed = 0; seed < 300; seed++)
+            {
+                foreach (SkillId id in RunSkillCatalog.Roll(without, new System.Random(seed)))
+                    Assert.IsTrue(RunSkillCatalog.Get(id).IsCore, id + " offered without its weapon");
+                foreach (SkillId id in RunSkillCatalog.Roll(with, new System.Random(seed)))
+                {
+                    RunSkillCatalog.Skill skill = RunSkillCatalog.Get(id);
+                    Assert.IsFalse(skill.IsEvolution, id + " is an evolution");
+                    Assert.IsTrue(skill.IsCore || skill.Requires == SkillId.SolarLance, id + " needs a weapon not owned");
+                    sawOvercharge |= id == SkillId.LanceOvercharge;
+                }
+            }
+            Assert.IsTrue(sawOvercharge);
+        }
+
+        [Test]
+        public void Evolutions_OfferTwoPaths_ThenNoneOnceChosen()
+        {
+            var owned = new Dictionary<SkillId, int> { { SkillId.StarSaws, 5 } };
+            CollectionAssert.AreEquivalent(new[] { SkillId.BladeBarrier, SkillId.SawTempest },
+                RunSkillCatalog.Evolutions(SkillId.StarSaws, owned));
+            owned[SkillId.SawTempest] = 1;
+            Assert.IsEmpty(RunSkillCatalog.Evolutions(SkillId.StarSaws, owned));
+            Assert.IsEmpty(RunSkillCatalog.Evolutions(SkillId.Drone, owned), "weapons without evolutions");
+            Assert.AreEqual(RunSkillCatalog.Element.Frost, RunSkillCatalog.ElementOf(SkillId.SawTempest));
+            Assert.AreEqual(RunSkillCatalog.Get(SkillId.TwinOrbit).MaxLevel, RunSkillCatalog.RunCap(SkillId.TwinOrbit, 0));
+        }
+
+        [Test]
         public void Roll_NoNewPassiveWhenSlotsFull()
         {
             var owned = new Dictionary<SkillId, int>
