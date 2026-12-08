@@ -1,6 +1,4 @@
-﻿using System.Globalization;
-using TMPro;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using GalaxyStrike.UI.Loading;
@@ -14,11 +12,8 @@ public class GameOverPanelUI : MonoBehaviour
     [SerializeField] private Button mainMenuButton;
     [SerializeField] private RevivePanelUI reviveOffer;
 
-    [Header("Game Over Summary")]
-    [Tooltip("Nhóm Replay/Main Menu/Stats — ẩn khi đang mời hồi sinh")]
+    [Tooltip("Nhóm Replay/Main Menu/Stats cũ — ẩn khi đang mời hồi sinh")]
     [SerializeField] private GameObject gameOverActions;
-    [SerializeField] private TextMeshProUGUI scoreText;
-    [SerializeField] private TextMeshProUGUI enemiesText;
 
     private void Awake()
     {
@@ -64,27 +59,29 @@ public class GameOverPanelUI : MonoBehaviour
         if (reviveOffer != null)
             reviveOffer.gameObject.SetActive(false);
 
-        if (gameOverActions != null)
-            gameOverActions.SetActive(true);
-        RefreshSummary();
-
         GalaxyStrike.UI.PopupTransition.Attach(gameObject);
         gameObject.SetActive(true);
+        RefreshSummary(); // sau SetActive: bảng cần đang bật để chạy hiệu ứng bật lên
         Time.timeScale = 0f;
     }
 
-    /// <summary>Ghi điểm và số quái đã hạ của lượt vừa thua lên bảng tổng kết.</summary>
+    /// <summary>Dựng bảng "Battle Defeat": wave đã tới, quái đã hạ, Coin/EXP kiếm được trong lượt.</summary>
     private void RefreshSummary()
     {
         GameManager gm = GameManager.Instance;
         if (gm == null)
             return;
 
-        if (scoreText != null)
-            scoreText.text = gm.score.ToString("N0", CultureInfo.InvariantCulture);
-
-        if (enemiesText != null)
-            enemiesText.text = $"{gm.enemiesDefeated}/{Mathf.Max(gm.enemiesDefeated, gm.totalEnemiesInLevel)}";
+        EnemySpawner spawner = FindAnyObjectByType<EnemySpawner>();
+        BattleResultView.Show(gameObject, new BattleResultView.Data
+        {
+            victory = false,
+            chapter = LevelManager.Instance != null ? LevelManager.Instance.CurrentLevel : LevelManager.SavedLevel,
+            wave = spawner != null ? spawner.CurrentWaveNumber : 0,
+            kills = gm.enemiesDefeated,
+            coins = Mathf.Max(0, gm.coins - gm.RunStartCoins),
+            exp = gm.enemiesDefeated * 2, // khớp GameManager.GameOver
+        }, OnClickMainMenu, null, "Replay", OnClickReplay);
     }
 
     public void OnClickReplay()

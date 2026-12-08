@@ -7,8 +7,8 @@ using UnityEngine.UI;
 using SkillId = GalaxyStrike.Data.RunSkillCatalog.Id;
 
 /// <summary>
-/// UI của <see cref="RunSkills"/>, dựng hoàn toàn bằng code: thanh EXP ở mép trên và bảng
-/// "chọn 1 trong 3 thẻ" (dừng game khi mở). Có 1 lượt đổi thẻ miễn phí mỗi trận.
+/// UI của <see cref="RunSkills"/>, dựng hoàn toàn bằng code: bảng "chọn 1 trong 3 thẻ"
+/// (dừng game khi mở); EXP hiện trên thanh WaveProgressHUD. Có 1 lượt đổi thẻ miễn phí mỗi trận.
 /// </summary>
 public sealed class RunSkillUI : MonoBehaviour
 {
@@ -19,8 +19,6 @@ public sealed class RunSkillUI : MonoBehaviour
 
     private RunSkills skills;
     private RunSkillArtSO art;
-    private Image expFill;
-    private TextMeshProUGUI levelText;
     private GameObject overlay;
     private readonly List<Button> cards = new List<Button>();
     private Button rerollButton;
@@ -54,13 +52,8 @@ public sealed class RunSkillUI : MonoBehaviour
         Anchor(safe, Vector2.zero, Vector2.one);
         safe.gameObject.AddComponent<SafeAreaFitter>();
 
-        BuildExpBar(safe);
         BuildChoicePanel(safe);
-        RunSkills.Changed += Refresh;
-        Refresh();
     }
-
-    private void OnDestroy() => RunSkills.Changed -= Refresh;
 
     private void Update()
     {
@@ -89,40 +82,6 @@ public sealed class RunSkillUI : MonoBehaviour
         return Time.timeScale > 0f && Time.timeSinceLevelLoad >= FirstPickDelay &&
                player != null && !player.IsDowned &&
                (GameManager.Instance == null || !GameManager.Instance.IsRoundOver);
-    }
-
-    // ---------------------------------------------------------------------
-    // Thanh EXP
-    // ---------------------------------------------------------------------
-
-    private void BuildExpBar(RectTransform parent)
-    {
-        RectTransform bar = Rect(parent, "ExpBar");
-        bar.anchorMin = new Vector2(0.5f, 0f);
-        bar.anchorMax = new Vector2(0.5f, 0f);
-        Place(bar, new Vector2(0f, 26f), new Vector2(1000f, 30f));
-        Image back = bar.gameObject.AddComponent<Image>();
-        back.color = new Color(0.02f, 0.05f, 0.14f, 0.85f);
-        back.raycastTarget = false;
-        bar.gameObject.AddComponent<Outline>().effectColor = new Color(0.3f, 0.8f, 1f, 0.6f);
-
-        expFill = AddImage(bar, "Fill", new Color(0.25f, 1f, 0.55f));
-        Anchor(expFill.rectTransform, Vector2.zero, Vector2.one);
-        expFill.rectTransform.offsetMin = new Vector2(4f, 4f);
-        expFill.rectTransform.offsetMax = new Vector2(-4f, -4f);
-        expFill.sprite = WhiteSprite();
-        expFill.type = Image.Type.Filled;
-        expFill.fillMethod = Image.FillMethod.Horizontal;
-
-        levelText = Text(bar, "", 26f, Color.white);
-        Anchor(levelText.rectTransform, Vector2.zero, Vector2.one);
-    }
-
-    private void Refresh()
-    {
-        if (skills == null || expFill == null) return;
-        expFill.fillAmount = skills.Exp / (float)Mathf.Max(1, skills.ExpToNext);
-        levelText.text = $"LV {skills.RunLevel}";
     }
 
     // ---------------------------------------------------------------------
@@ -242,10 +201,6 @@ public sealed class RunSkillUI : MonoBehaviour
     // ---------------------------------------------------------------------
     // Tiện ích dựng UI
     // ---------------------------------------------------------------------
-
-    private static Sprite whiteSprite;
-    private static Sprite WhiteSprite() =>
-        whiteSprite != null ? whiteSprite : whiteSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
 
     private static RectTransform Rect(Transform parent, string name)
     {

@@ -137,6 +137,7 @@ public class GameManager : MonoBehaviour
         }
 
         coins = SaveManager.Instance.Coins;
+        RunStartCoins = coins;
 
         UpdateUI();
 
@@ -472,6 +473,9 @@ public class GameManager : MonoBehaviour
 
     /// <summary>Số sao (1–3) của lượt thắng gần nhất, tính trong <see cref="Victory"/>.</summary>
     public int LastStageStars { get; private set; }
+    public int LastRewardGems => lastRewardGems;
+    /// <summary>Số Coin trong ví lúc vào màn; bảng Defeat lấy chênh lệch làm Coin kiếm được.</summary>
+    public int RunStartCoins { get; private set; }
 
     /// <summary>Lượt thắng gần nhất có lập kỷ lục sao mới cho màn chiến dịch không.</summary>
     public bool LastStageStarsIsRecord { get; private set; }

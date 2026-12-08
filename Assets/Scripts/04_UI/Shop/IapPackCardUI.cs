@@ -52,6 +52,35 @@ namespace GalaxyStrike.UI.Shop
             return card;
         }
 
+        /// <summary>Xếp dọc cho ô hẹp (3 gói một hàng): nhãn, icon, số lượng, tên, nút mua ở đáy.</summary>
+        public void UseTallLayout()
+        {
+            Stretch(packBadge, 0.88f, 0.97f);
+            Stretch(iconImage, 0.5f, 0.88f);
+            Stretch(packAmount, 0.36f, 0.5f);
+            Stretch(packName, 0.25f, 0.36f);
+            if (buyButton) Stretch(buyButton, 0.05f, 0.21f);
+            if (iconImage) iconImage.preserveAspect = true;
+            foreach (TextMeshProUGUI text in new[] { packBadge, packAmount, packName })
+            {
+                if (!text) continue;
+                text.alignment = TextAlignmentOptions.Center;
+                text.fontSizeMax = text.fontSize;
+                text.fontSizeMin = Mathf.Min(text.fontSize, 18f);
+                text.enableAutoSizing = true;
+            }
+        }
+
+        private static void Stretch(Component component, float yMin, float yMax)
+        {
+            if (!component) return;
+            var rect = (RectTransform)component.transform;
+            rect.anchorMin = new Vector2(0.07f, yMin);
+            rect.anchorMax = new Vector2(0.93f, yMax);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
         private void BuildLayout(Color accent)
         {
             // Khung icon

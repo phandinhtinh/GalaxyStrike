@@ -1,34 +1,54 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Live wave milestones and a single status line for the stage.</summary>
+/// <summary>Top HUD bar: fill shows the run EXP towards the next skill pick; "Lv.N" badge on its left end, wave count on a dark plate above.</summary>
 public class WaveProgressHUD : MonoBehaviour
 {
+    private const float FillWidth = 1400f, FillHeight = 38f;
+
     [SerializeField] private Image progressFill;
     [SerializeField] private TextMeshProUGUI statusText;
-    [SerializeField] private RectTransform milestoneRoot;
-    [SerializeField] private List<Image> milestones = new List<Image>();
-    [SerializeField] private int displayedWaveCount;
+    [SerializeField] private Sprite platePanel;
     private EnemySpawner spawner;
-    private int lastWave = -1;
-    private bool lastComplete;
+    private string lastStatus;
     private float lastProgress = -1f;
     private TextMeshProUGUI hint;
-
-    private readonly Color cyan = new Color(0.05f, 0.9f, 1f);
-    private readonly Color gold = new Color(1f, 0.8f, 0.2f);
+    private TextMeshProUGUI levelText;
+    private string lastLevel;
 
     private void Start()
     {
         spawner = FindFirstObjectByType<EnemySpawner>();
+        var root = (RectTransform)transform;
+
+        // Home's dark sidebar panel, turned on its side, sits behind the wave label.
+        if (platePanel != null)
+        {
+            var plate = new GameObject("WavePlate", typeof(RectTransform)) { layer = 5 };
+            var plateRect = (RectTransform)plate.transform;
+            plateRect.SetParent(root, false);
+            plateRect.sizeDelta = new Vector2(112f, 560f); // portrait sprite, rotated below
+            plateRect.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            plateRect.anchoredPosition = new Vector2(0f, 124f);
+            if (statusText != null) plateRect.SetSiblingIndex(statusText.transform.GetSiblingIndex());
+            var plateImage = plate.AddComponent<Image>();
+            plateImage.sprite = platePanel;
+            plateImage.raycastTarget = false;
+        }
+        if (statusText != null) statusText.fontSize = 84f;
+
+        // "Lv.N" sits on the bar's left end, like a badge over the EXP fill.
+        levelText = MakeText("LevelLabel", root, new Vector2(400f, 120f), new Vector2(-770f, 100f), 96f);
+        levelText.rectTransform.pivot = new Vector2(0f, 0.5f);
+        levelText.alignment = TextAlignmentOptions.Left;
+        levelText.outlineWidth = 0.22f;
+        levelText.outlineColor = new Color32(8, 16, 46, 255);
     }
 
     private void Update()
     {
         if (spawner == null || spawner.WaveCount == 0) return;
-        if (displayedWaveCount != spawner.WaveCount) BuildMilestones(spawner.WaveCount);
         bool showHint = !spawner.IsStageComplete && Time.time < spawner.HintVisibleUntil;
         if (showHint && hint == null)
             hint = MakeText("TutorialHint", (RectTransform)transform, new Vector2(1450f, 100f), new Vector2(0f, -120f), 54f);
@@ -37,72 +57,33 @@ public class WaveProgressHUD : MonoBehaviour
             if (showHint && hint.text != spawner.TutorialHint) hint.text = spawner.TutorialHint;
             if (hint.enabled != showHint) hint.enabled = showHint;
         }
-        ApplyProgress(spawner.CurrentWaveNumber, spawner.StageWaveProgress, spawner.IsStageComplete);
-    }
 
-    public void Build(Sprite frameSprite, int previewWaveCount)
-    {
-        RectTransform root = GetComponent<RectTransform>();
-        root.anchorMin = root.anchorMax = new Vector2(0.5f, 1f);
-        root.pivot = new Vector2(0.5f, 0.5f);
-        root.anchoredPosition = new Vector2(0f, -420f);
-        root.sizeDelta = new Vector2(1560f, 230f);
-
-        Image frame = MakeImage("GeneratedFrame", root, new Vector2(1560f, 130f), Vector2.zero, Color.white);
-        frame.sprite = frameSprite;
-        frame.preserveAspect = false;
-
-        progressFill = MakeImage("ProgressFill", root, new Vector2(1400f, 38f), Vector2.zero, cyan);
-        // The generated sprite's recessed center remains visible around the live fill.
-        progressFill.rectTransform.pivot = new Vector2(0f, 0.5f);
-        progressFill.rectTransform.anchoredPosition = new Vector2(-700f, 0f);
-        statusText = MakeText("WaveStatus", root, new Vector2(1400f, 92f), new Vector2(0f, 112f), 68f);
-        milestoneRoot = MakeRect("WaveMilestones", root, new Vector2(1400f, 1f), Vector2.zero);
-        BuildMilestones(Mathf.Max(1, previewWaveCount));
-        ApplyProgress(1, 0f, false);
-    }
-
-    private void BuildMilestones(int count)
-    {
-        for (int i = milestoneRoot.childCount - 1; i >= 0; i--)
-        {
-            GameObject child = milestoneRoot.GetChild(i).gameObject;
-            if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
-        }
-        milestones.Clear();
-        lastWave = -1;
-        displayedWaveCount = count;
-        for (int i = 0; i <= count; i++)
-        {
-            float x = Mathf.Lerp(-700f, 700f, i / (float)count);
-            Image marker = MakeImage(i == count ? "FinishMarker" : "Wave_" + (i + 1),
-                milestoneRoot, new Vector2(24f, 24f), new Vector2(x, 0f), cyan);
-            marker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            milestones.Add(marker);
-        }
-    }
-
-    private void ApplyProgress(int wave, float progress, bool complete)
-    {
+        RunSkills run = RunSkills.Instance;
+        float progress = run != null ? run.Exp / (float)Mathf.Max(1, run.ExpToNext) : 0f;
         if (progressFill != null && lastProgress != progress)
         {
-            progressFill.rectTransform.sizeDelta = new Vector2(1400f * Mathf.Clamp01(progress), 38f);
+            progressFill.rectTransform.sizeDelta = new Vector2(FillWidth * Mathf.Clamp01(progress), FillHeight);
             lastProgress = progress;
         }
-        if (lastWave == wave && lastComplete == complete) return;
-        lastWave = wave;
-        lastComplete = complete;
-        if (statusText != null) statusText.text = complete ? "STAGE CLEAR" : "WAVE " + wave + " / " + displayedWaveCount;
-        for (int i = 0; i < milestones.Count; i++)
+
+        string level = $"Lv.{(run != null ? run.RunLevel : 1)}";
+        if (level != lastLevel)
         {
-            if (milestones[i] == null) continue;
-            bool reached = complete || i < wave - 1;
-            bool current = !complete && i == wave - 1;
-            milestones[i].color = current ? gold : reached ? cyan : new Color(0.18f, 0.35f, 0.5f);
+            levelText.text = level;
+            lastLevel = level;
+        }
+
+        string status = spawner.IsStageComplete
+            ? "STAGE CLEAR"
+            : $"Wave <color=#FFD23F>{spawner.CurrentWaveNumber}</color>/{spawner.WaveCount}";
+        if (statusText != null && status != lastStatus)
+        {
+            statusText.text = status;
+            lastStatus = status;
         }
     }
 
-    private static RectTransform MakeRect(string objectName, Transform parent, Vector2 size, Vector2 position)
+    private static TextMeshProUGUI MakeText(string objectName, RectTransform parent, Vector2 size, Vector2 position, float fontSize)
     {
         GameObject obj = new GameObject(objectName, typeof(RectTransform));
         obj.layer = 5;
@@ -111,22 +92,7 @@ public class WaveProgressHUD : MonoBehaviour
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = size;
         rect.anchoredPosition = position;
-        return rect;
-    }
-
-    private static Image MakeImage(string objectName, Transform parent, Vector2 size, Vector2 position, Color color)
-    {
-        RectTransform rect = MakeRect(objectName, parent, size, position);
-        Image image = rect.gameObject.AddComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        return image;
-    }
-
-    private static TextMeshProUGUI MakeText(string objectName, Transform parent, Vector2 size, Vector2 position, float fontSize)
-    {
-        RectTransform rect = MakeRect(objectName, parent, size, position);
-        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI text = obj.AddComponent<TextMeshProUGUI>();
         text.font = TMP_Settings.defaultFontAsset;
         text.fontSize = fontSize;
         text.fontStyle = FontStyles.Bold;

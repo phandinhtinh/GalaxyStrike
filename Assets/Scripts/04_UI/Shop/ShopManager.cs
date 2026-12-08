@@ -561,6 +561,8 @@ namespace GalaxyStrike.UI
                     continue;
 
                 IapPackCardUI card = IapPackCardUI.Create(pack, accent, wideLayout ? packCardPrefab : null);
+                if (threeAcross)
+                    card.UseTallLayout();
                 card.transform.SetParent(gridObj.transform, false);
                 card.transform.localScale = Vector3.one;
                 iapCards.Add(card);

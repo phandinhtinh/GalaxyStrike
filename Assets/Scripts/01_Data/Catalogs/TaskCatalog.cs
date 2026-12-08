@@ -24,7 +24,7 @@ namespace GalaxyStrike.Data
         BattlesPlayed = 0,
         EnemiesDestroyed = 1,
         BossesDefeated = 2,
-        /// <summary>Số lần dùng Skill (Pulse/Aegis) hoặc Booster.</summary>
+        /// <summary>Số lần dùng Booster.</summary>
         PowerUpsUsed = 3,
         StagesCleared = 4,
         /// <summary>Số ngày (UTC) có mở game.</summary>

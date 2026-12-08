@@ -8,7 +8,7 @@ using UnityEngine;
 public class BossController : MonoBehaviour
 {
     /// <summary>Đòn đặc trưng của từng boss. Auto = chọn theo tên prefab (Zone01..05, Final).</summary>
-    public enum BossStyle { Auto, Sweeper, Dasher, Summoner, LaserSweep, Warper, Final }
+    public enum BossStyle { Auto, None, Sweeper, Dasher, Summoner, LaserSweep, Warper, Final }
 
     [Header("Signature attack")]
     [SerializeField] private BossStyle style = BossStyle.Auto;
@@ -108,6 +108,7 @@ public class BossController : MonoBehaviour
         if (n.Contains("Zone04")) return BossStyle.LaserSweep;
         if (n.Contains("Zone05")) return BossStyle.Warper;
         if (n.Contains("Final")) return BossStyle.Final;
+        if (n.Contains("MiniBoss")) return BossStyle.None; // mini-boss (kể cả màn hướng dẫn) giữ kiểu bắn thường
         return BossStyle.Sweeper;
     }
 
@@ -164,7 +165,7 @@ public class BossController : MonoBehaviour
             ? phase3Multiplier
             : phase == 2 ? phase2Multiplier : 1f;
 
-        if (specialRoutine == null)
+        if (specialRoutine == null && activeStyle != BossStyle.None)
         {
             specialTimer += Time.deltaTime * speedMultiplier;
             if (specialTimer >= specialCooldown)
