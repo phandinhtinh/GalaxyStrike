@@ -91,6 +91,7 @@ namespace GalaxyStrike.UI.Home
             if (root == null) return;
             root = root.rootCanvas;
 
+            Transform baked = root.transform.Find("Pilots_Overlay"); // bản nướng sẵn trong scene để chỉnh bố cục
             RectTransform rootRect = Rect(root.transform, "Pilots_Overlay");
             Anchor(rootRect, Vector2.zero, Vector2.one);
             overlay = rootRect.gameObject;
@@ -108,7 +109,7 @@ namespace GalaxyStrike.UI.Home
             Place(frame.rectTransform, Vector2.zero, new Vector2(1000f, 1720f));
             RectTransform panel = frame.rectTransform;
 
-            Place(Text(panel, "PILOTS", 64f, Color.white).rectTransform, new Vector2(0f, 800f), new Vector2(600f, 90f));
+            Place(Text(panel, "PILOTS", 64f, Color.white).rectTransform, new Vector2(0f, 776f), new Vector2(600f, 90f));
             walletText = Text(panel, "", 40f, Gold);
             Place(walletText.rectTransform, new Vector2(0f, 705f), new Vector2(800f, 52f));
 
@@ -123,6 +124,7 @@ namespace GalaxyStrike.UI.Home
             for (int i = 0; i < PilotCatalog.Count; i++)
                 rows.Add(BuildRow(panel, i, new Vector2(0f, 480f - i * 340f), slot, tab));
 
+            BakedLayout.Apply(baked, rootRect);
             PopupTransition.Attach(overlay, panel);
             overlay.SetActive(false);
         }

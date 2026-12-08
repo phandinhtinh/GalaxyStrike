@@ -81,6 +81,7 @@ namespace GalaxyStrike.UI.Home
             if (root == null) return;
             root = root.rootCanvas;
 
+            Transform baked = root.transform.Find("GoldDungeon_Overlay"); // bản nướng sẵn trong scene để chỉnh bố cục
             RectTransform rootRect = Rect(root.transform, "GoldDungeon_Overlay");
             Anchor(rootRect, Vector2.zero, Vector2.one);
             overlay = rootRect.gameObject;
@@ -92,7 +93,7 @@ namespace GalaxyStrike.UI.Home
             dim.color = new Color(0.01f, 0.02f, 0.07f, 0.85f);
 
             Image frame = AddImage(rootRect, "Frame", Color.white);
-            frame.sprite = LoadSliced("BackpackPanelFrame", 0.14f, 0.1f);
+            frame.sprite = art != null && art.panelFrame != null ? art.panelFrame : LoadSliced("BackpackPanelFrame", 0.14f, 0.1f);
             frame.type = Image.Type.Sliced;
             if (frame.sprite == null) frame.color = new Color(0.02f, 0.08f, 0.2f);
             Place(frame.rectTransform, Vector2.zero, new Vector2(900f, 1200f));
@@ -143,6 +144,7 @@ namespace GalaxyStrike.UI.Home
             }
             enterButton.onClick.AddListener(Enter);
 
+            BakedLayout.Apply(baked, rootRect);
             PopupTransition.Attach(overlay, panel);
             overlay.SetActive(false);
             SaveManager.Instance.OnDataChanged += Refresh;

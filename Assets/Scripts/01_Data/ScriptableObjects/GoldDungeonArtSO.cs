@@ -9,6 +9,8 @@ namespace GalaxyStrike.Data
         public Sprite button;
         [Tooltip("Nút ENTER trong popup (nút đặc màu có icon play bên trái)")]
         public Sprite enterButton;
+        [Tooltip("Khung popup (9-slice). Trống thì dùng khung Backpack chung")]
+        public Sprite panelFrame;
 
         private static GoldDungeonArtSO cached;
         public static GoldDungeonArtSO Load() => cached != null ? cached : cached = Resources.Load<GoldDungeonArtSO>("GoldDungeonArt");

@@ -101,6 +101,7 @@ namespace GalaxyStrike.UI.Home
             if (root == null) return;
             root = root.rootCanvas;
 
+            Transform baked = root.transform.Find("SkillLab_Overlay"); // bản nướng sẵn trong scene để chỉnh bố cục
             RectTransform rootRect = Rect(root.transform, "SkillLab_Overlay");
             Anchor(rootRect, Vector2.zero, Vector2.one);
             overlay = rootRect.gameObject;
@@ -118,7 +119,7 @@ namespace GalaxyStrike.UI.Home
             Place(frame.rectTransform, Vector2.zero, new Vector2(1000f, 1720f));
             RectTransform panel = frame.rectTransform;
 
-            Place(Text(panel, "SKILL LAB", 64f, Color.white).rectTransform, new Vector2(0f, 800f), new Vector2(600f, 90f));
+            Place(Text(panel, "SKILL LAB", 64f, Color.white).rectTransform, new Vector2(0f, 776f), new Vector2(600f, 90f));
             coinsText = Text(panel, "", 40f, Gold);
             Place(coinsText.rectTransform, new Vector2(0f, 705f), new Vector2(800f, 52f));
             TextMeshProUGUI hint = Text(panel, "Unlock skills to find them in battle.\nEach grade raises their max level in battle.", 30f, Muted);
@@ -155,6 +156,7 @@ namespace GalaxyStrike.UI.Home
             for (int i = 0; i < labSkills.Count; i++)
                 rows.Add(BuildRow(content, labSkills[i], new Vector2(0f, contentHeight * 0.5f - 69f - i * 138f), slot, tab));
 
+            BakedLayout.Apply(baked, rootRect);
             PopupTransition.Attach(overlay, panel);
             overlay.SetActive(false);
             SaveManager.Instance.OnDataChanged += Refresh;

@@ -491,12 +491,12 @@ namespace GalaxyStrike.UI.Home
         private void BuildItemGrid(RectTransform panel)
         {
             RectTransform scrollRoot = CreateRect(panel, "Item_Scroll_Area");
-            Stretch(scrollRoot, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.62f), Vector2.zero, Vector2.zero);
+            Stretch(scrollRoot, new Vector2(0.07f, 0.1f), new Vector2(0.93f, 0.6f), Vector2.zero, Vector2.zero);
 
             RectTransform viewport = CreateRect(scrollRoot, "Viewport");
             Stretch(viewport, Vector2.zero, Vector2.one, new Vector2(8f, 8f), new Vector2(-8f, -8f));
             Image viewportImage = viewport.gameObject.AddComponent<Image>();
-            viewportImage.color = new Color32(7, 22, 47, 255);
+            viewportImage.color = new Color(0f, 0.03f, 0.08f, 0.5f); // kính tối mờ, hợp khung holo
             viewportImage.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
 
