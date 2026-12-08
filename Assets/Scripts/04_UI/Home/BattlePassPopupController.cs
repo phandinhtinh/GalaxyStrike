@@ -25,6 +25,13 @@ namespace GalaxyStrike.UI.Home
             public TMP_Text rewardLabel;
             [NonSerialized] public Image icon;
             [NonSerialized] public RectTransform root;
+            [NonSerialized] public Button premiumButton;
+            [NonSerialized] public TMP_Text premiumLabel;
+            [NonSerialized] public TMP_Text premiumReward;
+            [NonSerialized] public Image premiumIcon;
+            [NonSerialized] public Image premiumCard;
+            [NonSerialized] public Image node;
+            [NonSerialized] public TMP_Text nodeText;
         }
 
         [SerializeField] private Button openButton;
@@ -37,8 +44,14 @@ namespace GalaxyStrike.UI.Home
         [SerializeField] private Sprite energyIcon;
 
         private const float RowSpacing = 16f;
-        private const float ListTop = 212f;     // ngay dưới thanh XP
-        private const float ListBottom = -348f; // ngay trên dòng gợi ý
+        private const float ListTop = 172f;     // dưới thanh XP + hàng tiêu đề FREE/PREMIUM
+        private const float RowHeight = 176f;
+        private const float CellOffset = 190f;  // tâm thẻ Free = -190, thẻ Premium = +190 (nút mốc ở giữa)
+        private const float CardWidth = 268f;
+        private static readonly Color NodeIdle = new Color(0.35f, 0.45f, 0.6f);
+        private static readonly Color NodeReached = new Color(0.3f, 0.9f, 1f);
+        private static readonly Color PremiumGold = new Color(1f, 0.8f, 0.25f);
+        private const float ListBottom = -350f; // chừa chỗ cho dòng gợi ý + nút mở Premium
 
         private readonly List<TierView> views = new List<TierView>();
         private Sprite readyClaimSprite;
@@ -47,6 +60,8 @@ namespace GalaxyStrike.UI.Home
         private TMP_Text seasonTitle;
         private TMP_Text seasonHint;
         private float refreshAt;
+        private Button unlockButton;
+        private TMP_Text unlockLabel;
 
         private void Awake()
         {
@@ -73,6 +88,7 @@ namespace GalaxyStrike.UI.Home
                 seasonHint.fontSizeMin = 20f;
                 seasonHint.fontSizeMax = seasonHint.fontSize;
             }
+            BuildPremiumHeader();
         }
 
         private void Update()
@@ -98,24 +114,45 @@ namespace GalaxyStrike.UI.Home
             openButton.Select();
         }
 
-        public void ClaimTier(int index)
+        public void ClaimTier(int index) => Claim(index, false);
+
+        private void Claim(int index, bool premium)
         {
-            if (!isActiveAndEnabled || index < 0 || index >= views.Count || !views[index].claimButton.interactable)
+            if (!isActiveAndEnabled || index < 0 || index >= views.Count)
+                return;
+            Button button = premium ? views[index].premiumButton : views[index].claimButton;
+            if (button == null || !button.interactable)
                 return;
 
-            bool granted = SaveManager.Instance.TryClaimBattlePassTier(index);
+            bool granted = SaveManager.Instance.TryClaimBattlePassTier(index, premium);
             if (granted)
             {
                 AudioManager.Play(SfxCue.Reward);
-                Toast.Show($"Tier {index + 1} reward claimed!\n+{DescribeReward(BattlePassRewards.Tiers[index], "   +")}",
+                IReadOnlyList<BattlePassRewards.Tier> track = premium ? BattlePassRewards.PremiumTiers : BattlePassRewards.Tiers;
+                Toast.Show($"{(premium ? "Premium t" : "T")}ier {index + 1} reward claimed!\n+{DescribeReward(track[index], "   +")}",
                     ToastKind.Success);
             }
 
             Refresh();
             if (granted)
                 closeButton.Select();
-            else if (views[index].claimButton.interactable)
-                views[index].claimLabel.text = "RETRY";
+            else if (button.interactable)
+                (premium ? views[index].premiumLabel : views[index].claimLabel).text = "RETRY";
+        }
+
+        private void UnlockPremium()
+        {
+            SaveManager save = SaveManager.Instance;
+            if (save.IsBattlePassPremium)
+                return;
+            if (save.TryUnlockBattlePassPremium())
+            {
+                AudioManager.Play(SfxCue.Reward);
+                Toast.Show("Premium Pass unlocked!", ToastKind.Success);
+            }
+            else
+                Toast.NotEnough(true, BattlePassRewards.PremiumCostGems, save.Gems, "Premium Pass");
+            Refresh();
         }
 
         private void Refresh()
@@ -148,13 +185,34 @@ namespace GalaxyStrike.UI.Home
                 : $"{shown:N0} / {target:N0} XP";
             xpFill.fillAmount = target > from ? Mathf.Clamp01((float)(shown - from) / (target - from)) : 1f;
 
+            bool premium = save.IsBattlePassPremium;
+            if (unlockButton != null)
+            {
+                unlockButton.gameObject.SetActive(!premium);
+                unlockLabel.text = $"UNLOCK PREMIUM  ·  {BattlePassRewards.PremiumCostGems} GEMS";
+            }
             for (int i = 0; i < views.Count && i < all.Count; i++)
             {
                 BattlePassRewards.Tier tier = all[i];
                 TierView view = views[i];
                 bool claimed = save.IsBattlePassTierClaimed(i);
                 bool unlocked = xp >= tier.RequiredExperience;
-                view.milestoneLabel.text = $"TIER {i + 1}  ·  {tier.RequiredExperience:N0} XP";
+                view.milestoneLabel.text = $"{tier.RequiredExperience:N0} XP";
+                if (view.node != null) view.node.color = unlocked ? NodeReached : NodeIdle;
+                if (view.premiumButton != null && i < BattlePassRewards.PremiumTiers.Count)
+                {
+                    BattlePassRewards.Tier pTier = BattlePassRewards.PremiumTiers[i];
+                    bool pClaimed = save.IsBattlePassTierClaimed(i, true);
+                    view.premiumReward.text = DescribeReward(pTier, " + ").ToUpperInvariant();
+                    view.premiumButton.interactable = premium && unlocked && !pClaimed;
+                    view.premiumLabel.text = !premium ? "PREMIUM" : pClaimed ? "CLAIMED" : unlocked ? "CLAIM" : "LOCKED";
+                    if (inactiveClaimSprite != null)
+                        view.premiumButton.image.sprite = view.premiumButton.interactable ? readyClaimSprite : inactiveClaimSprite;
+                    Sprite pIcon = IconFor(pTier);
+                    if (pIcon != null) view.premiumIcon.sprite = pIcon;
+                    view.premiumIcon.color = pClaimed || !premium ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
+                    view.premiumCard.color = premium ? PremiumGold : new Color(0.55f, 0.5f, 0.4f);
+                }
                 view.rewardLabel.text = DescribeReward(tier, " + ").ToUpperInvariant();
                 view.claimButton.interactable = unlocked && !claimed;
                 view.claimLabel.text = claimed ? "CLAIMED" : unlocked ? "CLAIM" : "LOCKED";
@@ -207,7 +265,7 @@ namespace GalaxyStrike.UI.Home
             int focus = -1;
             for (int i = 0; i < views.Count && focus < 0; i++)
             {
-                if (!save.IsBattlePassTierClaimed(i))
+                if (!save.IsBattlePassTierClaimed(i) || (save.IsBattlePassPremium && !save.IsBattlePassTierClaimed(i, true)))
                     focus = i;
             }
             if (focus < 0)
@@ -230,6 +288,7 @@ namespace GalaxyStrike.UI.Home
 
             var template = (RectTransform)tiers[0].claimButton.transform.parent;
             var frame = (RectTransform)template.parent;
+            template.sizeDelta = new Vector2(template.sizeDelta.x, RowHeight);
 
             // Vùng cuộn
             var viewportGo = new GameObject("Tier_Scroll", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image),
@@ -289,6 +348,23 @@ namespace GalaxyStrike.UI.Home
                 views.Add(CreateView(row, i));
             }
             content.sizeDelta = new Vector2(width, -y - RowSpacing * 0.5f);
+
+            // Đường nối các nút mốc (sau lưng các hàng).
+            if (views.Count > 1)
+            {
+                var line = new GameObject("Tier_Line", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                var lineRect = (RectTransform)line.transform;
+                lineRect.SetParent(content, false);
+                lineRect.SetAsFirstSibling();
+                lineRect.anchorMin = lineRect.anchorMax = lineRect.pivot = new Vector2(0.5f, 1f);
+                float first = views[0].root.anchoredPosition.y - rowHeight * 0.5f + 14f;
+                float last = views[views.Count - 1].root.anchoredPosition.y - rowHeight * 0.5f + 14f;
+                lineRect.anchoredPosition = new Vector2(0f, first);
+                lineRect.sizeDelta = new Vector2(8f, first - last);
+                var lineImage = line.GetComponent<Image>();
+                lineImage.color = new Color(0.3f, 0.9f, 1f, 0.35f);
+                lineImage.raycastTarget = false;
+            }
         }
 
         private TierView CreateView(RectTransform row, int index)
@@ -304,6 +380,39 @@ namespace GalaxyStrike.UI.Home
             Transform icon = row.Find("Coin_Icon");
             view.icon = icon != null ? icon.GetComponent<Image>() : null;
 
+            // Hàng: thẻ Free | nút mốc ở giữa (số tier + XP) | thẻ Premium; nền hàng ẩn để thấy đường nối.
+            row.sizeDelta = new Vector2(row.sizeDelta.x, RowHeight);
+            var rowImage = row.GetComponent<Image>();
+            Sprite cardSprite = rowImage != null ? rowImage.sprite : null;
+            if (rowImage != null) rowImage.enabled = false;
+
+            Image freeCard = MakeCard(row, "Free_Card", cardSprite, -CellOffset, Color.white);
+            freeCard.transform.SetAsFirstSibling();
+            view.node = MakeCard(row, "Node", cardSprite, 0f, NodeIdle);
+            Place((RectTransform)view.node.transform, new Vector2(0f, 14f), new Vector2(84f, 84f));
+            view.nodeText = Instantiate(view.milestoneLabel, view.node.transform);
+            view.nodeText.name = "Number";
+            Place(view.nodeText.rectTransform, Vector2.zero, new Vector2(76f, 60f));
+            view.nodeText.alignment = TextAlignmentOptions.Center;
+            view.nodeText.text = (index + 1).ToString();
+            Place(view.milestoneLabel.rectTransform, new Vector2(0f, -50f), new Vector2(124f, 32f));
+            view.milestoneLabel.alignment = TextAlignmentOptions.Center;
+            LayoutCell(view.icon != null ? (RectTransform)view.icon.transform : null, view.rewardLabel.rectTransform,
+                (RectTransform)view.claimButton.transform, -CellOffset);
+
+            view.premiumCard = MakeCard(row, "Premium_Card", cardSprite, CellOffset, PremiumGold);
+            if (view.icon != null)
+                view.premiumIcon = Instantiate(view.icon, row);
+            view.premiumReward = Instantiate(view.rewardLabel, row);
+            view.premiumReward.color = PremiumGold;
+            view.premiumButton = Instantiate(view.claimButton, row);
+            view.premiumIcon.name = "Premium_Icon";
+            view.premiumReward.name = "Premium_Reward";
+            view.premiumButton.name = "Premium_Button";
+            view.premiumLabel = view.premiumButton.transform.Find("Label").GetComponent<TMP_Text>();
+            LayoutCell((RectTransform)view.premiumIcon.transform, view.premiumReward.rectTransform,
+                (RectTransform)view.premiumButton.transform, CellOffset);
+
             // Chữ mốc/phần thưởng có thể dài ("TIER 13 · 20,000 XP") -> tự thu nhỏ cho vừa.
             foreach (TMP_Text label in new[] { view.milestoneLabel, view.rewardLabel })
             {
@@ -311,10 +420,21 @@ namespace GalaxyStrike.UI.Home
                 label.overflowMode = TextOverflowModes.Overflow;
                 label.enableAutoSizing = true;
             }
-            view.milestoneLabel.fontSizeMin = 20f;
-            view.milestoneLabel.fontSizeMax = 30f;
-            view.rewardLabel.fontSizeMin = 18f;
-            view.rewardLabel.fontSizeMax = 30f;
+            view.milestoneLabel.fontSizeMin = 16f;
+            view.milestoneLabel.fontSizeMax = 24f;
+            view.nodeText.enableAutoSizing = false;
+            view.nodeText.fontSize = 40f;
+            view.nodeText.color = Color.white;
+            foreach (TMP_Text reward in new[] { view.rewardLabel, view.premiumReward })
+            {
+                // Phần thưởng đôi ("3,000 COINS + 50 GEMS") xuống 2 dòng thay vì co quá nhỏ.
+                reward.textWrappingMode = TextWrappingModes.Normal;
+                reward.overflowMode = TextOverflowModes.Overflow;
+                reward.enableAutoSizing = true;
+                reward.fontSizeMin = 16f;
+                reward.fontSizeMax = 28f;
+                reward.alignment = TextAlignmentOptions.Left;
+            }
 
             // Tắt callback cũ gắn trong scene (theo chỉ số cố định) rồi gắn lại theo chỉ số thật.
             Button.ButtonClickedEvent onClick = view.claimButton.onClick;
@@ -323,7 +443,90 @@ namespace GalaxyStrike.UI.Home
             onClick.RemoveAllListeners();
             int captured = index;
             onClick.AddListener(() => ClaimTier(captured));
+            Button.ButtonClickedEvent premiumClick = view.premiumButton.onClick;
+            for (int i = 0; i < premiumClick.GetPersistentEventCount(); i++)
+                premiumClick.SetPersistentListenerState(i, UnityEventCallState.Off);
+            premiumClick.RemoveAllListeners();
+            premiumClick.AddListener(() => Claim(captured, true));
             return view;
+        }
+
+        private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        private static Image MakeCard(RectTransform row, string name, Sprite sprite, float x, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(row, false);
+            Place(rect, new Vector2(x, 0f), new Vector2(CardWidth, RowHeight - 16f));
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 2.2f; // viền mảnh hơn, thẻ không bị phồng như bong bóng
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        // Thẻ: icon + phần thưởng ở trên, nút nhận ở dưới.
+        private static void LayoutCell(RectTransform icon, RectTransform reward, RectTransform button, float x)
+        {
+            if (icon != null)
+                Place(icon, new Vector2(x - 84f, 22f), new Vector2(72f, 72f));
+            Place(reward, new Vector2(x + 34f, 22f), new Vector2(160f, 56f));
+            Place(button, new Vector2(x, -42f), new Vector2(210f, 62f));
+            if (button.Find("Label") is RectTransform label)
+            {
+                Place(label, Vector2.zero, new Vector2(186f, 44f));
+                if (label.TryGetComponent(out TMP_Text text))
+                {
+                    text.enableAutoSizing = true;
+                    text.fontSizeMin = 16f;
+                    text.fontSizeMax = 30f;
+                }
+            }
+        }
+
+        /// <summary>Tiêu đề cột FREE / PREMIUM trên danh sách và nút mở Premium dưới cùng.</summary>
+        private void BuildPremiumHeader()
+        {
+            if (seasonTitle == null || views.Count == 0)
+                return;
+            var frame = (RectTransform)seasonTitle.transform.parent;
+            foreach ((string label, float x, Color color) in new[]
+                         { ("FREE", -CellOffset, Color.white), ("PREMIUM", CellOffset, PremiumGold) })
+            {
+                TMP_Text header = Instantiate(seasonTitle, frame);
+                header.name = label + "_Header";
+                header.text = label;
+                header.color = color;
+                header.alignment = TextAlignmentOptions.Center;
+                header.enableAutoSizing = true;
+                header.fontSizeMin = 18f;
+                header.fontSizeMax = 32f;
+                Place(header.rectTransform, new Vector2(x, ListTop + 26f), new Vector2(280f, 40f));
+            }
+
+            unlockButton = Instantiate(views[0].claimButton, frame);
+            unlockButton.name = "Premium_Unlock";
+            unlockButton.image.sprite = readyClaimSprite;
+            Place((RectTransform)unlockButton.transform, new Vector2(-20f, -452f), new Vector2(440f, 80f));
+            if (seasonHint != null)
+                seasonHint.rectTransform.anchoredPosition = new Vector2(0f, -382f);
+            unlockLabel = unlockButton.transform.Find("Label").GetComponent<TMP_Text>();
+            Place(unlockLabel.rectTransform, Vector2.zero, new Vector2(400f, 56f));
+            unlockLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            unlockLabel.enableAutoSizing = true;
+            unlockLabel.fontSizeMin = 20f;
+            unlockLabel.fontSizeMax = 34f;
+            unlockButton.onClick.RemoveAllListeners();
+            unlockButton.onClick.AddListener(UnlockPremium);
+            unlockButton.interactable = true;
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using GalaxyStrike.Data;
@@ -750,23 +751,44 @@ namespace GalaxyStrike.Save
                 save.battlePassXp = 0;
                 save.battlePassClaimedTiers = 0;
             }
+            save.battlePassPremiumClaimedTiers = 0;
             save.battlePassSeason = season;
             TryFlush();
         }
 
-        public bool IsBattlePassTierClaimed(int index)
+        public bool IsBattlePassPremium
         {
-            EnsureBattlePassSeason();
-            return index >= 0 && index < BattlePassRewards.Tiers.Count &&
-                   (Data.battlePassClaimedTiers & (1 << index)) != 0;
+            get
+            {
+                EnsureBattlePassSeason();
+                return Data.battlePassPremiumSeason == Data.battlePassSeason;
+            }
         }
 
-        public bool TryClaimBattlePassTier(int index)
+        public bool TryUnlockBattlePassPremium()
         {
-            if (index < 0 || index >= BattlePassRewards.Tiers.Count || IsBattlePassTierClaimed(index))
+            if (IsBattlePassPremium || Data.gems < BattlePassRewards.PremiumCostGems)
+                return false;
+            // TrySpendCurrency lưu luôn, nên đặt mùa Premium trước để cùng một lần ghi.
+            Data.battlePassPremiumSeason = Data.battlePassSeason;
+            return TrySpendCurrency(CurrencyType.Gem, BattlePassRewards.PremiumCostGems);
+        }
+
+        public bool IsBattlePassTierClaimed(int index, bool premium = false)
+        {
+            EnsureBattlePassSeason();
+            return index >= 0 && index < (premium ? BattlePassRewards.PremiumTiers : BattlePassRewards.Tiers).Count &&
+                   ((premium ? Data.battlePassPremiumClaimedTiers : Data.battlePassClaimedTiers) & (1 << index)) != 0;
+        }
+
+        public bool TryClaimBattlePassTier(int index, bool premium = false)
+        {
+            IReadOnlyList<BattlePassRewards.Tier> track = premium ? BattlePassRewards.PremiumTiers : BattlePassRewards.Tiers;
+            if (index < 0 || index >= track.Count || IsBattlePassTierClaimed(index, premium) ||
+                (premium && !IsBattlePassPremium))
                 return false;
 
-            BattlePassRewards.Tier tier = BattlePassRewards.Tiers[index];
+            BattlePassRewards.Tier tier = track[index];
             SaveData save = Data;
             if (save.battlePassXp < tier.RequiredExperience || save.coins > int.MaxValue - tier.Coins ||
                 save.gems > int.MaxValue - tier.Gems)
@@ -775,7 +797,8 @@ namespace GalaxyStrike.Save
             int claim = 1 << index;
             int previousEnergy = save.energy;
             long previousRefill = save.lastEnergyRefillUnixTime;
-            save.battlePassClaimedTiers |= claim;
+            if (premium) save.battlePassPremiumClaimedTiers |= claim;
+            else save.battlePassClaimedTiers |= claim;
             save.coins += tier.Coins;
             save.gems += tier.Gems;
             if (tier.Energy > 0)
@@ -788,7 +811,8 @@ namespace GalaxyStrike.Save
 
             if (!TryFlush())
             {
-                save.battlePassClaimedTiers &= ~claim;
+                if (premium) save.battlePassPremiumClaimedTiers &= ~claim;
+                else save.battlePassClaimedTiers &= ~claim;
                 save.coins -= tier.Coins;
                 save.gems -= tier.Gems;
                 save.energy = previousEnergy;

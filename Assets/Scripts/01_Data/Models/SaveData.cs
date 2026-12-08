@@ -34,6 +34,9 @@ namespace GalaxyStrike.Save
         public int battlePassSeason;
         [Tooltip("XP tích luỹ trong mùa Battle Pass hiện tại (reset khi sang mùa mới)")]
         public int battlePassXp;
+        [Tooltip("Mùa đã mở Premium (= battlePassSeason thì đang có Premium)")]
+        public int battlePassPremiumSeason;
+        public int battlePassPremiumClaimedTiers;
 
         public int coins = 500;
         public bool welcomeGiftClaimed;

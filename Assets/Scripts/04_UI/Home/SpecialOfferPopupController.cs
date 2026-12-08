@@ -5,6 +5,8 @@ namespace GalaxyStrike.UI.Home
 {
     public sealed class SpecialOfferPopupController : ShopPacksPopupController
     {
+        protected override bool HasOffer => true;
+
         protected override IapProductDefinition SelectPack(IapProductDefinition[] packs)
         {
             IapProductDefinition featured = null;

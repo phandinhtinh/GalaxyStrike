@@ -135,6 +135,7 @@ namespace GalaxyStrike.UI.Home
                 gameObject.AddComponent<GoldDungeonPanelUI>();
             if (GetComponent<PilotsPanelUI>() == null)
                 gameObject.AddComponent<PilotsPanelUI>();
+            Toast.OpenShop = OpenShopFromToast;
 
             if (backpackButton == null)
             {
@@ -478,6 +479,23 @@ namespace GalaxyStrike.UI.Home
             if (!button) return;
             button.transform.localScale = selected ? new Vector3(1.08f, 1.08f, 1f) : new Vector3(0.94f, 0.94f, 1f);
             if (button.image) button.image.color = selected ? Color.white : new Color(0.5f, 0.5f, 0.58f, 1f);
+        }
+
+        private void OnDestroy()
+        {
+            if (Toast.OpenShop == OpenShopFromToast) Toast.OpenShop = null;
+        }
+
+        /// <summary>Nút SHOP trên toast thiếu tiền: đóng các bảng phủ (Pilots, Skill Lab, Backpack...) rồi sang tab Shop.</summary>
+        private void OpenShopFromToast()
+        {
+            // Toast cũng có canvas gốc riêng: quét mọi canvas gốc thay vì lấy canvas đầu tiên.
+            foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                if (canvas.isRootCanvas)
+                    foreach (Transform child in canvas.transform)
+                        if (child.name.EndsWith("_Overlay") && child.gameObject.activeSelf)
+                            child.gameObject.SetActive(false);
+            OnTabSelected("Shop");
         }
 
         public void OnTabSelected(string tabName)

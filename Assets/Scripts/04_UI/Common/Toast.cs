@@ -35,11 +35,16 @@ namespace GalaxyStrike.UI
         private const float FadeOut = 0.25f;
         private const int MaxQueued = 3;
         private const float MinVisibleWhenQueued = 0.7f;
+        private const float ShopButtonWidth = 170f;
+        private const float ShopButtonGap = 24f;
+
+        /// <summary>Màn Home gán hàm mở tab Shop: toast thiếu tiền hiện nút SHOP khi có hàm này.</summary>
+        public static System.Action OpenShop;
 
         private static Toast instance;
 
-        private readonly Queue<(string message, ToastKind kind, float duration)> queue =
-            new Queue<(string, ToastKind, float)>();
+        private readonly Queue<(string message, ToastKind kind, float duration, bool shop)> queue =
+            new Queue<(string, ToastKind, float, bool)>();
 
         private RectTransform panel;
         private Image background;
@@ -52,6 +57,7 @@ namespace GalaxyStrike.UI
         private string currentMessage;
         private float currentHoldUntil;
         private Coroutine routine;
+        private Button shopButton;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -65,7 +71,7 @@ namespace GalaxyStrike.UI
             if (string.IsNullOrWhiteSpace(message))
                 return;
 
-            Ensure().Enqueue(message, kind, Mathf.Max(0.8f, duration));
+            Ensure().Enqueue(message, kind, Mathf.Max(0.8f, duration), false);
         }
 
         /// <summary>Báo thiếu tiền: còn thiếu bao nhiêu và chỗ kiếm thêm. Nút mua nên vẫn bấm được để hiện thông báo này.</summary>
@@ -73,7 +79,9 @@ namespace GalaxyStrike.UI
         {
             string unit = gems ? "gems" : "coins";
             string head = string.IsNullOrEmpty(what) ? $"Need {need:N0} {unit}" : $"{what} costs {need:N0} {unit}";
-            Show($"Not enough {unit}! {head}, you have {have:N0}. Get more {unit} in the Shop.", ToastKind.Warning, 2.8f);
+            bool shop = OpenShop != null;
+            string tail = shop ? $"Tap SHOP to get more {unit}." : $"Get more {unit} in the Shop.";
+            Ensure().Enqueue($"Not enough {unit}! {head}, you have {have:N0}. {tail}", ToastKind.Warning, shop ? 3.5f : 2.8f, shop);
         }
 
         private static Toast Ensure()
@@ -88,7 +96,7 @@ namespace GalaxyStrike.UI
             return instance;
         }
 
-        private void Enqueue(string message, ToastKind kind, float duration)
+        private void Enqueue(string message, ToastKind kind, float duration, bool shop)
         {
             // Đang hiện đúng tin này -> chỉ kéo dài, không lặp lại.
             if (routine != null && message == currentMessage)
@@ -105,7 +113,7 @@ namespace GalaxyStrike.UI
 
             if (queue.Count >= MaxQueued)
                 queue.Dequeue();
-            queue.Enqueue((message, kind, duration));
+            queue.Enqueue((message, kind, duration, shop));
 
             if (routine == null)
                 routine = StartCoroutine(Run());
@@ -115,8 +123,8 @@ namespace GalaxyStrike.UI
         {
             while (queue.Count > 0)
             {
-                var (message, kind, duration) = queue.Dequeue();
-                Apply(message, kind);
+                var (message, kind, duration, shop) = queue.Dequeue();
+                Apply(message, kind, shop);
                 currentMessage = message;
                 currentHoldUntil = Time.unscaledTime + FadeIn + duration;
 
@@ -146,13 +154,14 @@ namespace GalaxyStrike.UI
                     yield return null;
                 }
                 group.alpha = 0f;
+                group.blocksRaycasts = group.interactable = false;
             }
 
             currentMessage = null;
             routine = null;
         }
 
-        private void Apply(string message, ToastKind kind)
+        private void Apply(string message, ToastKind kind, bool shop)
         {
             Color accent;
             string panelName;
@@ -193,7 +202,10 @@ namespace GalaxyStrike.UI
             size.x = Mathf.Min(size.x, MaxTextWidth);
             label.rectTransform.sizeDelta = size;
 
-            float width = PadLeft + iconSpace + size.x + PadRight;
+            shopButton.gameObject.SetActive(shop);
+            group.blocksRaycasts = group.interactable = shop; // chỉ chặn bấm khi có nút
+            float shopSpace = shop ? ShopButtonGap + ShopButtonWidth : 0f;
+            float width = PadLeft + iconSpace + size.x + shopSpace + PadRight;
             float height = Mathf.Max(MinHeight, size.y + PadVertical);
             panel.sizeDelta = new Vector2(width, height);
 
@@ -201,6 +213,7 @@ namespace GalaxyStrike.UI
             float textCenter = PadLeft + iconSpace + size.x * 0.5f - width * 0.5f;
             label.rectTransform.anchoredPosition = new Vector2(textCenter, 0f);
             icon.rectTransform.anchoredPosition = new Vector2(PadLeft + IconSize * 0.5f - width * 0.5f, 0f);
+            shopButton.image.rectTransform.anchoredPosition = new Vector2(width * 0.5f - PadRight - ShopButtonWidth * 0.5f, 0f);
         }
 
         private Sprite LoadArt(string name)
@@ -257,6 +270,30 @@ namespace GalaxyStrike.UI
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
             label.raycastTarget = false;
+
+            shopButton = new GameObject("Toast_Shop", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button)).GetComponent<Button>();
+            shopButton.image.rectTransform.SetParent(panel, false);
+            shopButton.image.rectTransform.sizeDelta = new Vector2(ShopButtonWidth, 84f);
+            shopButton.image.sprite = fallbackSprite;
+            shopButton.image.type = Image.Type.Sliced;
+            shopButton.image.color = new Color(1f, 0.72f, 0.12f);
+            var shopLabel = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            shopLabel.rectTransform.SetParent(shopButton.transform, false);
+            shopLabel.rectTransform.anchorMin = Vector2.zero;
+            shopLabel.rectTransform.anchorMax = Vector2.one;
+            shopLabel.rectTransform.offsetMin = shopLabel.rectTransform.offsetMax = Vector2.zero;
+            shopLabel.text = "SHOP";
+            shopLabel.fontSize = 38f;
+            shopLabel.fontStyle = FontStyles.Bold;
+            shopLabel.alignment = TextAlignmentOptions.Center;
+            shopLabel.color = new Color(0.25f, 0.1f, 0f);
+            shopLabel.raycastTarget = false;
+            shopButton.onClick.AddListener(() =>
+            {
+                currentHoldUntil = 0f; // ẩn toast ngay
+                OpenShop?.Invoke();
+            });
+            shopButton.gameObject.SetActive(false);
         }
 
         /// <summary>Sprite bo góc 9-slice sinh bằng code (không phụ thuộc asset UI mặc định của Editor).</summary>

@@ -134,7 +134,8 @@ namespace GalaxyStrike.UI.Home
         {
             for (int i = 0; i < BattlePassRewards.Tiers.Count; i++)
             {
-                if (!save.IsBattlePassTierClaimed(i) && save.BattlePassXp >= BattlePassRewards.Tiers[i].RequiredExperience)
+                if (save.BattlePassXp >= BattlePassRewards.Tiers[i].RequiredExperience &&
+                    (!save.IsBattlePassTierClaimed(i) || (save.IsBattlePassPremium && !save.IsBattlePassTierClaimed(i, true))))
                     return true;
             }
             return false;

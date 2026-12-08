@@ -70,6 +70,11 @@ public sealed class RunSkillUI : MonoBehaviour
         safe.gameObject.AddComponent<SafeAreaFitter>();
 
         BuildChoicePanel(safe);
+
+        // Bản nướng sẵn trong GameScene (gốc scene, tắt) để chỉnh bố cục trong editor.
+        foreach (GameObject sceneRoot in gameObject.scene.GetRootGameObjects())
+            if (sceneRoot.name == "RunSkillUI_Layout")
+                GalaxyStrike.UI.BakedLayout.Apply(sceneRoot.transform, transform);
     }
 
     private void Update()
@@ -163,7 +168,7 @@ public sealed class RunSkillUI : MonoBehaviour
         if (rerollArt != null)
         {
             // Icon xoay vòng nằm ở 1/3 trái của ảnh nút: chữ dồn sang phải.
-            rerollText.rectTransform.offsetMin = new Vector2(180f, 0f);
+            rerollText.rectTransform.offsetMin = new Vector2(200f, 0f);
             rerollText.rectTransform.offsetMax = new Vector2(-30f, 0f);
             rerollText.textWrappingMode = TextWrappingModes.NoWrap; // co chữ thay vì xuống dòng
             rerollText.outlineWidth = 0.25f;

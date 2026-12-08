@@ -296,6 +296,18 @@ namespace GalaxyStrike.IAP
         /// sản phẩm không có/không mua được thì báo lỗi; ngược lại gọi PurchaseProduct.
         /// Kết quả trả về qua event OnPurchaseFinished.
         /// </summary>
+        /// <summary>Mua kèm thưởng thêm <paramref name="bonusPercent"/>% (ưu đãi giới hạn, vd Special Offer).</summary>
+        // shortcut: thưởng thêm chỉ nhớ trong bộ nhớ, app tắt giữa lúc thanh toán thì đơn được giao với lượng gốc; muốn chắc thì tạo product ID riêng cho ưu đãi.
+        public void Purchase(string productId, int bonusPercent)
+        {
+            offerProductId = bonusPercent > 0 ? productId : null;
+            offerBonusPercent = Mathf.Max(0, bonusPercent);
+            Purchase(productId);
+        }
+
+        private string offerProductId;
+        private int offerBonusPercent;
+
         public void Purchase(string productId)
         {
             if (string.IsNullOrEmpty(productId))
@@ -347,13 +359,15 @@ namespace GalaxyStrike.IAP
             }
 
             string transactionId = GetTransactionKey(order, productId);
-            bool granted = GrantReward(transactionId, definition);
+            int bonus = productId == offerProductId ? offerBonusPercent : 0;
+            offerProductId = null;
+            bool granted = GrantReward(transactionId, definition, bonus);
 
             store.ConfirmPurchase(order);
 
             if (granted)
             {
-                Log($"Mua thành công: {productId} (+{definition.rewardAmount} {definition.rewardType})");
+                Log($"Mua thành công: {productId} (+{RewardWithBonus(definition, bonus)} {definition.rewardType})");
                 OnPurchaseFinished?.Invoke(productId, true, "Purchase complete.");
                 OnRewardGranted?.Invoke(productId);
             }
@@ -443,7 +457,10 @@ namespace GalaxyStrike.IAP
         /// Cộng phần thưởng của gói vào save, ghi kèm transaction ID trong cùng một lần lưu.
         /// Trả false nếu đơn này đã được cộng trước đó.
         /// </summary>
-        private static bool GrantReward(string transactionId, IapProductDefinition definition)
+        public static int RewardWithBonus(IapProductDefinition definition, int bonusPercent) =>
+            Mathf.Max(0, definition.rewardAmount) * (100 + Mathf.Max(0, bonusPercent)) / 100;
+
+        private static bool GrantReward(string transactionId, IapProductDefinition definition, int bonusPercent)
         {
             var save = GalaxyStrike.Save.SaveManager.Instance;
             if (save == null)
@@ -452,7 +469,7 @@ namespace GalaxyStrike.IAP
                 return false;
             }
 
-            int amount = Mathf.Max(0, definition.rewardAmount);
+            int amount = RewardWithBonus(definition, bonusPercent);
             return save.TryApplyIapPurchase(
                 transactionId,
                 definition.rewardType == IapRewardType.Coins ? amount : 0,

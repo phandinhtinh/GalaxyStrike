@@ -262,6 +262,7 @@ namespace GalaxyStrike.UI.Shop
             Canvas root = GetComponentInParent<Canvas>();
             root = root != null ? root.rootCanvas : FindFirstObjectByType<Canvas>();
 
+            Transform baked = root.transform.Find("LootBox_Open_Overlay"); // bản nướng sẵn trong scene để chỉnh bố cục
             overlay = Rect(root.transform, "LootBox_Open_Overlay");
             Anchor(overlay, Vector2.zero, Vector2.one);
             // Canvas riêng để đè lên thanh điều hướng và các canvas UI khác của HomeScene.
@@ -292,6 +293,7 @@ namespace GalaxyStrike.UI.Shop
             Place(Text(collectButton.transform, "COLLECT", 52f, Color.white).rectTransform, Vector2.zero, new Vector2(460f, 130f));
             collectButton.onClick.AddListener(Collect);
 
+            BakedLayout.Apply(baked, overlay);
             PopupTransition.Attach(overlay.gameObject);
             overlay.gameObject.SetActive(false);
         }
