@@ -153,6 +153,7 @@ namespace GalaxyStrike.UI.Home
             Place(action.image.rectTransform, new Vector2(270f, -95f), new Vector2(270f, 96f));
             TextMeshProUGUI actionText = Text(action.transform, "", 28f, Color.white);
             Anchor(actionText.rectTransform, Vector2.zero, Vector2.one);
+            actionText.margin = ButtonTextMargin; // chữ 2 dòng không chạm viền khung nút
             action.onClick.AddListener(() => UnlockOrUpgrade(id));
 
             return new Row { Id = id, Portrait = portrait, Info = info, Select = select, SelectText = selectText, Action = action, ActionText = actionText };

@@ -24,7 +24,6 @@ public sealed class RunSkills : MonoBehaviour
         GameManager.Instance != null ? GameManager.Instance.TotalEnemiesInLevel : 120);
 
     private static readonly Color BoltColor = new Color(0.55f, 0.85f, 1f, 1f);
-    private static readonly Color LevelUpColor = new Color(0.45f, 1f, 0.55f, 1f);
 
     private readonly Dictionary<SkillId, int> owned = new Dictionary<SkillId, int>();
     private readonly System.Random rng = new System.Random();
@@ -88,15 +87,12 @@ public sealed class RunSkills : MonoBehaviour
         int bonus = (int)expRemainder;
         expRemainder -= bonus;
         Exp += amount + bonus;
-        int before = RunLevel;
         for (int need = ExpToNext; Exp >= need; need = ExpToNext)
         {
             Exp -= need;
             RunLevel++;
             PendingPicks++;
         }
-        if (RunLevel > before)
-            DamageNumbers.ShowText("LEVEL UP!", transform.position + Vector3.up * 0.6f, LevelUpColor);
         Changed?.Invoke();
     }
 

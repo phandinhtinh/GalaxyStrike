@@ -91,7 +91,7 @@ namespace GalaxyStrike.UI.Shop
             }
 
             Image icon = AddImage(card.transform, "Crate_Art", Color.white);
-            Anchor(icon.rectTransform, new Vector2(0.08f, 0.38f), new Vector2(0.92f, 0.95f));
+            Anchor(icon.rectTransform, new Vector2(0.1f, 0.41f), new Vector2(0.9f, 0.95f)); // chừa khe cho tên rương bên dưới
             SetSprite(icon, art != null ? art.Get(index, false) : null, index);
 
             // White with a dark outline: the tier colour already fills the card backdrop.

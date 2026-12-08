@@ -161,6 +161,8 @@ namespace GalaxyStrike.Tests
         {
             Assert.Greater(RunSkillCatalog.ExpToNext(5, 200), RunSkillCatalog.ExpToNext(1, 200));
             Assert.GreaterOrEqual(RunSkillCatalog.ExpToNext(1, 0), 3);
+            // Màn ngắn (~33 quái): lần chọn đầu không bật sau 3 kill.
+            Assert.GreaterOrEqual(RunSkillCatalog.ExpToNext(1, 33), 5);
         }
     }
 }

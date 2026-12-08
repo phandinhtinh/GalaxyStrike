@@ -21,7 +21,8 @@ public class HUD_Panel : MonoBehaviour
     [Header("Settings & Visuals")]
     [SerializeField] private float barMaxWidth = 470f;
     [SerializeField] private float smoothSpeed = 7f;
-    [SerializeField] private Color activeColor = new Color(0f, 217f / 255f, 1f);
+    private static readonly Color HealthyColor = new Color(0.3f, 0.95f, 0.4f);
+    private static readonly Color CriticalColor = new Color(1f, 0.25f, 0.2f);
     [SerializeField] private Color inactiveColor = new Color(30f / 255f, 42f / 255f, 56f / 255f);
 
     private float currentFillAmount = 1f;
@@ -114,12 +115,15 @@ public class HUD_Panel : MonoBehaviour
 
         float hpRatio = maxHp > 0f ? Mathf.Clamp01(currentHp / maxHp) : 0f;
         int activeSegmentCount = Mathf.CeilToInt(hpRatio * hpSegments.Count);
+        // Xanh lá/đỏ để đọc ra là thanh máu (màu cyan cũ trông như thanh EXP ở Home).
+        Color fill = hpRatio <= 1f / 3f ? CriticalColor : HealthyColor;
+        if (levelText != null) levelText.color = fill;
 
         for (int i = 0; i < hpSegments.Count; i++)
         {
             if (hpSegments[i] != null)
             {
-                hpSegments[i].color = i < activeSegmentCount ? activeColor : inactiveColor;
+                hpSegments[i].color = i < activeSegmentCount ? fill : inactiveColor;
             }
         }
     }
@@ -128,10 +132,8 @@ public class HUD_Panel : MonoBehaviour
     {
         if (levelText == null) return;
 
-        int level = LevelManager.Instance != null
-            ? LevelManager.Instance.CurrentLevel
-            : LevelManager.SavedLevel;
-        levelText.text = $"Lv. {level}";
+        // Nhãn cạnh thanh máu: "Lv. <stage>" cũ bị nhầm với cấp trong trận ("Lv.N" ở thanh EXP).
+        levelText.text = "HP";
     }
 
     // --- TỰ ĐỘNG SINH GIAO DIỆN NẾU TRONG SCENE CHƯA CÓ SẴN ---

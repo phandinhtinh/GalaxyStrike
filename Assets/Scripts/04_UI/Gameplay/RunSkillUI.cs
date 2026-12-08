@@ -12,7 +12,7 @@ using SkillId = GalaxyStrike.Data.RunSkillCatalog.Id;
 /// </summary>
 public sealed class RunSkillUI : MonoBehaviour
 {
-    private const float FirstPickDelay = 3.5f;
+    private const float FirstPickDelay = 6f;
     private const float CardWidth = 320f, CardHeight = 650f;
     private const float PipSize = 22f, PipGap = 10f;
     private const float SlotSize = 84f, SlotGap = 10f, SlotGroupGap = 44f;

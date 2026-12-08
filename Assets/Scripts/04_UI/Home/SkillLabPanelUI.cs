@@ -18,6 +18,7 @@ namespace GalaxyStrike.UI.Home
         private const string SidebarPath = "Canvas/SafeArea_Container/UI_Panels/Center_Panel/Right_Sidebar";
         private static readonly Color Gold = new Color(1f, 0.78f, 0.2f);
         private static readonly Color Muted = new Color(0.65f, 0.75f, 0.9f);
+        internal static readonly Vector4 ButtonTextMargin = new Vector4(18f, 12f, 18f, 12f);
 
         private sealed class Row
         {
@@ -180,6 +181,7 @@ namespace GalaxyStrike.UI.Home
             Place(action.image.rectTransform, new Vector2(325f, 0f), new Vector2(230f, 96f));
             TextMeshProUGUI actionText = Text(action.transform, "", 28f, Color.white);
             Anchor(actionText.rectTransform, Vector2.zero, Vector2.one);
+            actionText.margin = ButtonTextMargin; // chữ 2 dòng không chạm viền khung nút
             SkillId id = skill.Id;
             action.onClick.AddListener(() => Upgrade(id));
 

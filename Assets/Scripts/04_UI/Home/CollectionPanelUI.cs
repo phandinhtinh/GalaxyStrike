@@ -161,12 +161,22 @@ namespace GalaxyStrike.UI.Home
                 Transform name = child.Find("Name_Label");
                 TMP_Text nameText = name != null ? name.GetComponent<TMP_Text>() : null;
                 slot.name = nameText != null ? nameText.text : child.name;
+                FitName(nameText);
                 enemySlots.Add(slot);
 
                 Button button = child.GetComponent<Button>();
                 if (button != null)
                     button.onClick.AddListener(() => ShowEnemyDetail(slot));
             }
+        }
+
+        // Tên dài ("HEAVY CRUISER") bị cắt ở ô lưới: co chữ thay vì tràn.
+        private static void FitName(TMP_Text label)
+        {
+            if (label == null || label.enableAutoSizing) return;
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = label.fontSize * 0.55f;
+            label.enableAutoSizing = true;
         }
 
         private void ShowEnemyDetail(EnemySlot slot)
@@ -268,7 +278,10 @@ namespace GalaxyStrike.UI.Home
 
                 Transform name = slot.transform.Find("Name_Label");
                 if (name != null && name.GetComponent<TMP_Text>() is TMP_Text nameText)
+                {
                     nameText.text = ships[i].shipName.ToUpperInvariant();
+                    FitName(nameText);
+                }
 
                 var status = NewText("Status_Label", (RectTransform)slot.transform, new Vector2(0f, -106f),
                     new Vector2(200f, 30f), string.Empty, 22f, TextAlignmentOptions.Center);

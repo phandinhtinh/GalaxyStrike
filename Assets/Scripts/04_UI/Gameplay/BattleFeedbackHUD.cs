@@ -126,7 +126,8 @@ public sealed class BattleFeedbackHUD : MonoBehaviour
             return; // Toast đã ẩn: khỏi ghi alpha/position mỗi frame.
         float enter = Mathf.Clamp01(toastAge / 0.18f);
         float exit = Mathf.Clamp01((toastDuration - toastAge) / 0.28f);
-        toastGroup.alpha = Mathf.Min(enter, exit);
+        // Game dừng (bảng chọn skill, pause): ẩn thông báo để không lộ qua lớp tối.
+        toastGroup.alpha = Time.timeScale > 0f ? Mathf.Min(enter, exit) : 0f;
         toastRect.anchoredPosition = new Vector2(0f, -900f + (1f - enter) * 32f + (1f - exit) * 18f);
     }
 
