@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,6 +17,13 @@ public class HUD_Panel : MonoBehaviour
     [SerializeField] private Image barFillImage;
     [SerializeField] private TextMeshProUGUI hpText;
     [SerializeField] private TextMeshProUGUI levelText;
+
+    // Dòng trên thanh máu: "HP 4/4" (tên phi công đã có ở avatar). Mất máu thì thanh rung nhẹ.
+    private TextMeshProUGUI hpNumber;
+    private RectTransform hpBar;
+    private float lastHp = -1f;
+    private Coroutine shake;
+    private Vector2 barHome;
     [SerializeField] private List<Image> hpSegments = new List<Image>();
 
     [Header("Settings & Visuals")]
@@ -62,8 +70,9 @@ public class HUD_Panel : MonoBehaviour
             var nameLabel = nameTransform.GetComponent<TextMeshProUGUI>();
             if (nameLabel != null)
             {
-                string pilotName = GalaxyStrike.Save.SaveManager.Instance.Data.playerName;
-                nameLabel.text = string.IsNullOrWhiteSpace(pilotName) ? "ACE PILOT" : pilotName;
+                hpNumber = nameLabel;
+                hpBar = nameTransform.parent.Find("Bar") as RectTransform;
+                if (hpBar != null) barHome = hpBar.anchoredPosition;
                 nameLabel.enableAutoSizing = true;
                 nameLabel.fontSizeMin = 24f;
                 nameLabel.fontSizeMax = 43f;
@@ -118,6 +127,17 @@ public class HUD_Panel : MonoBehaviour
         // Xanh lá/đỏ để đọc ra là thanh máu (màu cyan cũ trông như thanh EXP ở Home).
         Color fill = hpRatio <= 1f / 3f ? CriticalColor : HealthyColor;
         if (levelText != null) levelText.color = fill;
+        if (hpNumber != null)
+        {
+            hpNumber.text = $"HP {Mathf.CeilToInt(Mathf.Max(0f, currentHp))}/{Mathf.CeilToInt(maxHp)}";
+            hpNumber.color = fill;
+        }
+        if (lastHp >= 0f && currentHp < lastHp && hpBar != null && isActiveAndEnabled)
+        {
+            if (shake != null) StopCoroutine(shake);
+            shake = StartCoroutine(ShakeBar());
+        }
+        lastHp = currentHp;
 
         for (int i = 0; i < hpSegments.Count; i++)
         {
@@ -126,6 +146,19 @@ public class HUD_Panel : MonoBehaviour
                 hpSegments[i].color = i < activeSegmentCount ? fill : inactiveColor;
             }
         }
+    }
+
+    private IEnumerator ShakeBar()
+    {
+        Vector2 home = barHome; // cố định: rung bị ngắt giữa chừng vẫn về đúng chỗ
+        for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)
+        {
+            float k = 1f - t / 0.3f;
+            hpBar.anchoredPosition = home + new Vector2(Mathf.Sin(t * 70f) * 9f * k, 0f);
+            yield return null;
+        }
+        hpBar.anchoredPosition = home;
+        shake = null;
     }
 
     public void UpdateLevelDisplay()

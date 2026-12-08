@@ -95,11 +95,15 @@ Style chung cho mọi prompt (theo art direction đã chốt): *2D cartoon, glos
 - **B17 (một phần)** Sidebar xếp theo nhóm: trái = quà/ưu đãi (Gift, Daily, Starter Pack, Battle Pass, Special Offer), phải = tiến trình (Backpack, Collection, Missions, Skill Lab, Gold Dungeon), 5/5. Chữ dưới icon nằm trong ảnh nên chưa phóng to được (cần art).
 - **B18** Bỏ dòng "Login today" khỏi Task Daily; thưởng đăng nhập chỉ nhận ở Daily Reward.
 - **B19** Map: chạm hành tinh = chọn màn, bảng STAGE hiện thêm dòng REWARD (coin/gem/EXP, tính theo lần đầu / chơi lại / đã 3 sao); chạm lại hoặc bấm nút mới vào trận.
-- **A10** Bottom nav: chữ SHOP / UPGRADE / HOME / MAP / RANK dưới icon (dựng sẵn trong HomeScene, `Nav_Label`, viền tối `Home/NAV_TextOutline.mat`).
+- **A10** Bottom nav: đã thử thêm chữ dưới icon rồi bỏ theo ý người dùng (không cần thiết). Giữ nguyên icon.
 - **A12/A13** Backpack và Equipment: hình minh hoạ thùng hàng trống + drone (`Resources/UI/EmptyState/EmptyCargo.png`, ChatGPT) kèm gợi ý cách kiếm thêm, hiện ở đáy danh sách khi còn đủ chỗ trống (`EmptyStateArt`). Collection chưa gắn.
 - **B20** Avatar có nhãn "PILOTS" để biết bấm vào mở bảng Phi công.
 - **B21** Settings: thêm hàng VIBRATION (icon `Pause/PAU_Icon_Vibration.png`, ChatGPT) ở cả Home và Pause, dòng phiên bản ở Settings của Home; khung Settings cao hơn cho đủ chỗ. Chưa có ngôn ngữ / cloud save.
 - **B22** Top bar: số năng lượng tách khỏi tia sét, hiện "8/30" + đồng hồ hồi nhỏ bên dưới.
+- **B8 (art)** Màn hồi sinh: tiêu đề mới "REVIVE?" (`Popup/title_revive.png`, ChatGPT) thay "GAME OVER".
+- **A11** Thanh máu trong trận: dòng trên thanh hiện "HP 3/4" (xanh lá / đỏ khi ≤1/3) thay tên phi công; mất máu thì thanh rung nhẹ.
+- **A13 (Collection)** Tab My Ships có hình minh hoạ + "Unlock more ships in the Shop." ở khoảng trống dưới.
+- **B13 (Task)** Tên nhiệm vụ dài tự co chữ và không chạm icon thưởng.
 - **Lỗi phát hiện thêm** Backpack (và vài bảng dựng bằng code) đôi khi gắn vào canvas lồng `TopBar_Panel` nên bị che, bấm Backpack không thấy gì. Sửa: dùng `rootCanvas`.
 - **A9** Gold Dungeon: tiêu đề hẹp lại, nút ENTER dùng nút xanh lá có icon play (`Pause/PAU_Btn_Resume`, qua `GoldDungeonArt.enterButton`).
 

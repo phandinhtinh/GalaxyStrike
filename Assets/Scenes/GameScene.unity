@@ -2535,7 +2535,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 640}
-  m_SizeDelta: {x: 960, y: 250}
+  m_SizeDelta: {x: 960, y: 284}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &207575284
 MonoBehaviour:
@@ -2557,7 +2557,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 5f22ec2eeeb615b48a856ad6563f1b02, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 31551a7e49c976f4aa32ce03d79af36b, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

@@ -275,6 +275,7 @@ namespace GalaxyStrike.UI.Tasks
                     if (icon != null)
                         row.icon.sprite = icon;
                 }
+                FitTitle(row);
                 if (row.title != null)
                     row.title.text = task.isDailyLoginReward && save != null
                         ? $"Login Day {save.DailyLoginDayIndex + 1}/{DailyLoginRewards.Count}"
@@ -297,6 +298,33 @@ namespace GalaxyStrike.UI.Tasks
 
                 RenderActionButton(row, complete, claimed);
             }
+        }
+
+        private readonly HashSet<TaskPopupRowView> fittedTitles = new HashSet<TaskPopupRowView>();
+
+        /// <summary>
+        /// Tên nhiệm vụ dài ("Destroy 500 enemies") không được chạm icon thưởng: chặn mép phải trước icon
+        /// đầu tiên và cho chữ tự co tới 70%. Làm một lần cho mỗi dòng.
+        /// </summary>
+        private void FitTitle(TaskPopupRowView row)
+        {
+            TMP_Text title = row.title;
+            if (title == null || !fittedTitles.Add(row))
+                return;
+
+            title.enableAutoSizing = true;
+            title.fontSizeMax = title.fontSize;
+            title.fontSizeMin = title.fontSize * 0.7f;
+            if (row.rewardOneIcon == null)
+                return;
+
+            RectTransform titleRect = title.rectTransform;
+            RectTransform icon = row.rewardOneIcon.rectTransform;
+            Vector3 iconLeftWorld = icon.TransformPoint(new Vector3(icon.rect.xMin, 0f, 0f));
+            float iconLeft = titleRect.parent.InverseTransformPoint(iconLeftWorld).x - 12f;
+            float titleRight = titleRect.localPosition.x + titleRect.rect.xMax;
+            if (titleRight > iconLeft)
+                titleRect.offsetMax -= new Vector2(titleRight - iconLeft, 0f);
         }
 
         /// <summary>

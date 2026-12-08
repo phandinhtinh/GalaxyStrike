@@ -137,7 +137,13 @@ namespace GalaxyStrike.UI.Home
             SetTabState(enemiesTab, enemiesTabLabel, !ships);
             SetTabState(shipsTab, shipsTabLabel, ships);
             if (scroll != null)
+            {
                 scroll.verticalNormalizedPosition = 1f;
+                // Tab ít ô (My Ships): lấp khoảng trống dưới bằng hình minh hoạ; tab đầy tự ẩn.
+                EmptyStateArt.Refresh(scroll.viewport, grid, true,
+                    ships ? "Unlock more ships in the Shop." : "Meet new enemies in battle to fill your collection.",
+                    shipsTabLabel != null ? shipsTabLabel.font : null);
+            }
         }
 
         private static void SetTabState(Image tab, TextMeshProUGUI label, bool active)
