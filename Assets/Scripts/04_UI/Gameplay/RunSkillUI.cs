@@ -7,8 +7,8 @@ using UnityEngine.UI;
 using SkillId = GalaxyStrike.Data.RunSkillCatalog.Id;
 
 /// <summary>
-/// UI của <see cref="RunSkills"/>, dựng hoàn toàn bằng code: bảng "chọn 1 trong 3 thẻ"
-/// (dừng game khi mở); EXP hiện trên thanh WaveProgressHUD. Có 1 lượt đổi thẻ miễn phí mỗi trận.
+/// UI cá»§a <see cref="RunSkills"/>, dá»±ng hoÃ n toÃ n báº±ng code: báº£ng "chá»n 1 trong 3 tháº»"
+/// (dá»«ng game khi má»Ÿ); EXP hiá»‡n trÃªn thanh WaveProgressHUD. CÃ³ 1 lÆ°á»£t Ä‘á»•i tháº» miá»…n phÃ­ má»—i tráº­n.
 /// </summary>
 public sealed class RunSkillUI : MonoBehaviour
 {
@@ -61,7 +61,7 @@ public sealed class RunSkillUI : MonoBehaviour
         var scaler = gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1080f, 1920f);
-        // Khớp theo chiều rộng: 3 thẻ luôn vừa ngang trên máy dài (20:9).
+        // Khá»›p theo chiá»u rá»™ng: 3 tháº» luÃ´n vá»«a ngang trÃªn mÃ¡y dÃ i (20:9).
         scaler.matchWidthOrHeight = 0f;
         gameObject.AddComponent<GraphicRaycaster>();
 
@@ -80,8 +80,8 @@ public sealed class RunSkillUI : MonoBehaviour
             return;
         }
 
-        // Trận vừa kết thúc (boss chết cùng lúc lên cấp): nhường chỗ cho màn Victory/Game Over,
-        // không đụng timeScale vì các màn đó đã tự dừng game.
+        // Tráº­n vá»«a káº¿t thÃºc (boss cháº¿t cÃ¹ng lÃºc lÃªn cáº¥p): nhÆ°á»ng chá»— cho mÃ n Victory/Game Over,
+        // khÃ´ng Ä‘á»¥ng timeScale vÃ¬ cÃ¡c mÃ n Ä‘Ã³ Ä‘Ã£ tá»± dá»«ng game.
         if (GameManager.Instance != null && GameManager.Instance.IsRoundOver)
         {
             if (overlay.activeSelf) overlay.SetActive(false);
@@ -102,13 +102,13 @@ public sealed class RunSkillUI : MonoBehaviour
     }
 
     // ---------------------------------------------------------------------
-    // Bảng chọn thẻ
+    // Báº£ng chá»n tháº»
     // ---------------------------------------------------------------------
 
     private void BuildChoicePanel(RectTransform parent)
     {
         RectTransform root = Rect(parent, "SkillChoice_Overlay");
-        // Phủ cả vùng ngoài safe area để không lộ game phía sau.
+        // Phá»§ cáº£ vÃ¹ng ngoÃ i safe area Ä‘á»ƒ khÃ´ng lá»™ game phÃ­a sau.
         Anchor(root, Vector2.zero, Vector2.one);
         root.offsetMin = new Vector2(-400f, -400f);
         root.offsetMax = new Vector2(400f, 400f);
@@ -176,7 +176,7 @@ public sealed class RunSkillUI : MonoBehaviour
         }
         if (choices.Count == 0)
         {
-            // Mọi kỹ năng đã max: lần lên cấp này thành hồi 1 máu.
+            // Má»i ká»¹ nÄƒng Ä‘Ã£ max: láº§n lÃªn cáº¥p nÃ y thÃ nh há»“i 1 mÃ¡u.
             skills.SkipPick();
             PlayerController.Instance?.SetHealth(PlayerController.Instance.CurrentHealth + 1);
             return;
@@ -200,7 +200,7 @@ public sealed class RunSkillUI : MonoBehaviour
 
             RunSkillCatalog.Skill skill = RunSkillCatalog.Get(choices[i]);
             RunSkillCatalog.Skill parent = skill.Requires != null ? RunSkillCatalog.Get(skill.Requires.Value) : null;
-            // Thẻ phụ/tiến hoá mang dáng vũ khí gốc.
+            // Tháº» phá»¥/tiáº¿n hoÃ¡ mang dÃ¡ng vÅ© khÃ­ gá»‘c.
             bool weaponLook = skill.IsWeapon || parent != null;
             int next = skills.Level(skill.Id) + 1;
             Transform card = cards[i].transform;
@@ -252,7 +252,7 @@ public sealed class RunSkillUI : MonoBehaviour
         }
     }
 
-    /// <summary>Chấm cấp: vàng = đã có, xanh = cấp sắp nhận, tối = còn lại (tới cấp tối đa trong trận).</summary>
+    /// <summary>Cháº¥m cáº¥p: vÃ ng = Ä‘Ã£ cÃ³, xanh = cáº¥p sáº¯p nháº­n, tá»‘i = cÃ²n láº¡i (tá»›i cáº¥p tá»‘i Ä‘a trong tráº­n).</summary>
     private static void ShowPips(Transform pips, int owned, int cap)
     {
         float left = -(cap * PipSize + (cap - 1) * PipGap) * 0.5f + PipSize * 0.5f;
@@ -268,7 +268,7 @@ public sealed class RunSkillUI : MonoBehaviour
     }
 
     // ---------------------------------------------------------------------
-    // Hàng ô kỹ năng đang có (vũ khí | chỉ số)
+    // HÃ ng Ã´ ká»¹ nÄƒng Ä‘ang cÃ³ (vÅ© khÃ­ | chá»‰ sá»‘)
     // ---------------------------------------------------------------------
 
     private void BuildSlotBar(RectTransform parent)
@@ -351,10 +351,10 @@ public sealed class RunSkillUI : MonoBehaviour
     }
 
     // ---------------------------------------------------------------------
-    // Tiện ích dựng UI
+    // Tiá»‡n Ã­ch dá»±ng UI
     // ---------------------------------------------------------------------
 
-    private static RectTransform Rect(Transform parent, string name)
+    internal static RectTransform Rect(Transform parent, string name)
     {
         var go = new GameObject(name, typeof(RectTransform));
         var rect = (RectTransform)go.transform;
@@ -362,20 +362,20 @@ public sealed class RunSkillUI : MonoBehaviour
         return rect;
     }
 
-    private static void Anchor(RectTransform rect, Vector2 min, Vector2 max)
+    internal static void Anchor(RectTransform rect, Vector2 min, Vector2 max)
     {
         rect.anchorMin = min;
         rect.anchorMax = max;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 
-    private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+    internal static void Place(RectTransform rect, Vector2 position, Vector2 size)
     {
         rect.anchoredPosition = position;
         rect.sizeDelta = size;
     }
 
-    private static Image AddImage(Transform parent, string name, Color color)
+    internal static Image AddImage(Transform parent, string name, Color color)
     {
         Image image = Rect(parent, name).gameObject.AddComponent<Image>();
         image.color = color;
@@ -383,7 +383,7 @@ public sealed class RunSkillUI : MonoBehaviour
         return image;
     }
 
-    private static Button AddButton(Transform parent, string name, Color color)
+    internal static Button AddButton(Transform parent, string name, Color color)
     {
         Image image = AddImage(parent, name, color);
         image.raycastTarget = true;
@@ -392,7 +392,7 @@ public sealed class RunSkillUI : MonoBehaviour
         return button;
     }
 
-    private static TextMeshProUGUI Text(Transform parent, string value, float size, Color color, string name = "Text")
+    internal static TextMeshProUGUI Text(Transform parent, string value, float size, Color color, string name = "Text")
     {
         TextMeshProUGUI text = Rect(parent, name).gameObject.AddComponent<TextMeshProUGUI>();
         text.text = value;

@@ -79,6 +79,26 @@ namespace GalaxyStrike.Tests
         }
 
         [Test]
+        public void RollSequence_CountsEarlierPicks_AndStopsWhenNothingLeft()
+        {
+            // Chỉ còn Attack cấp 2 -> 3 nâng được: rút 3 lần chỉ ra 1 thẻ.
+            var owned = new Dictionary<SkillId, int>();
+            foreach (RunSkillCatalog.Skill skill in RunSkillCatalog.All)
+                owned[skill.Id] = skill.MaxLevel;
+            owned[SkillId.Attack] = 2;
+            CollectionAssert.AreEqual(new[] { SkillId.Attack }, RunSkillCatalog.RollSequence(owned, 3, new System.Random(5)));
+
+            // Từ rỗng: 3 thẻ, không vượt cấp tối đa của từng skill.
+            for (int seed = 0; seed < 100; seed++)
+            {
+                var picks = RunSkillCatalog.RollSequence(new Dictionary<SkillId, int>(), 3, new System.Random(seed));
+                Assert.AreEqual(3, picks.Count);
+                foreach (SkillId id in picks)
+                    Assert.LessOrEqual(picks.FindAll(p => p == id).Count, RunSkillCatalog.Get(id).MaxLevel);
+            }
+        }
+
+        [Test]
         public void Roll_NoNewPassiveWhenSlotsFull()
         {
             var owned = new Dictionary<SkillId, int>

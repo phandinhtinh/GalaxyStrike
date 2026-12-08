@@ -60,11 +60,14 @@ public sealed class RunSkills : MonoBehaviour
         if (GalaxyStrike.Save.SaveManager.Instance != null)
             expBonusPercent = GalaxyStrike.Save.SaveManager.Instance.GetLoadoutBonus().ExpPercent;
         RunSkillUI.Create(this);
+        BattleSuppliesUI.Create(this);
+        Enemy.OnEnemyDied += OnEnemyDied;
     }
 
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        Enemy.OnEnemyDied -= OnEnemyDied;
         // Cưa/tia không phải con của tàu: tàu bị huỷ (Game Over) thì dọn theo.
         foreach (Transform saw in saws)
             if (saw != null) Destroy(saw.gameObject);
@@ -125,11 +128,39 @@ public sealed class RunSkills : MonoBehaviour
     public List<SkillId> EvolutionChoices() =>
         PendingEvolution != null ? RunSkillCatalog.Evolutions(PendingEvolution.Value, owned) : new List<SkillId>();
 
-    public void Choose(SkillId id)
+    /// <summary>Số lần "Battle Supplies" (3 nâng cấp miễn phí) đang chờ mở, nhận khi hạ mini-boss.</summary>
+    public int PendingSupplies { get; private set; }
+    private int lastSupplyWave = -1;
+    private EnemySpawner spawner;
+
+    private void OnEnemyDied(Enemy enemy)
+    {
+        if (enemy == null || !enemy.IsBoss) return;
+        if (spawner == null) spawner = FindFirstObjectByType<EnemySpawner>();
+        int wave = spawner != null ? spawner.CurrentWaveNumber : 0;
+        // Boss cuối kết thúc màn; boss nhiều thân chỉ thưởng một lần mỗi wave.
+        if (spawner != null && wave >= spawner.WaveCount) return;
+        if (wave == lastSupplyWave) return;
+        lastSupplyWave = wave;
+        PendingSupplies++;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Rút <paramref name="count"/> nâng cấp nối tiếp (lần sau tính cả lần trước); có thể ít hơn khi gần max hết.</summary>
+    public List<SkillId> RollSupplies(int count) => RunSkillCatalog.RollSequence(owned, count, rng, IsBlocked, RunCap);
+
+    public void ConsumeSupply()
+    {
+        PendingSupplies = Mathf.Max(0, PendingSupplies - 1);
+        Changed?.Invoke();
+    }
+
+    /// <param name="free">Thẻ thưởng (Battle Supplies): không trừ lượt chọn khi lên cấp.</param>
+    public void Choose(SkillId id, bool free = false)
     {
         RunSkillCatalog.Skill skill = RunSkillCatalog.Get(id);
         if (skill.IsEvolution) PendingEvolution = null;
-        else PendingPicks = Mathf.Max(0, PendingPicks - 1);
+        else if (!free) PendingPicks = Mathf.Max(0, PendingPicks - 1);
         int level = Level(id) + 1;
         owned[id] = level;
 

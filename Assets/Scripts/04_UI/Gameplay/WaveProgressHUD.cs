@@ -20,6 +20,7 @@ public class WaveProgressHUD : MonoBehaviour
     private void Start()
     {
         spawner = FindFirstObjectByType<EnemySpawner>();
+        WaveTrackHUD.Create(spawner);
         var root = (RectTransform)transform;
 
         // Home's dark sidebar panel, turned on its side, sits behind the wave label.

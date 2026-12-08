@@ -181,6 +181,27 @@ namespace GalaxyStrike.Data
             return picks;
         }
 
+        /// <summary>
+        /// Rút <paramref name="count"/> nâng cấp nối tiếp như thể nhận từng cái một (cấp và ô tính dồn);
+        /// dừng sớm khi không còn gì để nâng. Dùng cho Battle Supplies.
+        /// </summary>
+        public static List<Id> RollSequence(IReadOnlyDictionary<Id, int> owned, int count, Random rng,
+                                            Func<Id, bool> isBlocked = null, Func<Id, int> runCap = null)
+        {
+            var sim = new Dictionary<Id, int>();
+            foreach (KeyValuePair<Id, int> pair in owned) sim[pair.Key] = pair.Value;
+            var picks = new List<Id>(count);
+            for (int i = 0; i < count; i++)
+            {
+                List<Id> roll = Roll(sim, rng, isBlocked, runCap);
+                if (roll.Count == 0) break;
+                picks.Add(roll[0]);
+                sim.TryGetValue(roll[0], out int level);
+                sim[roll[0]] = level + 1;
+            }
+            return picks;
+        }
+
         public static int DefaultLabLevel(Id id) => Get(id).StartsUnlocked ? 1 : 0;
 
         /// <summary>Giá Coin để lên bậc Lab kế tiếp từ <paramref name="labLevel"/> (0 = mở khoá).</summary>

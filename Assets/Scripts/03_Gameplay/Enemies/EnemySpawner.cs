@@ -92,6 +92,10 @@ public class EnemySpawner : MonoBehaviour
     /// <summary>Số thứ tự wave đang chạy (1-based, kẹp trong khoảng hợp lệ).</summary>
     public int CurrentWaveNumber => waves.Count == 0 ? 0 : Mathf.Min(currentWaveIndex + 1, waves.Count);
 
+    /// <summary>Wave thứ <paramref name="index"/> (0-based) là wave boss/mini-boss.</summary>
+    public bool IsBossWave(int index) =>
+        index >= 0 && index < waves.Count && waves[index].formation == FormationType.Boss;
+
     /// <summary>Đã báo thắng màn chưa.</summary>
     public bool IsStageComplete => isVictoryTriggered;
 
