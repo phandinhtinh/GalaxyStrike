@@ -5,18 +5,21 @@ namespace GalaxyStrike.Data
 {
     /// <summary>
     /// Kỹ năng roguelike trong trận: lên cấp thì chọn 1 trong 3 thẻ ngẫu nhiên.
-    /// Vũ khí phụ chiếm slot (tối đa <see cref="MaxWeapons"/>), chỉ số thì không giới hạn.
+    /// Vũ khí phụ tối đa <see cref="MaxWeapons"/> ô, chỉ số tối đa <see cref="MaxPassives"/> ô.
     /// Chỉ chứa dữ liệu + luật rút thẻ; hiệu ứng gameplay nằm ở RunSkills.
     /// </summary>
     public static class RunSkillCatalog
     {
-        public const int MaxWeapons = 3;
+        public const int MaxWeapons = 5;
+        public const int MaxPassives = 5;
         public const int ChoiceCount = 3;
 
         /// <summary>Bậc Skill Lab cao nhất. 0 = chưa mở khoá (không xuất hiện trong trận).</summary>
         public const int MaxLabLevel = 3;
 
-        public enum Id { Missile, Drone, SideCannon, Shockwave, Lightning, Firepower, Attack, RapidFire, Hull, Barrier }
+        // Chỉ thêm vào cuối: save Skill Lab lưu theo số thứ tự Id.
+        public enum Id { Missile, Drone, SideCannon, Shockwave, Lightning, Firepower, Attack, RapidFire, Hull, Barrier,
+                         SolarLance, StarSaws, NovaSlash, SeekerShards, LuckyStar, VitalCore, PhaseShrink }
 
         public sealed class Skill
         {
@@ -52,6 +55,20 @@ namespace GalaxyStrike.Data
                 { "Max HP +1 and repair 1", "Max HP +1 and repair 1", "Max HP +1 and repair 1" } },
             new Skill { Id = Id.Barrier, Name = "AUTO BARRIER", MaxLevel = 3, Levels = new[]
                 { "Shield for 1.5s every 14s", "Shield every 11s", "Shield every 8s" } },
+            new Skill { Id = Id.SolarLance, Name = "SOLAR LANCE", IsWeapon = true, MaxLevel = 5, Levels = new[]
+                { "Fires a 2s burning beam straight up every 5s", "Beam width +40%", "Beam lasts +1s", "Beam damage +1", "Beam every 3.5s" } },
+            new Skill { Id = Id.StarSaws, Name = "STAR SAWS", IsWeapon = true, MaxLevel = 5, Levels = new[]
+                { "A saw blade orbits your ship", "+1 saw blade", "Saw damage +2", "+1 saw blade", "Saws spin faster and wider" } },
+            new Skill { Id = Id.NovaSlash, Name = "NOVA SLASH", IsWeapon = true, MaxLevel = 5, Levels = new[]
+                { "Slashes enemies in front of you every 2s", "Slash range +25%", "Slash damage +2", "Slash every 1.4s", "Slash hits all around you" } },
+            new Skill { Id = Id.SeekerShards, Name = "SEEKER SHARDS", IsWeapon = true, MaxLevel = 5, Levels = new[]
+                { "Launches 2 shards that hunt enemies every 2.5s", "+1 shard", "Shard damage +2", "Launch every 1.8s", "+2 shards" } },
+            new Skill { Id = Id.LuckyStar, Name = "LUCKY STAR", MaxLevel = 3, Levels = new[]
+                { "10% chance to crit for x2 damage", "Crit chance +10%, crit damage +50%", "Crit chance +10%, crit damage +50%" } },
+            new Skill { Id = Id.VitalCore, Name = "VITAL CORE", MaxLevel = 3, Levels = new[]
+                { "Max HP +20% and heal that much", "Max HP +20% and heal that much", "Max HP +20% and heal that much" } },
+            new Skill { Id = Id.PhaseShrink, Name = "PHASE SHRINK", MaxLevel = 2, Levels = new[]
+                { "Ship and hitbox 12% smaller", "Ship and hitbox 12% smaller" } },
         };
 
         public static Skill Get(Id id) => All[(int)id];
@@ -64,16 +81,20 @@ namespace GalaxyStrike.Data
         /// <param name="runCap">Cấp tối đa trong trận theo Skill Lab (0 = khoá); null = <see cref="Skill.MaxLevel"/>.</param>
         public static List<Id> Roll(IReadOnlyDictionary<Id, int> owned, Random rng, Func<Id, bool> isBlocked = null, Func<Id, int> runCap = null)
         {
-            int weapons = 0;
+            int weapons = 0, passives = 0;
             foreach (KeyValuePair<Id, int> pair in owned)
-                if (pair.Value > 0 && Get(pair.Key).IsWeapon) weapons++;
+                if (pair.Value > 0)
+                {
+                    if (Get(pair.Key).IsWeapon) weapons++;
+                    else passives++;
+                }
 
             var pool = new List<Id>();
             foreach (Skill skill in All)
             {
                 owned.TryGetValue(skill.Id, out int level);
                 if (level >= (runCap != null ? runCap(skill.Id) : skill.MaxLevel)) continue;
-                if (skill.IsWeapon && level == 0 && weapons >= MaxWeapons) continue;
+                if (level == 0 && (skill.IsWeapon ? weapons >= MaxWeapons : passives >= MaxPassives)) continue;
                 if (isBlocked != null && isBlocked(skill.Id)) continue;
                 pool.Add(skill.Id);
             }

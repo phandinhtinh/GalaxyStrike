@@ -178,6 +178,13 @@ public class PlayerController : MonoBehaviour
     public int RunBonusDamage { get; set; }
     /// <summary>Hệ số chu kỳ bắn từ kỹ năng trong trận (&lt; 1 = bắn nhanh hơn).</summary>
     public float RunFireRateScale { get; set; } = 1f;
+    /// <summary>Tỉ lệ chí mạng 0..1 và hệ số sát thương chí mạng (kỹ năng trong trận).</summary>
+    public float RunCritChance { get; set; }
+    public float RunCritMultiplier { get; set; } = 2f;
+
+    /// <summary>Tung chí mạng cho một đòn đánh của người chơi.</summary>
+    public int RollCrit(int damage) =>
+        RunCritChance > 0f && Random.value < RunCritChance ? Mathf.CeilToInt(damage * RunCritMultiplier) : damage;
 
     /// <summary>
     /// Vòng lặp chính mỗi frame: bỏ qua hoàn toàn khi game đang pause (timeScale = 0),
@@ -535,6 +542,7 @@ public class PlayerController : MonoBehaviour
         int finalDamage = equipment != null
             ? equipment.ResolveDamage(PlayerDamage)
             : PlayerDamage;
+        finalDamage = RollCrit(finalDamage);
 
         Bullet bullet = bulletObject.GetComponent<Bullet>();
         if (bullet != null)

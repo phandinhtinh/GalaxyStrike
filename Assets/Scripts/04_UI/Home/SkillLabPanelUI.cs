@@ -124,8 +124,23 @@ namespace GalaxyStrike.UI.Home
 
             Sprite slot = LoadSliced("BackpackItemSlot", 0.15f, 0.15f, 500f);
             Sprite tab = LoadSliced("BackpackTabActive", 0.12f, 0.22f, 500f);
+            // Danh sách cuộn dọc: số skill vượt chiều cao khung.
+            RectTransform viewport = Rect(panel, "Viewport");
+            Place(viewport, new Vector2(0f, -120f), new Vector2(940f, 1380f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear; // nhận kéo cuộn
+            RectTransform content = Rect(viewport, "Content");
+            float contentHeight = RunSkillCatalog.All.Length * 138f + 10f;
+            content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 1f);
+            Place(content, new Vector2(0f, 0f), new Vector2(940f, contentHeight));
+            ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+
             for (int i = 0; i < RunSkillCatalog.All.Length; i++)
-                rows.Add(BuildRow(panel, RunSkillCatalog.All[i], new Vector2(0f, 520f - i * 138f), slot, tab));
+                rows.Add(BuildRow(content, RunSkillCatalog.All[i], new Vector2(0f, contentHeight * 0.5f - 69f - i * 138f), slot, tab));
 
             PopupTransition.Attach(overlay, panel);
             overlay.SetActive(false);

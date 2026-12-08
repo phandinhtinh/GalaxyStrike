@@ -15,7 +15,7 @@ public sealed class RunSkillUI : MonoBehaviour
     private const float FirstPickDelay = 3.5f;
     private const float CardWidth = 320f, CardHeight = 650f;
     private const float PipSize = 22f, PipGap = 10f;
-    private const float SlotSize = 96f, SlotGap = 14f, SlotGroupGap = 44f;
+    private const float SlotSize = 84f, SlotGap = 10f, SlotGroupGap = 44f;
     private static readonly Color WeaponTint = new Color(1f, 0.55f, 0.15f);
     private static readonly Color StatTint = new Color(0.2f, 0.75f, 1f);
     private static readonly Color PipOwned = new Color(1f, 0.82f, 0.2f);
@@ -25,7 +25,7 @@ public sealed class RunSkillUI : MonoBehaviour
     private static readonly Color SlotEmpty = new Color(0.08f, 0.1f, 0.18f, 0.9f);
 
     private static readonly int MaxPips = MaxSkillLevel();
-    private static readonly int PassiveSlots = CountSkills(weapon: false);
+    private const int PassiveSlots = RunSkillCatalog.MaxPassives;
 
     private RunSkills skills;
     private RunSkillArtSO art;
@@ -285,14 +285,6 @@ public sealed class RunSkillUI : MonoBehaviour
         foreach (RunSkillCatalog.Skill skill in RunSkillCatalog.All)
             max = Mathf.Max(max, skill.MaxLevel);
         return max;
-    }
-
-    private static int CountSkills(bool weapon)
-    {
-        int count = 0;
-        foreach (RunSkillCatalog.Skill skill in RunSkillCatalog.All)
-            if (skill.IsWeapon == weapon) count++;
-        return count;
     }
 
     private void Reroll()

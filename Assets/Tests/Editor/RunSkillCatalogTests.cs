@@ -21,18 +21,36 @@ namespace GalaxyStrike.Tests
             var owned = new Dictionary<SkillId, int>
             {
                 { SkillId.Missile, 1 }, { SkillId.Drone, 1 }, { SkillId.SideCannon, 5 },
+                { SkillId.SolarLance, 1 }, { SkillId.StarSaws, 1 },
                 { SkillId.Attack, 3 },
             };
+            Assert.AreEqual(RunSkillCatalog.MaxWeapons, 5, "update owned weapons above when MaxWeapons changes");
             for (int seed = 0; seed < 200; seed++)
             {
                 foreach (SkillId id in RunSkillCatalog.Roll(owned, new System.Random(seed)))
                 {
                     Assert.AreNotEqual(SkillId.Shockwave, id);
                     Assert.AreNotEqual(SkillId.Lightning, id);
+                    Assert.AreNotEqual(SkillId.NovaSlash, id);
+                    Assert.AreNotEqual(SkillId.SeekerShards, id);
                     Assert.AreNotEqual(SkillId.SideCannon, id);
                     Assert.AreNotEqual(SkillId.Attack, id);
                 }
             }
+        }
+
+        [Test]
+        public void Roll_NoNewPassiveWhenSlotsFull()
+        {
+            var owned = new Dictionary<SkillId, int>
+            {
+                { SkillId.Firepower, 1 }, { SkillId.Attack, 1 }, { SkillId.RapidFire, 1 },
+                { SkillId.Hull, 1 }, { SkillId.Barrier, 1 },
+            };
+            Assert.AreEqual(RunSkillCatalog.MaxPassives, owned.Count);
+            for (int seed = 0; seed < 200; seed++)
+                foreach (SkillId id in RunSkillCatalog.Roll(owned, new System.Random(seed)))
+                    Assert.IsTrue(RunSkillCatalog.Get(id).IsWeapon || owned.ContainsKey(id), id + " is a new passive");
         }
 
         [Test]

@@ -33,9 +33,19 @@ public sealed class RunSkills : MonoBehaviour
     private PlayerController player;
     private PlayerEquipment equipment;
     private float missileTimer, droneTimer, sideTimer, shockTimer, zapTimer, barrierTimer;
-    private LineRenderer bolt;
+    private float beamTimer, beamLeft, beamTick, slashTimer, seekerTimer, sawAngle;
+    private LineRenderer bolt, beam, slash;
     private float expBonusPercent, expRemainder;
-    private float boltAlpha;
+    private float boltAlpha, slashAlpha;
+    private readonly List<Transform> saws = new List<Transform>();
+    private readonly Dictionary<Enemy, float> sawNextHit = new Dictionary<Enemy, float>();
+    private static Sprite sawSprite, shardSprite;
+
+    private static readonly Color BeamCore = new Color(1f, 1f, 0.85f, 1f);
+    private static readonly Color BeamColor = new Color(1f, 0.55f, 0.15f, 0.7f);
+    private static readonly Color SlashColor = new Color(0.75f, 0.55f, 1f, 1f);
+    private static readonly Color SawColor = new Color(0.7f, 0.95f, 1f, 1f);
+    private static readonly Color ShardColor = new Color(0.55f, 1f, 0.8f, 1f);
 
     private void Awake()
     {
@@ -50,6 +60,11 @@ public sealed class RunSkills : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        // Cưa/tia không phải con của tàu: tàu bị huỷ (Game Over) thì dọn theo.
+        foreach (Transform saw in saws)
+            if (saw != null) Destroy(saw.gameObject);
+        if (beam != null) Destroy(beam.gameObject);
+        if (slash != null) Destroy(slash.gameObject);
     }
 
     public int Level(SkillId id) => owned.TryGetValue(id, out int level) ? level : 0;
@@ -111,6 +126,15 @@ public sealed class RunSkills : MonoBehaviour
             case SkillId.RapidFire: player.RunFireRateScale /= 1.12f; break;
             case SkillId.Hull: player.AddMaxHealth(1, 1); break;
             case SkillId.Drone: EnsureDrones(level >= 2 ? 2 : 1); break;
+            case SkillId.LuckyStar:
+                player.RunCritChance += 0.1f;
+                if (level >= 2) player.RunCritMultiplier += 0.5f;
+                break;
+            case SkillId.VitalCore:
+                int extra = Mathf.Max(1, Mathf.RoundToInt(player.MaxHealth * 0.2f));
+                player.AddMaxHealth(extra, extra);
+                break;
+            case SkillId.PhaseShrink: transform.localScale *= 0.88f; break;
         }
 
         AudioManager.Play(SfxCue.PowerUp);
@@ -120,10 +144,14 @@ public sealed class RunSkills : MonoBehaviour
 
     private void Update()
     {
-        UpdateBolt();
+        FadeLine(bolt, ref boltAlpha, BoltColor, 6f);
+        FadeLine(slash, ref slashAlpha, SlashColor, 5f);
         if (Time.timeScale <= 0f || player == null || player.IsDowned ||
             (GameManager.Instance != null && GameManager.Instance.IsRoundOver))
+        {
+            if (beam != null && Time.timeScale > 0f) beam.enabled = false;
             return;
+        }
 
         float dt = Time.deltaTime;
         TickMissiles(dt);
@@ -132,6 +160,10 @@ public sealed class RunSkills : MonoBehaviour
         TickShockwave(dt);
         TickLightning(dt);
         TickBarrier(dt);
+        TickSolarLance(dt);
+        TickStarSaws(dt);
+        TickNovaSlash(dt);
+        TickSeekerShards(dt);
     }
 
     private bool Due(ref float timer, float interval, float dt)
@@ -155,7 +187,7 @@ public sealed class RunSkills : MonoBehaviour
             GameObject rocket = BulletPool.Instance.Spawn(equipment.RocketPrefab,
                 transform.position + new Vector3(x, 0.3f, 0f), Quaternion.Euler(0f, 0f, -x * 40f));
             if (rocket != null && rocket.TryGetComponent(out HomingProjectile homing))
-                homing.Initialize(player.PlayerDamage + 1);
+                homing.Initialize(player.RollCrit(player.PlayerDamage + 1));
         }
     }
 
@@ -224,7 +256,7 @@ public sealed class RunSkills : MonoBehaviour
             if (i >= enemies.Count) continue;
             Enemy enemy = enemies[i];
             if (enemy != null && ((Vector2)enemy.transform.position - center).sqrMagnitude <= radiusSq)
-                enemy.TakeDamage(damage);
+                enemy.TakeDamage(player.RollCrit(damage));
         }
     }
 
@@ -263,7 +295,7 @@ public sealed class RunSkills : MonoBehaviour
         foreach (Enemy enemy in zapTargets)
         {
             VfxSpawner.SpawnHitSpark(enemy.transform.position, BoltColor);
-            enemy.TakeDamage(damage);
+            enemy.TakeDamage(player.RollCrit(damage));
         }
     }
 
@@ -344,13 +376,233 @@ public sealed class RunSkills : MonoBehaviour
         bolt.enabled = true;
     }
 
-    private void UpdateBolt()
+    private static void FadeLine(LineRenderer line, ref float alpha, Color color, float speed)
     {
-        if (bolt == null || !bolt.enabled) return;
-        boltAlpha -= Time.deltaTime * 6f;
-        if (boltAlpha <= 0f) { bolt.enabled = false; return; }
-        Color c = BoltColor;
-        c.a = boltAlpha;
-        bolt.startColor = bolt.endColor = c;
+        if (line == null || !line.enabled) return;
+        alpha -= Time.deltaTime * speed;
+        if (alpha <= 0f) { line.enabled = false; return; }
+        color.a = alpha;
+        line.startColor = line.endColor = color;
+    }
+
+    private static LineRenderer NewLine(string name, float width, int sortingOrder)
+    {
+        var line = new GameObject(name).AddComponent<LineRenderer>();
+        line.material = new Material(VfxShaders.Additive);
+        line.widthMultiplier = width;
+        line.useWorldSpace = true;
+        line.sortingOrder = sortingOrder;
+        line.enabled = false;
+        return line;
+    }
+
+    // ---------------------------------------------------------------------
+    // SOLAR LANCE: tia nóng bắn thẳng lên, đốt mọi quái trong cột.
+    // ---------------------------------------------------------------------
+
+    private void TickSolarLance(float dt)
+    {
+        int level = Level(SkillId.SolarLance);
+        if (level == 0) return;
+
+        if (beamLeft <= 0f)
+        {
+            if (!Due(ref beamTimer, level >= 5 ? 3.5f : 5f, dt)) return;
+            beamLeft = 2f + (level >= 3 ? 1f : 0f);
+            beamTick = 0f;
+            AudioManager.Play(SfxCue.Skill);
+        }
+
+        beamLeft -= dt;
+        float width = 0.35f * (level >= 2 ? 1.4f : 1f);
+        if (beam == null) beam = NewLine("RunSolarLance", width, 45);
+        if (beamLeft <= 0f) { beam.enabled = false; return; }
+
+        Vector3 from = transform.position + Vector3.up * 0.3f;
+        Camera cam = Camera.main;
+        float top = cam != null ? cam.ViewportToWorldPoint(new Vector3(0.5f, 1.05f, 0f)).y : from.y + 12f;
+        beam.enabled = true;
+        beam.positionCount = 2;
+        beam.SetPosition(0, from);
+        beam.SetPosition(1, new Vector3(from.x, top, from.z));
+        beam.widthMultiplier = width * Random.Range(0.85f, 1.1f);
+        beam.startColor = BeamCore;
+        beam.endColor = BeamColor;
+
+        beamTick -= dt;
+        if (beamTick > 0f) return;
+        beamTick = 0.25f;
+
+        int damage = 1 + (level >= 4 ? 1 : 0) + player.RunBonusDamage;
+        float reach = width * 0.5f + 0.35f; // + nửa thân quái
+        var enemies = Enemy.ActiveEnemies;
+        for (int i = enemies.Count - 1; i >= 0; i--)
+        {
+            if (i >= enemies.Count) continue;
+            Enemy enemy = enemies[i];
+            if (enemy == null || enemy.IsDead) continue;
+            Vector3 p = enemy.transform.position;
+            if (p.y >= from.y - 0.2f && p.y <= top && Mathf.Abs(p.x - from.x) <= reach)
+                enemy.TakeDamage(player.RollCrit(damage), new Vector3(from.x, p.y, p.z));
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // STAR SAWS: lưỡi cưa xoay quanh tàu, mỗi quái bị cắt tối đa 2 lần/giây.
+    // ---------------------------------------------------------------------
+
+    private void TickStarSaws(float dt)
+    {
+        int level = Level(SkillId.StarSaws);
+        if (level == 0) return;
+
+        int count = 1 + (level >= 2 ? 1 : 0) + (level >= 4 ? 1 : 0);
+        EnsureSaws(count);
+        float radius = 1.1f * (level >= 5 ? 1.25f : 1f);
+        sawAngle += 200f * (level >= 5 ? 1.5f : 1f) * dt;
+        int damage = 2 + (level >= 3 ? 2 : 0) + player.RunBonusDamage;
+        const float HitRadius = 0.45f;
+
+        if (sawNextHit.Count > 64) sawNextHit.Clear();
+        float now = Time.time;
+        for (int s = 0; s < saws.Count; s++)
+        {
+            float a = (sawAngle + s * 360f / saws.Count) * Mathf.Deg2Rad;
+            Vector3 pos = transform.position + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius;
+            saws[s].position = pos;
+            saws[s].Rotate(0f, 0f, -720f * dt);
+
+            var enemies = Enemy.ActiveEnemies;
+            for (int i = enemies.Count - 1; i >= 0; i--)
+            {
+                if (i >= enemies.Count) continue;
+                Enemy enemy = enemies[i];
+                if (enemy == null || enemy.IsDead) continue;
+                if (((Vector2)(enemy.transform.position - pos)).sqrMagnitude > HitRadius * HitRadius) continue;
+                if (sawNextHit.TryGetValue(enemy, out float next) && now < next) continue;
+                sawNextHit[enemy] = now + 0.5f;
+                enemy.TakeDamage(player.RollCrit(damage), pos);
+            }
+        }
+    }
+
+    private void EnsureSaws(int count)
+    {
+        if (saws.Count >= count) return;
+        if (sawSprite == null) sawSprite = MakeSawSprite();
+        SpriteRenderer hull = GetComponent<SpriteRenderer>();
+        while (saws.Count < count)
+        {
+            // Không làm con của tàu: PHASE SHRINK thu nhỏ tàu nhưng không thu bán kính cưa.
+            var sr = new GameObject("RunStarSaw").AddComponent<SpriteRenderer>();
+            sr.sprite = sawSprite;
+            sr.color = SawColor;
+            if (hull != null) { sr.sortingLayerID = hull.sortingLayerID; sr.sortingOrder = hull.sortingOrder + 2; }
+            saws.Add(sr.transform);
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // NOVA SLASH: chém nửa vòng phía trước (cấp 5: cả vòng).
+    // ---------------------------------------------------------------------
+
+    private void TickNovaSlash(float dt)
+    {
+        int level = Level(SkillId.NovaSlash);
+        if (level == 0 || !Due(ref slashTimer, level >= 4 ? 1.4f : 2f, dt))
+            return;
+
+        float radius = 1.8f * (level >= 2 ? 1.25f : 1f);
+        bool full = level >= 5;
+        int damage = 3 + (level >= 3 ? 2 : 0) + player.RunBonusDamage;
+        Vector3 center = transform.position;
+
+        bool hit = false;
+        var enemies = Enemy.ActiveEnemies;
+        for (int i = enemies.Count - 1; i >= 0; i--)
+        {
+            if (i >= enemies.Count) continue;
+            Enemy enemy = enemies[i];
+            if (enemy == null || enemy.IsDead) continue;
+            Vector2 to = enemy.transform.position - center;
+            if (to.sqrMagnitude > radius * radius || (!full && to.y < -0.1f)) continue;
+            enemy.TakeDamage(player.RollCrit(damage));
+            hit = true;
+        }
+
+        if (slash == null) slash = NewLine("RunNovaSlash", 0.16f, 46);
+        const int Points = 24;
+        float span = full ? 360f : 180f;
+        slash.positionCount = Points + 1;
+        for (int p = 0; p <= Points; p++)
+        {
+            float r = span * p / Points * Mathf.Deg2Rad;
+            slash.SetPosition(p, center + new Vector3(Mathf.Cos(r), Mathf.Sin(r), 0f) * radius);
+        }
+        slash.enabled = true;
+        slashAlpha = 1f;
+        if (hit) AudioManager.Play(SfxCue.Skill);
+    }
+
+    // ---------------------------------------------------------------------
+    // SEEKER SHARDS: phóng mảnh tự tìm quái (xem SeekerShard).
+    // ---------------------------------------------------------------------
+
+    private void TickSeekerShards(float dt)
+    {
+        int level = Level(SkillId.SeekerShards);
+        if (level == 0 || !Due(ref seekerTimer, level >= 4 ? 1.8f : 2.5f, dt))
+            return;
+
+        if (shardSprite == null) shardSprite = MakeShardSprite();
+        SpriteRenderer hull = GetComponent<SpriteRenderer>();
+        int layer = hull != null ? hull.sortingLayerID : 0, order = hull != null ? hull.sortingOrder + 2 : 10;
+        int count = 2 + (level >= 2 ? 1 : 0) + (level >= 5 ? 2 : 0);
+        int damage = 2 + (level >= 3 ? 2 : 0) + player.RunBonusDamage;
+        for (int i = 0; i < count; i++)
+        {
+            float angle = count == 1 ? 0f : Mathf.Lerp(-60f, 60f, i / (float)(count - 1));
+            SeekerShard.Launch(transform.position, angle, damage, shardSprite, layer, order, ShardColor);
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Sprite vẽ bằng code (chưa có art riêng cho cưa/mảnh).
+    // ---------------------------------------------------------------------
+
+    private static Sprite MakeSawSprite()
+    {
+        const int Size = 64;
+        var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+        float c = (Size - 1) * 0.5f;
+        for (int y = 0; y < Size; y++)
+        for (int x = 0; x < Size; x++)
+        {
+            float dx = x - c, dy = y - c;
+            float d = Mathf.Sqrt(dx * dx + dy * dy) / c;
+            float a = Mathf.Atan2(dy, dx);
+            float edge = 0.78f + 0.2f * Mathf.Repeat(a / (Mathf.PI * 2f) * 8f, 1f); // 8 răng cưa
+            bool solid = d <= edge && d >= 0.22f;
+            float shade = d > edge - 0.12f ? 1f : 0.75f;
+            tex.SetPixel(x, y, solid ? new Color(shade, shade, shade, 1f) : Color.clear);
+        }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), Size / 0.6f);
+    }
+
+    private static Sprite MakeShardSprite()
+    {
+        const int W = 16, H = 40;
+        var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+        for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+        {
+            // Hình thoi dài, mũi nhọn hướng lên.
+            float half = (y < H * 0.3f ? y / (H * 0.3f) : (H - 1 - y) / (H * 0.7f)) * W * 0.5f;
+            float dx = Mathf.Abs(x - (W - 1) * 0.5f);
+            tex.SetPixel(x, y, dx <= half ? new Color(1f, 1f, 1f, dx <= half * 0.5f ? 1f : 0.7f) : Color.clear);
+        }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), H / 0.42f);
     }
 }
