@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// <summary>Creates the scene-editable leaderboard hierarchy from the supplied UI kit.</summary>
 public static class GalaxyStrikeLeaderboardLayoutBuilder
 {
-    private const string SpriteFolder = "Assets/Sprites/UI/LeaderBoard_Panel/Sliced";
+    private const string SpriteFolder = "Assets/Art/UI/LeaderBoard_Panel/Sliced";
     private const string PanelPath = "Canvas/SafeArea_Container/UI_Panels/Leaderboard_Panel";
 
     [MenuItem("Tools/GalaxyStrike/Build Leaderboard Layout")]

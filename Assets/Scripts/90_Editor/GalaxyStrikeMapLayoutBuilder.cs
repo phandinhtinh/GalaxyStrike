@@ -10,9 +10,9 @@ using UnityEngine.UI;
 
 public static class GalaxyStrikeMapLayoutBuilder
 {
-    private const string ArtFolder = "Assets/Sprites/UI/Map_Panel/Campaign/";
-    private const string PlanetsPath = "Assets/Sprites/UI/Map_Panel/Source/Colorful Cartoon Planet Sprite Sheet.png";
-    private const string BackgroundPath = "Assets/Sprites/UI/ShopPanel/ShopSpaceBackground.png";
+    private const string ArtFolder = "Assets/Art/UI/Map_Panel/Campaign/";
+    private const string PlanetsPath = "Assets/Art/UI/Map_Panel/Source/Colorful Cartoon Planet Sprite Sheet.png";
+    private const string BackgroundPath = "Assets/Art/UI/ShopPanel/ShopSpaceBackground.png";
     private const string FontPath = "Assets/Art/UI/Fonts/BarlowCondensed-Bold SDF.asset";
     private static readonly Color MutedText = new Color32(172, 199, 228, 255);
     private static readonly Color CyanText = new Color32(123, 225, 255, 255);

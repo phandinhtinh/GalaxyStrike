@@ -11,7 +11,7 @@ using GalaxyStrike.UI.Home;
 public static class GalaxyStrikeBottomNavigationSetup
 {
     private const string ScenePath = "Assets/Scenes/HomeScene.unity";
-    private const string UiPath = "Assets/Sprites/UI/";
+    private const string UiPath = "Assets/Art/UI/HomePanel/";
 
     [MenuItem("Tools/Galaxy Strike/Build Bottom Navigation")]
     private static void BuildBottomNavigation()

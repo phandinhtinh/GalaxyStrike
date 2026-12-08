@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// <summary>Builds the standalone loading screen hierarchy from project sprites.</summary>
 public static class GalaxyStrikeLoadingSceneBuilder
 {
-    private const string SpriteFolder = "Assets/Sprites/UI/Loading_Screen";
+    private const string SpriteFolder = "Assets/Art/UI/Loading_Screen";
     private const string BackgroundSprite = "LoadingSpaceBackground";
     private const string LogoSprite = "GalaxyStrikeLogo";
     private const string ProgressSprite = "LoadingProgressFrameCropped";

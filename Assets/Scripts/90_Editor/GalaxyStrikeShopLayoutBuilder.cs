@@ -22,8 +22,8 @@ using Object = UnityEngine.Object;
 /// <summary>Builds an editable uGUI store from the project's ship catalog and existing icons.</summary>
 public static class GalaxyStrikeShopLayoutBuilder
 {
-    private const string Folder = "Assets/Sprites/UI/ShopPanel/";
-    private const string Atlas = "Assets/Sprites/Neon Sci-Fi Store UI Sprite Sheet.png";
+    private const string Folder = "Assets/Art/UI/ShopPanel/";
+    private const string Atlas = "Assets/Art/UI/Misc/Neon Sci-Fi Store UI Sprite Sheet.png";
     private const string PrefabPath = "Assets/Prefabs/ShopItemCardWide.prefab";
     private const string PackPrefabPath = "Assets/Prefabs/ShopPackCardWide.prefab";
     private static readonly Color Cyan = new Color32(0, 209, 255, 255);
@@ -101,8 +101,8 @@ public static class GalaxyStrikeShopLayoutBuilder
     private static void PrepareAssets()
     {
         font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
-        coin = Load("Assets/Sprites/coin.png");
-        gem = Load("Assets/Sprites/UI/Task_Panel/Rewards/Reward_Gem_GalaxyStrike.png");
+        coin = Load("Assets/Art/UI/Misc/coin.png");
+        gem = Load("Assets/Art/UI/Task_Panel/Rewards/Reward_Gem_GalaxyStrike.png");
         // Slice existing illustrations, excluding the old baked card frames and cart buttons.
         Slice("CategoryShips", Store(0), new Rect(.22f,.44f,.56f,.45f));
         Slice("CategoryWeapons", Store(33), new Rect(.22f,.42f,.56f,.45f));
@@ -159,7 +159,7 @@ public static class GalaxyStrikeShopLayoutBuilder
         Shadow(ship.gameObject,new Vector2(8,-10),new Color(0,.6f,1,.35f));
         var badge=Frame(frame.transform,"Featured_Badge",new Color32(211,76,255,255),13); Top(badge.rectTransform,4,4,276,51);
         badge.topColor=new Color32(163,34,224,255); badge.bottomColor=new Color32(83,6,158,255); badge.glowWidth=3;
-        Image star=Image(badge.transform,"Featured_Star",Load("Assets/Sprites/UI/LeaderBoard_Panel/Sliced/DecorativeStar.png")); Top(star.rectTransform,13,5,42,40);
+        Image star=Image(badge.transform,"Featured_Star",Load("Assets/Art/UI/LeaderBoard_Panel/Sliced/DecorativeStar.png")); Top(star.rectTransform,13,5,42,40);
         var featured=Text(badge.transform,"Featured_Label","FEATURED",30,Color.white); Top(featured.rectTransform,67,3,192,42); featured.fontStyle=FontStyles.Bold|FontStyles.Italic;
         var headline=Text(frame.transform,"Banner_Headline","NEW SHIP",55,Color.white,TextAlignmentOptions.Center); Top(headline.rectTransform,473,40,464,64); headline.fontStyle=FontStyles.Bold|FontStyles.Italic;
         var name=Text(frame.transform,"Banner_Ship_Name",nova.shipName,34,Cyan,TextAlignmentOptions.Center); Top(name.rectTransform,490,105,430,45); name.fontStyle=FontStyles.Bold|FontStyles.Italic;

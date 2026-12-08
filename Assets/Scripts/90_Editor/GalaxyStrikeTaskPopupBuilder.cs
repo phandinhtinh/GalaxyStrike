@@ -14,11 +14,11 @@ using UnityEngine.UI;
 /// <summary>Builds the HomeScene task popup from generated frame and icon assets.</summary>
 public static class GalaxyStrikeTaskPopupBuilder
 {
-    private const string FramePath = "Assets/Sprites/UI/Task_Panel/TaskPopupFrame.png";
-    private const string IconsPath = "Assets/Sprites/UI/Task_Panel/TaskIconsAtlas.png";
-    private const string RowFramePath = "Assets/Sprites/UI/Upgrade_Panel/Sliced/UpgradeRowFrameCleanTight.png";
-    private const string GoButtonPath = "Assets/Sprites/UI/Task_Panel/TaskButton_Go.png";
-    private const string ClaimButtonPath = "Assets/Sprites/UI/Task_Panel/TaskButton_Claim.png";
+    private const string FramePath = "Assets/Art/UI/Task_Panel/TaskPopupFrame.png";
+    private const string IconsPath = "Assets/Art/UI/Task_Panel/TaskIconsAtlas.png";
+    private const string RowFramePath = "Assets/Art/UI/Upgrade_Panel/Sliced/UpgradeRowFrameCleanTight.png";
+    private const string GoButtonPath = "Assets/Art/UI/Task_Panel/TaskButton_Go.png";
+    private const string ClaimButtonPath = "Assets/Art/UI/Task_Panel/TaskButton_Claim.png";
     private const string PopupName = "Task_Popup";
     private static readonly string[] IconNames =
     {
@@ -55,7 +55,7 @@ public static class GalaxyStrikeTaskPopupBuilder
         if (frameSprite == null || rowSprite == null || goButtonSprite == null || claimButtonSprite == null
             || taskIcons.Any(sprite => sprite == null))
         {
-            Debug.LogError("[Task UI] A required frame, action button, or task icon sprite is missing. Check the generated assets under Assets/Sprites/UI/Task_Panel.");
+            Debug.LogError("[Task UI] A required frame, action button, or task icon sprite is missing. Check the generated assets under Assets/Art/UI/Task_Panel.");
             return;
         }
 
@@ -165,12 +165,12 @@ public static class GalaxyStrikeTaskPopupBuilder
             rowViews[i] = CreateTaskRow(content, rowSprite, goButtonSprite, i);
 
         Sprite coin = GetHudSprite("Canvas/SafeArea_Container/TopBar_Panel/Bar_Coin/Coin",
-            "Assets/Sprites/coin.png", "coin_0");
+            "Assets/Art/UI/Misc/coin.png", "coin_0");
         Sprite gem = GetHudSprite("Canvas/SafeArea_Container/TopBar_Panel/Bar_Gem/Gem",
-            "Assets/Sprites/HomeScene.png", "a_clean_transparent_background_game_ui_sprite_shee_21");
+            "Assets/Art/UI/Misc/HomeScene.png", "a_clean_transparent_background_game_ui_sprite_shee_21");
         Sprite energy = GetHudSprite("Canvas/SafeArea_Container/TopBar_Panel/Bar_Energy/Energy",
-            "Assets/Sprites/HomeScene.png", "Enegy_1");
-        Sprite crate = FindSpriteByName("IconCrate", "Assets/Sprites/UI/Upgrade_Panel/Sliced");
+            "Assets/Art/UI/Misc/HomeScene.png", "Enegy_1");
+        Sprite crate = FindSpriteByName("IconCrate", "Assets/Art/UI/Upgrade_Panel/Sliced");
         if (crate == null)
             crate = coin;
 
