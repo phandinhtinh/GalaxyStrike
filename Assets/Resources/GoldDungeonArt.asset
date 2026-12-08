@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: GoldDungeonArt
   m_EditorClassIdentifier: Assembly-CSharp::GalaxyStrike.Data.GoldDungeonArtSO
   button: {fileID: 21300000, guid: 41bc24692968b4740b9b963775ab4b73, type: 3}
+  enterButton: {fileID: 21300000, guid: 3ff597c4ffc81de4c97abcfb6c1e176d, type: 3}

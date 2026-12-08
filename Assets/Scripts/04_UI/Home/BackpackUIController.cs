@@ -102,7 +102,7 @@ namespace GalaxyStrike.UI.Home
             if (initialized)
                 return;
 
-            Canvas canvas = FindFirstObjectByType<Canvas>();
+            Canvas canvas = FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
             if (canvas == null)
             {
                 Debug.LogError("[Backpack] Không tìm thấy Canvas trong HomeScene.");
@@ -638,6 +638,10 @@ namespace GalaxyStrike.UI.Home
                 if (shopButton != null)
                     shopButton.gameObject.SetActive(activeCategory == Category.Items);
             }
+
+            // Ít đồ: lấp khoảng trống phía dưới bằng hình minh hoạ + gợi ý cách kiếm thêm.
+            EmptyStateArt.Refresh(content.parent as RectTransform, content, !showEmpty,
+                "Clear stages and open Loot Boxes to collect more.", detailsText != null ? detailsText.font : null);
 
             Canvas.ForceUpdateCanvases();
             if (content != null)

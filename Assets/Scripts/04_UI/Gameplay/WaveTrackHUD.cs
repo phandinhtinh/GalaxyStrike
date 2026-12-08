@@ -7,7 +7,8 @@ using static RunSkillUI;
 
 /// <summary>
 /// Thanh tiến độ màn dọc ở mép trái: đầy dần theo <see cref="EnemySpawner.StageWaveProgress"/>,
-/// có mốc cho wave mini-boss (cam, "E") và boss cuối (đỏ, "B"), số wave ở trên cùng.
+/// có mốc cho wave mini-boss (cam, "E") và boss cuối (đỏ, "B"). Số wave chỉ hiện ở thanh trên cùng (WaveProgressHUD).
+/// Ẩn khi game dừng (Pause, Revive, chọn thẻ) hoặc trận đã xong để không nổi lên trên các bảng.
 /// WaveProgressHUD tạo nó; dựng bằng code, nằm dưới các bảng chọn thẻ.
 /// </summary>
 public sealed class WaveTrackHUD : MonoBehaviour
@@ -22,10 +23,8 @@ public sealed class WaveTrackHUD : MonoBehaviour
     private EnemySpawner spawner;
     private RectTransform track;
     private RectTransform fill, pointer;
-    private TextMeshProUGUI counter;
     private readonly List<(int wave, Image badge, Color color)> markers = new List<(int, Image, Color)>();
     private int builtFor = -1;
-    private string lastCounter;
 
     public static void Create(EnemySpawner spawner)
     {
@@ -63,18 +62,15 @@ public sealed class WaveTrackHUD : MonoBehaviour
         pointer.anchorMin = pointer.anchorMax = new Vector2(0.5f, 0f);
         pointer.localRotation = Quaternion.Euler(0f, 0f, 45f);
         Place(pointer, Vector2.zero, new Vector2(24f, 24f));
-
-        counter = Text(track, "", 34f, Color.white, "Counter");
-        counter.rectTransform.anchorMin = counter.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-        Place(counter.rectTransform, new Vector2(18f, 34f), new Vector2(140f, 44f));
     }
 
     private void Update()
     {
         if (spawner == null) { Destroy(gameObject); return; }
         int count = spawner.WaveCount;
-        track.gameObject.SetActive(count > 1);
-        if (count <= 1) return;
+        bool show = count > 1 && Time.timeScale > 0f && !(GameManager.Instance != null && GameManager.Instance.IsRoundOver);
+        track.gameObject.SetActive(show);
+        if (!show) return;
         if (builtFor != count) BuildMarkers(count);
 
         float progress = spawner.StageWaveProgress;
@@ -84,9 +80,6 @@ public sealed class WaveTrackHUD : MonoBehaviour
         int current = spawner.CurrentWaveNumber;
         foreach (var marker in markers)
             marker.badge.color = marker.wave < current - 1 || spawner.IsStageComplete ? Cleared : marker.color;
-
-        string text = $"{current}/{count}";
-        if (text != lastCounter) { counter.text = text; lastCounter = text; }
     }
 
     private void BuildMarkers(int count)

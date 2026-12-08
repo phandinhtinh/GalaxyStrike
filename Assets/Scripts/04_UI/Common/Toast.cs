@@ -68,6 +68,14 @@ namespace GalaxyStrike.UI
             Ensure().Enqueue(message, kind, Mathf.Max(0.8f, duration));
         }
 
+        /// <summary>Báo thiếu tiền: còn thiếu bao nhiêu và chỗ kiếm thêm. Nút mua nên vẫn bấm được để hiện thông báo này.</summary>
+        public static void NotEnough(bool gems, int need, int have, string what = null)
+        {
+            string unit = gems ? "gems" : "coins";
+            string head = string.IsNullOrEmpty(what) ? $"Need {need:N0} {unit}" : $"{what} costs {need:N0} {unit}";
+            Show($"Not enough {unit}! {head}, you have {have:N0}. Get more {unit} in the Shop.", ToastKind.Warning, 2.8f);
+        }
+
         private static Toast Ensure()
         {
             if (instance != null)

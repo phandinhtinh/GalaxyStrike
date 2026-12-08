@@ -78,6 +78,32 @@ namespace GalaxyStrike.UI.Home
                 nodes[i].button.onClick.AddListener(() => PlayStage(stage));
                 nodes[i].stars = BuildStarRow(nodes[i].button.transform);
             }
+            LayoutRoute();
+        }
+
+        private const float RouteSwing = 170f;
+
+        /// <summary>
+        /// Scene đặt các hành tinh thẳng một cột: lệch trái/phải theo hình sin rồi xoay/kéo
+        /// từng đoạn nối cho khớp, thành đường đi uốn lượn. Đoạn i nối hành tinh i và i+1.
+        /// </summary>
+        private void LayoutRoute()
+        {
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                var rect = (RectTransform)nodes[i].button.transform;
+                rect.anchoredPosition = new Vector2(RouteSwing * Mathf.Sin(i * 1.1f), rect.anchoredPosition.y);
+            }
+            for (int i = 0; i < connections.Length && i + 1 < nodes.Length; i++)
+            {
+                Vector2 a = ((RectTransform)nodes[i].button.transform).anchoredPosition;
+                Vector2 b = ((RectTransform)nodes[i + 1].button.transform).anchoredPosition;
+                RectTransform segment = connections[i].rectTransform;
+                Vector2 delta = b - a;
+                segment.anchoredPosition = (a + b) * 0.5f;
+                segment.sizeDelta = new Vector2(segment.sizeDelta.x, delta.magnitude);
+                segment.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Atan2(delta.x, delta.y) * Mathf.Rad2Deg);
+            }
         }
 
         /// <summary>Hàng 3 ngôi sao nhỏ dưới mỗi màn (chỉ hiện khi màn đã qua).</summary>
@@ -142,8 +168,10 @@ namespace GalaxyStrike.UI.Home
             Canvas.ForceUpdateCanvases();
             route.StopMovement();
             float scrollableHeight = route.content.rect.height - route.viewport.rect.height;
+            // Màn đang chọn nằm ~40% từ đáy khung nhìn, để thấy cả màn trước lẫn màn kế tiếp.
+            float nodeY = ((RectTransform)nodes[stage - 1].button.transform).anchoredPosition.y;
             route.verticalNormalizedPosition = scrollableHeight > 0f
-                ? Mathf.Clamp01((stage - 1) * StageSpacing / scrollableHeight)
+                ? Mathf.Clamp01((nodeY - route.viewport.rect.height * 0.4f) / scrollableHeight)
                 : 0f;
         }
 
@@ -182,11 +210,24 @@ namespace GalaxyStrike.UI.Home
 
         private bool CanPlayStage(int stage) => stage >= 1 && stage <= currentStage;
 
+        // Chạm lần 1: chọn màn, xem trạng thái + thưởng ở bảng STAGE. Chạm lại màn đang chọn mới vào trận.
         private void PlayStage(int stage)
         {
+            bool again = stage == selectedStage;
             SelectStage(stage);
-            if (CanPlayStage(stage))
+            if (again && CanPlayStage(stage))
                 home.PlayCampaignStageFromMap(stage);
+        }
+
+        /// <summary>Thưởng khi qua màn, khớp GameManager.GrantLevelReward (chơi lại: 50% coin, đã 3 sao: 30%, không gem).</summary>
+        private static string RewardLine(int stage, bool cleared, int stars)
+        {
+            float rate = !cleared ? 1f : stars >= SaveManager.MaxStageStars ? GameManager.MasteredReplayCoinRate : GameManager.ReplayCoinRate;
+            int coins = Mathf.RoundToInt(LevelManager.GetRewardCoins(stage) * rate);
+            int gems = !cleared && stage % 10 == 0 ? 10 : 0;
+            string line = $"REWARD  <color=#FFE066>{coins:N0} COINS</color>";
+            if (gems > 0) line += $"  <color=#D9A6FF>{gems} GEMS</color>";
+            return line + $"  <color=#7FE3FF>{stage * 20} EXP</color>";
         }
 
         private void SelectStage(int stage)
@@ -204,6 +245,7 @@ namespace GalaxyStrike.UI.Home
             missionStatus.text = cleared
                 ? (stars > 0 ? $"STAGE CLEARED  ·  {stars}/{SaveManager.MaxStageStars} STARS" : "STAGE CLEARED")
                 : ready ? "READY TO LAUNCH" : "LOCKED";
+            missionStatus.text += "\n<size=90%><color=#FFFFFF>" + RewardLine(stage, cleared, stars) + "</color></size>";
             missionStatus.color = cleared ? ClearedColor : ready ? ActiveColor : LockedColor;
             missionButton.image.sprite = CanPlayStage(stage) ? mainActionSprite : secondaryActionSprite;
             missionAction.text = cleared ? "REPLAY STAGE" : ready ? "PLAY STAGE" : "GO TO ACTIVE STAGE";

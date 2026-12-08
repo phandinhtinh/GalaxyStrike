@@ -148,7 +148,7 @@ public class HUD_Panel : MonoBehaviour
         }
         else
         {
-            Canvas canvas = FindFirstObjectByType<Canvas>();
+            Canvas canvas = FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
             if (canvas != null) hudPanel = canvas.transform;
         }
 

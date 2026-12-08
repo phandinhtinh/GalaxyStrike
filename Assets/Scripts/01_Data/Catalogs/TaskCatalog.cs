@@ -111,10 +111,7 @@ namespace GalaxyStrike.Data
                 TaskReward.Coins(600), TaskReward.Energy(10)),
             new TaskDefinition("daily_stages_1", TaskPeriod.Daily, TaskMetric.StagesCleared, 1, "Clear 1 stage",
                 TaskReward.Gems(5), TaskReward.Coins(300)),
-            new TaskDefinition("daily_login", TaskPeriod.Daily, TaskMetric.LoginDays, 1, "Login today",
-                TaskReward.Coins(GalaxyStrike.Save.SaveManager.DailyLoginCoins),
-                TaskReward.Gems(GalaxyStrike.Save.SaveManager.DailyLoginGems),
-                isDailyLoginReward: true),
+            // Thưởng đăng nhập chỉ nhận ở popup Daily Reward (trước đây lặp lại ở đây).
         };
 
         public static readonly IReadOnlyList<TaskDefinition> Weekly = new[]

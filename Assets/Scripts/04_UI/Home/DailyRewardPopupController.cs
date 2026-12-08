@@ -21,17 +21,23 @@ namespace GalaxyStrike.UI.Home
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private TMP_Text claimLabel;
         [SerializeField] private Sprite inactiveClaimSprite;
+        [Tooltip("Khung ô ngày (9-slice), vd Art/UI/Popup/Card_Panel")]
+        [SerializeField] private Sprite tileSprite;
+        [Tooltip("Icon ô ngày 7 (thưởng lớn), vd Art/UI/Popup/Gift_Chest")]
+        [SerializeField] private Sprite bigDaySprite;
 
-        private const float TileWidth = 84f;
-        private const float TileHeight = 112f;
-        private const float TileSpacing = 8f;
-        private const float StripY = 243f;
-        private const float IntroY = 338f;
-        private const float CardsY = 15f;
+        // 2 hàng: ngày 1-4, ngày 5-7 (ngày 7 rộng gấp đôi). Ô to đọc được thay cho 7 ô tí hon.
+        private const float TileWidth = 150f;
+        private const float TileHeight = 185f;
+        private const float TileSpacing = 14f;
+        private const int FirstRowCount = 4;
+        private const float Row1Y = 145f;
+        private const float Row2Y = -54f;
+        private const float IntroY = 300f;
 
-        private static readonly Color TileFuture = new Color(0.05f, 0.11f, 0.24f, 0.92f);
-        private static readonly Color TileToday = new Color(0.16f, 0.2f, 0.36f, 0.96f);
-        private static readonly Color TileClaimed = new Color(0.04f, 0.16f, 0.14f, 0.92f);
+        private static readonly Color TileFuture = Color.white;
+        private static readonly Color TileToday = new Color(1f, 0.88f, 0.45f, 1f);
+        private static readonly Color TileClaimed = new Color(0.55f, 0.85f, 0.65f, 0.8f);
         private static readonly Color OutlineFuture = new Color(0.2f, 0.55f, 0.95f, 0.55f);
         private static readonly Color OutlineToday = new Color(1f, 0.82f, 0.3f, 1f);
         private static readonly Color OutlineClaimed = new Color(0.3f, 0.95f, 0.55f, 0.8f);
@@ -185,65 +191,73 @@ namespace GalaxyStrike.UI.Home
                 var introRect = (RectTransform)intro;
                 introRect.anchoredPosition = new Vector2(introRect.anchoredPosition.x, IntroY);
                 if (introText != null)
-                    introText.fontSize = 40f;
-            }
-
-            // Hạ hai thẻ Coin/Gem xuống một chút để tách khỏi dải ngày.
-            foreach (TMP_Text amount in new[] { coinsText, gemsText })
-            {
-                if (amount != null && amount.transform.parent is RectTransform card)
-                    card.anchoredPosition = new Vector2(card.anchoredPosition.x, CardsY);
+                    introText.fontSize = 44f;
             }
 
             Sprite coin = FindIcon(coinsText, "Coin_Icon");
             Sprite gem = FindIcon(gemsText, "Gem_Icon");
             Sprite check = Resources.Load<Sprite>("UI/Toast/Icon_Success");
 
+            // Ô hôm nay đã nói đủ phần thưởng: ẩn hai thẻ Coin/Gem lớn để dải ngày có chỗ.
+            foreach (TMP_Text amount in new[] { coinsText, gemsText })
+                if (amount != null && amount.transform.parent != null)
+                    amount.transform.parent.gameObject.SetActive(false);
+
             var strip = new GameObject("Daily_Calendar", typeof(RectTransform));
             var stripRect = (RectTransform)strip.transform;
             stripRect.SetParent(frame, false);
-            stripRect.anchoredPosition = new Vector2(0f, StripY);
 
             int count = DailyLoginRewards.Count;
-            float total = count * TileWidth + (count - 1) * TileSpacing;
-            stripRect.sizeDelta = new Vector2(total, TileHeight);
+            float rowWidth = FirstRowCount * TileWidth + (FirstRowCount - 1) * TileSpacing;
             tiles = new DayTile[count];
             for (int i = 0; i < count; i++)
             {
+                bool firstRow = i < FirstRowCount;
+                int column = firstRow ? i : i - FirstRowCount;
                 bool bigDay = i == count - 1;
-                float x = -total * 0.5f + TileWidth * 0.5f + i * (TileWidth + TileSpacing);
-                tiles[i] = CreateTile(stripRect, i, x, bigDay ? gem : coin, check,
-                    bigDay ? DailyLoginRewards.Days[i].Gems : DailyLoginRewards.Days[i].Coins);
+                float width = bigDay ? rowWidth - column * (TileWidth + TileSpacing) : TileWidth;
+                float x = -rowWidth * 0.5f + column * (TileWidth + TileSpacing) + width * 0.5f;
+                DailyLoginRewards.Day day = DailyLoginRewards.Days[i];
+                Sprite icon = bigDay && bigDaySprite != null ? bigDaySprite : day.Coins > 0 ? coin : gem;
+                tiles[i] = CreateTile(stripRect, i, new Vector2(x, firstRow ? Row1Y : Row2Y), width, icon, check, day);
             }
         }
 
-        private DayTile CreateTile(RectTransform parent, int index, float x, Sprite iconSprite, Sprite checkSprite, int amount)
+        private DayTile CreateTile(RectTransform parent, int index, Vector2 position, float width,
+            Sprite iconSprite, Sprite checkSprite, DailyLoginRewards.Day reward)
         {
             var tile = new DayTile();
             var go = new GameObject("Day_" + (index + 1), typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             tile.rect = (RectTransform)go.transform;
             tile.rect.SetParent(parent, false);
-            tile.rect.anchoredPosition = new Vector2(x, 0f);
-            tile.rect.sizeDelta = new Vector2(TileWidth, TileHeight);
+            tile.rect.anchoredPosition = position;
+            tile.rect.sizeDelta = new Vector2(width, TileHeight);
             tile.background = go.GetComponent<Image>();
             tile.background.raycastTarget = false;
+            tile.background.sprite = tileSprite;
+            tile.background.type = Image.Type.Sliced;
+            tile.background.pixelsPerUnitMultiplier = 3f; // khung 512px: viền mảnh vừa ô 150px
             tile.outline = go.AddComponent<Outline>();
-            tile.outline.effectDistance = new Vector2(2f, -2f);
+            tile.outline.effectDistance = new Vector2(4f, -4f);
 
-            tile.dayLabel = CreateText(tile.rect, "Label", "DAY " + (index + 1), 19f, new Vector2(0f, 38f));
-            tile.icon = CreateImage(tile.rect, "Icon", iconSprite, new Vector2(0f, 2f), 46f);
-            tile.amount = CreateText(tile.rect, "Amount", amount.ToString("N0"), 19f, new Vector2(0f, -38f));
-            tile.check = CreateImage(tile.rect, "Check", checkSprite, new Vector2(0f, 2f), 44f);
+            tile.dayLabel = CreateText(tile.rect, "Label", "DAY " + (index + 1), 26f, new Vector2(0f, 62f), width);
+            tile.icon = CreateImage(tile.rect, "Icon", iconSprite, new Vector2(0f, 8f), width > TileWidth ? 96f : 72f);
+            string amount = reward.Coins > 0 ? reward.Coins.ToString("N0") : "";
+            if (reward.Gems > 0)
+                amount += (amount.Length > 0 ? "\n" : "") + $"<size=80%><color=#D9A6FF>+{reward.Gems:N0} GEMS</color></size>";
+            tile.amount = CreateText(tile.rect, "Amount", amount, 26f, new Vector2(0f, -56f), width);
+            tile.amount.rectTransform.sizeDelta = new Vector2(width - 12f, 58f);
+            tile.check = CreateImage(tile.rect, "Check", checkSprite, new Vector2(0f, 8f), 64f);
             return tile;
         }
 
-        private TMP_Text CreateText(RectTransform parent, string name, string value, float size, Vector2 position)
+        private TMP_Text CreateText(RectTransform parent, string name, string value, float size, Vector2 position, float width)
         {
             var go = new GameObject(name, typeof(RectTransform));
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(TileWidth - 4f, 28f);
+            rect.sizeDelta = new Vector2(width - 8f, 34f);
             var text = go.AddComponent<TextMeshProUGUI>();
             text.font = coinsText.font;
             text.fontSharedMaterial = coinsText.fontSharedMaterial;

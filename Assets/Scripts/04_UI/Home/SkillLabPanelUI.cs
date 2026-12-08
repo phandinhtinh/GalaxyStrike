@@ -34,10 +34,18 @@ namespace GalaxyStrike.UI.Home
         private TextMeshProUGUI coinsText;
         private RunSkillArtSO art;
 
+        /// <summary>Bảng Defeat đặt cờ này khi bấm "Recommended Skills": về Home thì mở Skill Lab luôn.</summary>
+        public static bool OpenOnHomeLoad;
+
         private void Start()
         {
             art = RunSkillArtSO.Load();
             AddSidebarButton();
+            if (OpenOnHomeLoad)
+            {
+                OpenOnHomeLoad = false;
+                Open();
+            }
         }
 
         private void OnDestroy()
@@ -89,7 +97,7 @@ namespace GalaxyStrike.UI.Home
 
         private void Build()
         {
-            Canvas root = FindFirstObjectByType<Canvas>();
+            Canvas root = FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
             if (root == null) return;
             root = root.rootCanvas;
 
@@ -201,7 +209,7 @@ namespace GalaxyStrike.UI.Home
             }
             else if (level < RunSkillCatalog.MaxLabLevel)
             {
-                Toast.Show("Not enough coins", ToastKind.Warning);
+                Toast.NotEnough(false, RunSkillCatalog.LabCost(level), save.Coins);
             }
         }
 

@@ -20,6 +20,9 @@ namespace GalaxyStrike.UI
         [Tooltip("Toggle bật/tắt rung (tuỳ chọn). Lưu qua Haptics.Enabled.")]
         [SerializeField] private Toggle vibrationToggle;
 
+        [Tooltip("Dòng phiên bản game (tuỳ chọn), tự ghi Application.version.")]
+        [SerializeField] private TMP_Text versionText;
+
         [Header("--- Navigation Buttons ---")]
         [SerializeField] private Button resumeBtn;
         [SerializeField] private Button mainMenuBtn;
@@ -46,8 +49,14 @@ namespace GalaxyStrike.UI
             RegisterEvents();
         }
 
+        // Bấm MAIN MENU lần 1 chỉ cảnh báo; bấm lại trong vài giây mới thoát trận.
+        private const float QuitConfirmSeconds = 3f;
+        private float quitArmedUntil = -1f;
+
         private void OnEnable()
         {
+            quitArmedUntil = -1f;
+            if (versionText != null) versionText.text = "v" + Application.version;
             SyncUIWithSavedSettings();
             ConfigureButtonsByScene();
         }
@@ -66,7 +75,12 @@ namespace GalaxyStrike.UI
             // Bắt sự kiện nút bấm
             if (closeBtn != null) closeBtn.onClick.AddListener(ClosePanel);
             if (resumeBtn != null) resumeBtn.onClick.AddListener(OnResumeClicked);
-            if (mainMenuBtn != null) mainMenuBtn.onClick.AddListener(OnMainMenuClicked);
+            if (mainMenuBtn != null)
+            {
+                // Prefab gắn sẵn GameManager.LoadMainMenu trong Inspector -> thoát ngay, bỏ qua bước xác nhận.
+                mainMenuBtn.onClick = new Button.ButtonClickedEvent();
+                mainMenuBtn.onClick.AddListener(OnMainMenuClicked);
+            }
             if (privacyPolicyBtn != null) privacyPolicyBtn.onClick.AddListener(OnPrivacyPolicyClicked);
             if (adChoicesBtn != null) adChoicesBtn.onClick.AddListener(OnAdChoicesClicked);
         }
@@ -117,8 +131,15 @@ namespace GalaxyStrike.UI
             // Tâm ô tham chiếu theo toạ độ của parent (không phụ thuộc pivot/anchor của nó).
             Vector2 center = (Vector2)anchorRect.localPosition + area.center;
             float x = center.x + (xMin + xMax - 1f) * 0.5f * area.width;
+            float bottom = center.y - area.height * 0.5f;
+            // Có hàng Vibration nằm dưới thanh SFX -> đặt link dưới hàng đó.
+            if (sfxSlider != null && vibrationToggle != null && vibrationToggle.transform.parent == anchorRect.parent)
+            {
+                var vib = (RectTransform)vibrationToggle.transform;
+                bottom = Mathf.Min(bottom, vib.localPosition.y + vib.rect.yMin);
+            }
             float y = sfxSlider != null
-                ? center.y - area.height * 0.5f - GapBelowSlider - LinkHeight * 0.5f
+                ? bottom - GapBelowSlider - LinkHeight * 0.5f
                 : center.y;
 
             var go = new GameObject(objectName, typeof(RectTransform));
@@ -237,6 +258,13 @@ namespace GalaxyStrike.UI
 
         private void OnMainMenuClicked()
         {
+            if (Time.unscaledTime > quitArmedUntil)
+            {
+                quitArmedUntil = Time.unscaledTime + QuitConfirmSeconds;
+                Toast.Show("Leave the battle? This run's progress will be lost. Tap MAIN MENU again to quit.", ToastKind.Warning, QuitConfirmSeconds);
+                return;
+            }
+
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.LoadMainMenu();

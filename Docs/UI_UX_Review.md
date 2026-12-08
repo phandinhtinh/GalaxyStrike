@@ -74,6 +74,34 @@ Style chung cho mọi prompt (theo art direction đã chốt): *2D cartoon, glos
 - **B2/B3** Khối góc trái HUD thật ra là thanh máu + số stage → nhãn đổi thành "HP", thanh xanh lá / đỏ khi ≤1/3 máu. Chưa có art HP mới (A11).
 - **B4** Bỏ chữ "LEVEL UP!" bay trên tàu; thông báo wave ẩn khi game dừng.
 - **B13** Chữ nút Skill Lab / Pilots có lề trong, tên Collection tự co, rương Store chừa khe cho tên. Task/Backpack chưa chỉnh (Backpack lệch số là do cách chụp, không phải lỗi).
+- **A5** Nút REFRESH dùng lại art `GameOver/GO_Btn_Replay` (qua `RunSkillArtSO.rerollButton`).
+- **A11 (phần icon)** Icon tim `Upgrade/upg_maxhp` thay nhãn "HP" ở thanh máu HUD. Thanh máu to hơn: chưa làm.
+- **B7** Nút Pause trong trận: art mới `Pause/HUD_Btn_Pause.png` (ChatGPT).
+- **A1/B12** Starter Pack & Special Offer: card dùng khung `Popup/Card_Panel` (9-slice, ChatGPT), giá hiện bên phải, bấm gói là mua luôn (`IapPurchaseService.Purchase`), có nhãn badge (vd BEST VALUE) và toast kết quả. Chưa có đồng hồ đếm ngược/% giảm (catalog chưa có dữ liệu ưu đãi).
+- **A2** Daily Reward: 2 hàng ô ngày to (ngày 7 rộng gấp đôi, icon rương), mỗi ô ghi coin + gem; bỏ 2 thẻ lớn trùng thông tin.
+- **A3 (phần nhìn)** Battle Pass: các tier dùng `Card_Panel`, hint 1 dòng. Chưa làm track Free/Premium (cần thiết kế kinh tế).
+- **A4** Gift: rương quà `Popup/Gift_Chest.png` (ChatGPT) trong khung `Card_Panel`.
+- **A6/B9** Victory/Defeat: giữ tông xám cũ (người dùng không thích bản xanh bóng). Bảng "Battle Victory"/"Battle Defeat" giờ được dựng sẵn trong GameScene (`VictoryPanel/BattleResult`, `DefeatPanel/BattleResult`) để sửa trực tiếp trong editor; lúc chạy `BattleResultView` chỉ đổ số liệu vào (thiếu thì tự dựng bằng code). Chữ dùng chung `BR_TextOutline.mat`.
+- **A7/B19** Campaign Map: hành tinh xếp uốn lượn trái/phải, đoạn nối tự xoay theo; màn hiện tại cuộn tới ~40% từ đáy; header + panel STAGE dùng `Card_Panel`.
+- **A8** Leaderboard offline: hình minh hoạ `Leaderboard/LB_Offline.png` (ChatGPT) + nút SIGN IN (chỉ hiện khi bản build có Google Play Games). Chưa làm bục podium top 3.
+- **B5** Bỏ số "4/10" trên thanh wave dọc; số wave chỉ còn ở thanh trên cùng.
+- **B6** Thanh wave dọc ẩn khi game dừng (Pause, Revive, chọn thẻ) và khi trận đã xong.
+- **B8 (phần code)** Revive: nút SKIP đếm ngược 8s rồi tự bỏ qua (dừng đếm khi đang xem quảng cáo); thiếu Coin thì giá đỏ + nút Revive tối đi. Tiêu đề "GAME OVER" là ảnh, chưa đổi (cần art mới).
+- **B10** Pause: X vốn đã = Resume. MAIN MENU phải bấm 2 lần trong 3s (lần đầu hiện toast cảnh báo mất tiến độ); bỏ lệnh `LoadMainMenu` gắn sẵn trong prefab.
+- **B11** Defeat: bấm dòng "Recommended Skills" -> về Home và tự mở Skill Lab (`SkillLabPanelUI.OpenOnHomeLoad`).
+- **B14** Pilots: pilot còn khoá chỉ hiện nút UNLOCK (bỏ nút LOCKED trùng).
+- **B15** Thiếu tiền: nút mua vẫn bấm được (Shop, Tech Crate, Skill Lab, Pilots, Equipment) và toast `Toast.NotEnough` ghi rõ giá, số dư, gợi ý vào Shop. Chưa có nút "đi Shop" ngay trong toast.
+- **B16** Home: mũi tên đổi tàu dời lên ngang bệ tàu; Campaign/Challenge thành nút chọn chế độ (chế độ đang chọn sáng + to, nút kia tối), PLAY là nút duy nhất vào trận.
+- **B17 (một phần)** Sidebar xếp theo nhóm: trái = quà/ưu đãi (Gift, Daily, Starter Pack, Battle Pass, Special Offer), phải = tiến trình (Backpack, Collection, Missions, Skill Lab, Gold Dungeon), 5/5. Chữ dưới icon nằm trong ảnh nên chưa phóng to được (cần art).
+- **B18** Bỏ dòng "Login today" khỏi Task Daily; thưởng đăng nhập chỉ nhận ở Daily Reward.
+- **B19** Map: chạm hành tinh = chọn màn, bảng STAGE hiện thêm dòng REWARD (coin/gem/EXP, tính theo lần đầu / chơi lại / đã 3 sao); chạm lại hoặc bấm nút mới vào trận.
+- **A10** Bottom nav: chữ SHOP / UPGRADE / HOME / MAP / RANK dưới icon (dựng sẵn trong HomeScene, `Nav_Label`, viền tối `Home/NAV_TextOutline.mat`).
+- **A12/A13** Backpack và Equipment: hình minh hoạ thùng hàng trống + drone (`Resources/UI/EmptyState/EmptyCargo.png`, ChatGPT) kèm gợi ý cách kiếm thêm, hiện ở đáy danh sách khi còn đủ chỗ trống (`EmptyStateArt`). Collection chưa gắn.
+- **B20** Avatar có nhãn "PILOTS" để biết bấm vào mở bảng Phi công.
+- **B21** Settings: thêm hàng VIBRATION (icon `Pause/PAU_Icon_Vibration.png`, ChatGPT) ở cả Home và Pause, dòng phiên bản ở Settings của Home; khung Settings cao hơn cho đủ chỗ. Chưa có ngôn ngữ / cloud save.
+- **B22** Top bar: số năng lượng tách khỏi tia sét, hiện "8/30" + đồng hồ hồi nhỏ bên dưới.
+- **Lỗi phát hiện thêm** Backpack (và vài bảng dựng bằng code) đôi khi gắn vào canvas lồng `TopBar_Panel` nên bị che, bấm Backpack không thấy gì. Sửa: dùng `rootCanvas`.
+- **A9** Gold Dungeon: tiêu đề hẹp lại, nút ENTER dùng nút xanh lá có icon play (`Pause/PAU_Btn_Resume`, qua `GoldDungeonArt.enterButton`).
 
 ## Thứ tự làm đề xuất
 1. **B1–B4, B13** (Claude, chỉ code/layout, không cần art) — tác động lớn nhất tới cảm giác chơi.

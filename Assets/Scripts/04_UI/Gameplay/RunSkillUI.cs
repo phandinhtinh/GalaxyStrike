@@ -154,10 +154,21 @@ public sealed class RunSkillUI : MonoBehaviour
             cards.Add(card);
         }
 
-        rerollButton = AddButton(root, "Reroll_Button", new Color(0.15f, 0.5f, 0.95f));
-        Place(rerollButton.image.rectTransform, new Vector2(0f, -520f), new Vector2(420f, 120f));
+        Sprite rerollArt = art != null ? art.rerollButton : null;
+        rerollButton = AddButton(root, "Reroll_Button", rerollArt != null ? Color.white : new Color(0.15f, 0.5f, 0.95f));
+        rerollButton.image.sprite = rerollArt;
+        Place(rerollButton.image.rectTransform, new Vector2(0f, -520f), rerollArt != null ? new Vector2(470f, 175f) : new Vector2(420f, 120f));
         rerollText = Text(rerollButton.transform, "", 42f, Color.white);
         Anchor(rerollText.rectTransform, Vector2.zero, Vector2.one);
+        if (rerollArt != null)
+        {
+            // Icon xoay vòng nằm ở 1/3 trái của ảnh nút: chữ dồn sang phải.
+            rerollText.rectTransform.offsetMin = new Vector2(180f, 0f);
+            rerollText.rectTransform.offsetMax = new Vector2(-30f, 0f);
+            rerollText.textWrappingMode = TextWrappingModes.NoWrap; // co chữ thay vì xuống dòng
+            rerollText.outlineWidth = 0.25f;
+            rerollText.outlineColor = new Color32(120, 40, 0, 255);
+        }
         rerollButton.onClick.AddListener(Reroll);
 
         PopupTransition.Attach(overlay);

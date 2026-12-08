@@ -28,6 +28,14 @@ public sealed class RevivePanelUI : MonoBehaviour
     private bool hasOffer;
     private bool adRequestInFlight;
 
+    // Đếm ngược trên nút Skip: hết giờ thì tự bỏ qua để người chơi không bị kẹt ở màn này.
+    private const float OfferSeconds = 8f;
+    private float timeLeft;
+    private TMP_Text declineLabel;
+    private string declineBase;
+    private Color costBaseColor, coinBaseColor;
+    private bool colorsCaptured;
+
     // Nút quảng cáo tự nhân bản từ nút Coin (khi Scene chưa có nút Ad) và vị trí gốc để sắp lại bố cục.
     private bool adButtonIsClone;
     private bool layoutCaptured;
@@ -87,7 +95,7 @@ public sealed class RevivePanelUI : MonoBehaviour
         if (Instance != null)
             return Instance;
 
-        Canvas canvas = Object.FindFirstObjectByType<Canvas>();
+        Canvas canvas = Object.FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
         if (canvas == null)
             return null;
 
@@ -109,11 +117,45 @@ public sealed class RevivePanelUI : MonoBehaviour
 
         adRequestInFlight = false;
         SetButtonsInteractable(true);
+        timeLeft = OfferSeconds;
+        if (declineLabel == null && declineButton != null)
+        {
+            declineLabel = declineButton.GetComponentInChildren<TMP_Text>(true);
+            if (declineLabel != null) declineBase = declineLabel.text;
+        }
+        ShowAffordability(coinCost);
         EnsureAdButton();
         RefreshAdButton();
 
         GalaxyStrike.UI.PopupTransition.Attach(gameObject);
         gameObject.SetActive(true);
+    }
+
+    private void Update()
+    {
+        if (adRequestInFlight) return; // đang xem quảng cáo: dừng đồng hồ
+        timeLeft -= Time.unscaledDeltaTime;
+        if (declineLabel != null)
+            declineLabel.text = $"{declineBase} ({Mathf.CeilToInt(Mathf.Max(0f, timeLeft))})";
+        if (timeLeft <= 0f)
+            OnClickDecline();
+    }
+
+    /// <summary>Không đủ Coin: giá đỏ + nút Coin tối đi (vẫn bấm được để hiện toast giải thích).</summary>
+    private void ShowAffordability(int coinCost)
+    {
+        if (reviveCoinButton == null) return;
+        Image coinImage = reviveCoinButton.image;
+        if (!colorsCaptured)
+        {
+            if (costText != null) costBaseColor = costText.color;
+            if (coinImage != null) coinBaseColor = coinImage.color;
+            colorsCaptured = true;
+        }
+        var save = GalaxyStrike.Save.SaveManager.Instance;
+        bool affordable = save == null || save.Coins >= coinCost;
+        if (costText != null) costText.color = affordable ? costBaseColor : new Color(1f, 0.35f, 0.3f, 1f);
+        if (coinImage != null) coinImage.color = affordable ? coinBaseColor : coinBaseColor * new Color(0.55f, 0.55f, 0.55f, 1f);
     }
 
     /// <summary>True khi LevelPlay đã tải xong một rewarded ad và có thể hiện ngay.</summary>

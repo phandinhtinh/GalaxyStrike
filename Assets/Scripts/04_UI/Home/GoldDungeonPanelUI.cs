@@ -77,7 +77,7 @@ namespace GalaxyStrike.UI.Home
 
         private void Build()
         {
-            Canvas root = FindFirstObjectByType<Canvas>();
+            Canvas root = FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
             if (root == null) return;
             root = root.rootCanvas;
 
@@ -98,7 +98,8 @@ namespace GalaxyStrike.UI.Home
             Place(frame.rectTransform, Vector2.zero, new Vector2(900f, 1200f));
             RectTransform panel = frame.rectTransform;
 
-            Place(Text(panel, "GOLD DUNGEON", 50f, Color.white).rectTransform, new Vector2(0f, 508f), new Vector2(380f, 70f));
+            // Hẹp hơn tấm tiêu đề của khung để chữ không chạm viền.
+            Place(Text(panel, "GOLD DUNGEON", 46f, Color.white).rectTransform, new Vector2(0f, 508f), new Vector2(330f, 64f));
 
             Button close = AddButton(panel, "Close", Color.white);
             close.image.sprite = LoadSliced("BackpackCloseButton", 0f, 0f);
@@ -122,11 +123,24 @@ namespace GalaxyStrike.UI.Home
             Place(ticketText.rectTransform, new Vector2(0f, -215f), new Vector2(780f, 50f));
 
             enterButton = AddButton(panel, "Enter", Color.white);
-            enterButton.image.sprite = LoadSliced("BackpackTabActive", 0.12f, 0.22f, 500f);
-            enterButton.image.type = Image.Type.Sliced;
-            Place(enterButton.image.rectTransform, new Vector2(0f, -400f), new Vector2(480f, 130f));
+            Sprite enterArt = art != null ? art.enterButton : null;
             enterText = Text(enterButton.transform, "ENTER", 48f, Color.white);
             Anchor(enterText.rectTransform, Vector2.zero, Vector2.one);
+            if (enterArt != null)
+            {
+                // Nút đặc màu có icon play bên trái (cùng bộ với RESUME): chữ dồn sang phải.
+                enterButton.image.sprite = enterArt;
+                Place(enterButton.image.rectTransform, new Vector2(0f, -400f), new Vector2(540f, 150f));
+                enterText.rectTransform.offsetMin = new Vector2(120f, 0f);
+                enterText.outlineWidth = 0.25f;
+                enterText.outlineColor = new Color32(10, 70, 20, 255);
+            }
+            else
+            {
+                enterButton.image.sprite = LoadSliced("BackpackTabActive", 0.12f, 0.22f, 500f);
+                enterButton.image.type = Image.Type.Sliced;
+                Place(enterButton.image.rectTransform, new Vector2(0f, -400f), new Vector2(480f, 130f));
+            }
             enterButton.onClick.AddListener(Enter);
 
             PopupTransition.Attach(overlay, panel);

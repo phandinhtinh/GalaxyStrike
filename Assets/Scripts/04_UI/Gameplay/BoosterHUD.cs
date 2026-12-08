@@ -81,7 +81,7 @@ public sealed class BoosterHUD : MonoBehaviour
     {
         if (buttons[0] != null) return;
 
-        Canvas canvas = FindFirstObjectByType<Canvas>();
+        Canvas canvas = FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
         if (canvas == null) return;
 
         RectTransform root = new GameObject("BoosterBar", typeof(RectTransform)).GetComponent<RectTransform>();

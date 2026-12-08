@@ -19,7 +19,7 @@ public sealed class VictoryStars : MonoBehaviour
     private static readonly Vector2[] Positions = { new Vector2(-118f, -12f), new Vector2(0f, 8f), new Vector2(118f, -12f) };
     private static readonly float[] Sizes = { 92f, 112f, 92f };
 
-    private readonly Image[] fills = new Image[3];
+    [SerializeField] private Image[] fills = new Image[3]; // lưu được khi bảng dựng sẵn trong scene
     private Coroutine routine;
 
     /// <summary>

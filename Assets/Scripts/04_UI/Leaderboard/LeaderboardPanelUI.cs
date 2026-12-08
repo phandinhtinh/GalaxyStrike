@@ -15,6 +15,11 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
 
     [Tooltip("Avatar của người chơi hiện tại. Để trống thì lấy avatar trên thanh profile của Home.")]
     [SerializeField] private Sprite playerAvatar;
+    [Tooltip("Hình minh hoạ trạng thái offline (Art/UI/Leaderboard/LB_Offline)")]
+    [SerializeField] private Sprite offlineArt;
+    [Tooltip("Nút SIGN IN ở trạng thái offline (nút đặc màu, chữ vẽ bằng code)")]
+    [SerializeField] private Sprite signInButtonSprite;
+    private GameObject offlineExtras;
 
     /// <summary>
     /// Vị trí khung avatar vẽ sẵn trong từng sprite dòng (toạ độ chuẩn hoá, gốc dưới-trái).
@@ -302,7 +307,10 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
 
         // Offline chỉ có thành tích của chính người chơi: giải thích vì sao bảng trống phía dưới.
         if (!isOnline)
+        {
             SetStatus(OfflineMessage);
+            ShowOfflineExtras(true);
+        }
         else if (scope == LeaderboardScope.Friends && entries.Length == 1 && entries[0].IsCurrentPlayer)
             SetStatus(EmptyMessage());
         else if (statusText != null)
@@ -333,8 +341,64 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
             RenderEntries(entries, isOnline);
     }
 
+    /// <summary>
+    /// Màn offline trống trơn chỉ có 1 dòng chữ: thêm hình minh hoạ phía trên và nút SIGN IN
+    /// phía dưới (con của statusText nên ẩn/hiện theo nó). Nút chỉ hiện khi bản build có GPGS.
+    /// </summary>
+    private void ShowOfflineExtras(bool show)
+    {
+        if (statusText == null)
+            return;
+        if (offlineExtras == null && show)
+        {
+            offlineExtras = new GameObject("Offline_Extras", typeof(RectTransform));
+            var root = (RectTransform)offlineExtras.transform;
+            root.SetParent(statusText.transform, false);
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = Vector2.zero;
+
+            var art = new GameObject("Art", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            var artRect = (RectTransform)art.transform;
+            artRect.SetParent(root, false);
+            artRect.anchoredPosition = new Vector2(0f, 250f);
+            artRect.sizeDelta = new Vector2(340f, 340f);
+            var artImage = art.GetComponent<UnityEngine.UI.Image>();
+            artImage.sprite = offlineArt;
+            artImage.preserveAspect = true;
+            artImage.raycastTarget = false;
+            art.SetActive(offlineArt != null);
+
+            var button = new GameObject("SignIn_Button", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+            var buttonRect = (RectTransform)button.transform;
+            buttonRect.SetParent(root, false);
+            buttonRect.anchoredPosition = new Vector2(0f, -190f);
+            buttonRect.sizeDelta = new Vector2(420f, 125f);
+            var buttonImage = button.GetComponent<UnityEngine.UI.Image>();
+            buttonImage.sprite = signInButtonSprite;
+            if (signInButtonSprite == null) buttonImage.color = new Color(0.2f, 0.75f, 0.3f);
+            button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => LeaderboardService.Instance?.SignIn());
+            var label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(buttonRect, false);
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.sizeDelta = Vector2.zero;
+            label.font = statusText.font;
+            label.text = "SIGN IN";
+            label.fontSize = 46f;
+            label.fontStyle = FontStyles.Bold;
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+        }
+        if (offlineExtras == null)
+            return;
+        offlineExtras.SetActive(show);
+        LeaderboardService service = LeaderboardService.Instance;
+        offlineExtras.transform.Find("SignIn_Button").gameObject.SetActive(service != null && service.IsOnlineMode);
+    }
+
     private void SetStatus(string message)
     {
+        ShowOfflineExtras(false);
         if (statusText == null)
             return;
 

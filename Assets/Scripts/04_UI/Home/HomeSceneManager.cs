@@ -211,7 +211,7 @@ namespace GalaxyStrike.UI.Home
             SaveManager save = SaveManager.Instance;
             if (save == null) return;
 
-            if (energyText) energyText.text = save.Energy.ToString();
+            if (energyText) energyText.text = $"{save.Energy}/{save.MaxEnergy}";
             RefreshEnergyCountdown(save);
             if (coinText) coinText.text = save.Coins.ToString("N0");
             if (gemText) gemText.text = save.Gems.ToString("N0");
@@ -275,9 +275,9 @@ namespace GalaxyStrike.UI.Home
             if (leftArrowBtn)  { leftArrowBtn.onClick.RemoveAllListeners(); leftArrowBtn.onClick.AddListener(SelectPreviousShip); }
             if (rightArrowBtn) { rightArrowBtn.onClick.RemoveAllListeners(); rightArrowBtn.onClick.AddListener(SelectNextShip); }
 
-            // 3. Chọn Mode & Bắt đầu Game
-            if (campaignBtn)   { campaignBtn.onClick.RemoveAllListeners(); campaignBtn.onClick.AddListener(() => StartGameWithMode(GameMode.Campaign)); }
-            if (challengeBtn)  { challengeBtn.onClick.RemoveAllListeners(); challengeBtn.onClick.AddListener(() => StartGameWithMode(GameMode.Challenge)); }
+            // 3. Campaign/Challenge chỉ chọn chế độ (toggle); PLAY là nút duy nhất vào trận.
+            if (campaignBtn)   { campaignBtn.onClick.RemoveAllListeners(); campaignBtn.onClick.AddListener(() => SelectMode(GameMode.Campaign)); }
+            if (challengeBtn)  { challengeBtn.onClick.RemoveAllListeners(); challengeBtn.onClick.AddListener(() => SelectMode(GameMode.Challenge)); }
             if (playBtn)       { playBtn.onClick.RemoveAllListeners(); playBtn.onClick.AddListener(() => StartGameWithMode(currentMode)); }
 
             // 4. Settings Popup
@@ -459,10 +459,25 @@ namespace GalaxyStrike.UI.Home
             }
         }
 
+        private void SelectMode(GameMode mode)
+        {
+            currentMode = mode;
+            PlayerPrefs.SetString("SelectedGameMode", mode.ToString());
+            UpdateModeUI();
+        }
+
         private void UpdateModeUI()
         {
-            if (campaignBtn) campaignBtn.transform.localScale = (currentMode == GameMode.Campaign) ? new Vector3(1.1f, 1.1f, 1f) : Vector3.one;
-            if (challengeBtn) challengeBtn.transform.localScale = (currentMode == GameMode.Challenge) ? new Vector3(1.1f, 1.1f, 1f) : Vector3.one;
+            ShowModeState(campaignBtn, currentMode == GameMode.Campaign);
+            ShowModeState(challengeBtn, currentMode == GameMode.Challenge);
+        }
+
+        /// <summary>Nút chế độ đang chọn: to hơn, sáng; nút còn lại tối đi.</summary>
+        private static void ShowModeState(Button button, bool selected)
+        {
+            if (!button) return;
+            button.transform.localScale = selected ? new Vector3(1.08f, 1.08f, 1f) : new Vector3(0.94f, 0.94f, 1f);
+            if (button.image) button.image.color = selected ? Color.white : new Color(0.5f, 0.5f, 0.58f, 1f);
         }
 
         public void OnTabSelected(string tabName)

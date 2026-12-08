@@ -16,6 +16,8 @@ namespace GalaxyStrike.Data
         public Sprite drone;
         [Tooltip("Nút Skill Lab ở cột phải màn Home")]
         public Sprite labButton;
+        [Tooltip("Nút REFRESH ở bảng chọn kỹ năng (có sẵn icon xoay vòng bên trái)")]
+        public Sprite rerollButton;
 
         private static RunSkillArtSO cached;
         public static RunSkillArtSO Load() => cached != null ? cached : cached = Resources.Load<RunSkillArtSO>("RunSkillArt");

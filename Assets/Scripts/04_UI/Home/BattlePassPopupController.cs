@@ -128,7 +128,7 @@ namespace GalaxyStrike.UI.Home
             if (seasonTitle != null)
                 seasonTitle.text = $"SEASON {season} XP";
             if (seasonHint != null)
-                seasonHint.text = $"Season {season} ends in {FormatTimeLeft(save.BattlePassTimeLeft)}. Earn XP by playing battles.";
+                seasonHint.text = $"Season {season} ends in {FormatTimeLeft(save.BattlePassTimeLeft)} · Earn XP in battles";
 
             // Tiến độ tới mốc kế tiếp chưa đạt (đạt hết thì hiện đầy).
             int next = all.Count - 1;

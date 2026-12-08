@@ -143,7 +143,7 @@ namespace GalaxyStrike.UI.Shop
                     text += $"\n<size=65%>Free in {s / 3600}:{s / 60 % 60:00}:{s % 60:00}</size>";
                 }
                 buyLabels[i].text = text;
-                buyButtons[i].interactable = affordable && !opening;
+                buyButtons[i].interactable = !opening; // thiếu tiền vẫn bấm được -> toast báo thiếu bao nhiêu
                 Color state = affordable ? (free ? FreeColor : TierColors[i]) : LockedColor;
                 buyFrames[i].topColor = Color.Lerp(state, Color.white, 0.15f);
                 buyFrames[i].bottomColor = state * new Color(0.8f, 0.8f, 0.8f, 1f);
@@ -161,7 +161,9 @@ namespace GalaxyStrike.UI.Shop
             bool useFree = index == LootBoxCatalog.FreeBoxIndex && save.LootBoxFreeSecondsLeft == 0;
             if (!save.TryOpenLootBox(index, useFree, Random.value, Random.value, out LootBoxCatalog.Reward reward, out GearItem gear))
             {
-                Toast.Show("Not enough currency.", ToastKind.Warning);
+                LootBoxCatalog.Box box = LootBoxCatalog.Boxes[index];
+                bool gem = box.Currency == CurrencyType.Gem;
+                Toast.NotEnough(gem, box.Price, gem ? save.Gems : save.Coins, box.Name);
                 RefreshCards();
                 return;
             }

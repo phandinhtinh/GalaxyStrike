@@ -44,6 +44,8 @@ public class GameOverPanelUI : MonoBehaviour
 
         if (gameOverActions != null)
             gameOverActions.SetActive(false);
+        foreach (Transform child in transform) // bảng kết quả dựng sẵn che mất lời mời hồi sinh -> ẩn nó, bật lại khung cũ
+            child.gameObject.SetActive(child.GetComponent<BattleResultView>() == null);
 
         GalaxyStrike.UI.PopupTransition.Attach(gameObject);
         gameObject.SetActive(true);

@@ -20,8 +20,8 @@ MonoBehaviour:
   rowBar: {fileID: 21300000, guid: f0ea3f1d72a64c108dae577fd4965c3d, type: 3}
   rewardTile: {fileID: 21300000, guid: 435ee2c3573b46cc85ffac69dc173c1a, type: 3}
   confirmButton: {fileID: 21300000, guid: 5eeb3a8a3c1c4e9ca20a152015acbb3b, type: 3}
+  secondaryButton: {fileID: 21300000, guid: 3c75e05af4684ab684e1d7a9a994eee2, type: 3}
   coinIcon: {fileID: 21300000, guid: bfb16a8748614c74eaf7e49447dbf437, type: 3}
   expIcon: {fileID: 21300000, guid: 982436f189e646999e4c405a008ce270, type: 3}
   gemIcon: {fileID: 21300000, guid: 38d24f5fed373844cadcaa1935461ce3, type: 3}
   killIcon: {fileID: 21300000, guid: e8388dcb0c5347adbdbe647e2ee29199, type: 3}
-  secondaryButton: {fileID: 21300000, guid: 3c75e05af4684ab684e1d7a9a994eee2, type: 3}

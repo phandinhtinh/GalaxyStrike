@@ -48,8 +48,21 @@ namespace GalaxyStrike.UI.Home
             avatar.raycastTarget = true;
             Button button = avatarObject.GetComponent<Button>() ?? avatarObject.AddComponent<Button>();
             button.onClick.AddListener(Open);
+            AddAvatarTag(avatar.rectTransform);
             SaveManager.Instance.OnDataChanged += Refresh;
             Refresh();
+        }
+
+        /// <summary>Nhãn "PILOTS" dưới avatar để người chơi biết bấm vào mở bảng Phi công.</summary>
+        private static void AddAvatarTag(RectTransform avatarRect)
+        {
+            Image tag = AddImage(avatarRect, "Pilots_Tag", new Color(0.04f, 0.1f, 0.25f, 0.92f));
+            RectTransform rect = tag.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            Place(rect, new Vector2(0f, 4f), new Vector2(108f, 30f));
+            tag.gameObject.AddComponent<Outline>().effectColor = new Color(0.35f, 0.88f, 1f, 0.9f);
+            TextMeshProUGUI label = Text(rect, "PILOTS", 20f, Color.white);
+            Anchor(label.rectTransform, Vector2.zero, Vector2.one);
         }
 
         private void OnDestroy()
@@ -74,7 +87,7 @@ namespace GalaxyStrike.UI.Home
 
         private void Build()
         {
-            Canvas root = FindFirstObjectByType<Canvas>();
+            Canvas root = FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
             if (root == null) return;
             root = root.rootCanvas;
 
@@ -173,7 +186,8 @@ namespace GalaxyStrike.UI.Home
                 }
                 else
                 {
-                    Toast.Show(pilot.UnlockGems > 0 ? "Not enough gems" : "Not enough coins", ToastKind.Warning);
+                    bool gems = pilot.UnlockGems > 0;
+                    Toast.NotEnough(gems, gems ? pilot.UnlockGems : pilot.UnlockCoins, gems ? save.Gems : save.Coins);
                 }
             }
             else if (save.TryUpgradePilot(id))
@@ -183,7 +197,7 @@ namespace GalaxyStrike.UI.Home
             }
             else if (level < PilotCatalog.MaxLevel)
             {
-                Toast.Show("Not enough coins", ToastKind.Warning);
+                Toast.NotEnough(false, PilotCatalog.UpgradeCost(level), save.Coins);
             }
         }
 
@@ -229,6 +243,9 @@ namespace GalaxyStrike.UI.Home
                         ? $"LV {level}/{PilotCatalog.MaxLevel}   <color=#FFC733>{now}</color>"
                         : $"LV {level}/{PilotCatalog.MaxLevel}   <color=#FFC733>{now}</color>\n<size=24>{NextStep(pilot.Stat, level)}</size>";
 
+                // Khoá: chỉ còn nút UNLOCK (nút LOCKED cạnh nó chỉ lặp lại thông tin).
+                row.Select.gameObject.SetActive(unlocked);
+                row.Action.image.rectTransform.anchoredPosition = new Vector2(unlocked ? 270f : 120f, -95f);
                 row.Select.interactable = unlocked && !inUse;
                 row.SelectText.text = inUse ? "IN USE" : unlocked ? "SELECT" : "LOCKED";
                 row.SelectText.color = inUse ? Green : Color.white;

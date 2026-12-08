@@ -46,7 +46,7 @@ namespace GalaxyStrike.UI.Home
             // Missions: đặt đúng chỗ dấu "!" từng vẽ trong sprite nút (góc trên phải của khung icon).
             Add(SidebarRoot + "Right_Sidebar/Missions", sprite, new Vector2(0.608f, 0.648f), new Vector2(0.988f, 1.012f),
                 save => save.CountClaimableTasks() > 0);
-            Add(SidebarRoot + "Right_Sidebar/Daily", sprite, new Vector2(0.64f, 0.64f), new Vector2(1.0f, 1.0f),
+            Add(SidebarRoot + "Left_Sidebar/Daily", sprite, new Vector2(0.64f, 0.64f), new Vector2(1.0f, 1.0f),
                 save => !save.IsDailyLoginRewardClaimed);
             Add(SidebarRoot + "Left_Sidebar/Gift_Popup", sprite, new Vector2(0.64f, 0.64f), new Vector2(1.0f, 1.0f),
                 save => !save.Data.welcomeGiftClaimed);

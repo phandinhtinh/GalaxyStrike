@@ -140,7 +140,7 @@ public class ShopItemUI : MonoBehaviour
         SetButtonText(presentation != null ? $"{price:N0}" : $"MUA {price:N0} {currency}");
         if (presentation != null) presentation.ShowCurrency(true);
         SetPriceColor(presentation != null ? new Color32(37, 23, 0, 255) : (affordable ? affordableColor : unaffordableColor));
-        buyButton.interactable = affordable;
+        buyButton.interactable = true; // thiếu tiền vẫn bấm được -> toast báo thiếu bao nhiêu
     }
 
     private void RefreshItemState()
@@ -164,7 +164,7 @@ public class ShopItemUI : MonoBehaviour
         SetButtonText(presentation != null ? $"{price:N0}" : $"MUA {price:N0} {currency}");
         if (presentation != null) presentation.ShowCurrency(true);
         SetPriceColor(presentation != null ? new Color32(37, 23, 0, 255) : (affordable ? affordableColor : unaffordableColor));
-        buyButton.interactable = affordable;
+        buyButton.interactable = true; // thiếu tiền vẫn bấm được -> toast báo thiếu bao nhiêu
     }
 
     /// <summary>
@@ -243,9 +243,7 @@ public class ShopItemUI : MonoBehaviour
         SaveManager save = SaveManager.Instance;
         bool gems = currency == CurrencyType.Gem;
         int have = gems ? save.Gems : save.Coins;
-        string unit = gems ? "gems" : "coins";
-        GalaxyStrike.UI.Toast.Show($"Not enough {unit}! {what} costs {price:N0}, you have {have:N0}.",
-            GalaxyStrike.UI.ToastKind.Warning);
+        GalaxyStrike.UI.Toast.NotEnough(gems, price, have, what);
     }
 
     private void OnClickItem()

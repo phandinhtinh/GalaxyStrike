@@ -3798,6 +3798,17 @@
       "dependencyXmlFileName": "ISMolocoAdapterDependencies.xml",
       "SKAdNetworkIdXmlURL": "https://s3.amazonaws.com/ssa.public/Unity/SKAdNetwork-IDs/All/skadnetworks.moloco.plist.xml",
       "versions": {
+        "5.34.0.0": {
+          "ironSourceSdkVersion": "[9.0.0, 10.0[",
+          "android": {
+            "adapterVersion": "5.23.0",
+            "adNetworkVersion": "4.15.0"
+          },
+          "ios": {
+            "adapterVersion": "5.23.0.0",
+            "adNetworkVersion": "4.13.1"
+          }
+        },
         "5.33.0.0": {
           "ironSourceSdkVersion": "[9.0.0, 10.0[",
           "android": {

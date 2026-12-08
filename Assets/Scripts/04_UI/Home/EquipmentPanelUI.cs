@@ -110,7 +110,7 @@ namespace GalaxyStrike.UI.Home
 
         private void Build()
         {
-            Canvas root = FindFirstObjectByType<Canvas>();
+            Canvas root = FindFirstObjectByType<Canvas>()?.rootCanvas; // có thể trả về canvas lồng (vd TopBar_Panel)
             if (root == null) return;
             root = root.rootCanvas;
 
@@ -325,6 +325,8 @@ namespace GalaxyStrike.UI.Home
             spareOrder = spare;
             inventoryTitle.text = $"INVENTORY  ({spare.Count})";
             emptyText.gameObject.SetActive(spare.Count == 0);
+            EmptyStateArt.Refresh((RectTransform)gridContent.parent, gridContent, true,
+                spare.Count == 0 ? null : "Open Loot Boxes or clear stages to find more gear.", inventoryTitle.font, 110f);
 
             if (detail.activeSelf)
             {
@@ -396,7 +398,7 @@ namespace GalaxyStrike.UI.Home
             if (SaveManager.Instance.TryUpgradeGear(detailUid))
                 AudioManager.Play(SfxCue.Reward);
             else
-                Toast.Show("Not enough coins", ToastKind.Warning);
+                Toast.Show("Not enough coins! Get more coins in the Shop.", ToastKind.Warning);
         }
 
         private void MergeSelected()

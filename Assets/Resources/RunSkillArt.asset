@@ -27,3 +27,4 @@ MonoBehaviour:
   statCard: {fileID: 21300000, guid: 303f4123a74db9549afc260e53f5e47c, type: 3}
   drone: {fileID: 21300000, guid: a9522fdec4b7087408fc599007ddd2c9, type: 3}
   labButton: {fileID: 21300000, guid: 06934e25e72b25e459cf4dc45015ae5c, type: 3}
+  rerollButton: {fileID: 21300000, guid: 2aef726d0d674274ca06f8bc48842ca8, type: 3}
