@@ -1,8 +1,0 @@
-error: COMPILATION_ERROR: Compilation Failed: 7 error(s)
-error: line 8, col 19: error CS1010: Newline in constant
-error: line 8, col 20: error CS1003: Syntax error, ',' expected
-error: line 9, col 68: error CS1003: Syntax error, ',' expected
-error: line 9, col 68: error CS1010: Newline in constant
-error: line 9, col 73: error CS1026: ) expected
-error: line 9, col 73: error CS1002: ; expected
-error: line 9, col 55: error CS1061: 'string' does not contain a definition for 'spriteatlasv2' and no accessible extension method 'spriteatlasv2' accepting a first argument of type 'string' could be found (are you missing a using directive or an assembly reference?)
