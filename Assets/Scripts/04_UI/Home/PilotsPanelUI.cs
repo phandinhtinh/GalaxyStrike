@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using GalaxyStrike.Data;
 using GalaxyStrike.Save;
 using TMPro;
@@ -48,21 +48,8 @@ namespace GalaxyStrike.UI.Home
             avatar.raycastTarget = true;
             Button button = avatarObject.GetComponent<Button>() ?? avatarObject.AddComponent<Button>();
             button.onClick.AddListener(Open);
-            AddAvatarTag(avatar.rectTransform);
             SaveManager.Instance.OnDataChanged += Refresh;
             Refresh();
-        }
-
-        /// <summary>Nhãn "PILOTS" dưới avatar để người chơi biết bấm vào mở bảng Phi công.</summary>
-        private static void AddAvatarTag(RectTransform avatarRect)
-        {
-            Image tag = AddImage(avatarRect, "Pilots_Tag", new Color(0.04f, 0.1f, 0.25f, 0.92f));
-            RectTransform rect = tag.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-            Place(rect, new Vector2(0f, 4f), new Vector2(108f, 30f));
-            tag.gameObject.AddComponent<Outline>().effectColor = new Color(0.35f, 0.88f, 1f, 0.9f);
-            TextMeshProUGUI label = Text(rect, "PILOTS", 20f, Color.white);
-            Anchor(label.rectTransform, Vector2.zero, Vector2.one);
         }
 
         private void OnDestroy()

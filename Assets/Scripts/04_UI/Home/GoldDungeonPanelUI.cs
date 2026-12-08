@@ -1,4 +1,4 @@
-using GalaxyStrike.Data;
+﻿using GalaxyStrike.Data;
 using GalaxyStrike.Save;
 using TMPro;
 using UnityEngine;
@@ -37,14 +37,25 @@ namespace GalaxyStrike.UI.Home
         private void AddSidebarButton()
         {
             GameObject sidebar = GameObject.Find(SidebarPath);
+            Transform baked = sidebar != null ? sidebar.transform.Find("GoldDungeon") : null; // nút nướng sẵn trong HomeScene
             Transform template = sidebar != null ? sidebar.transform.Find("Missions") : null;
-            if (template == null)
+            if (baked == null && template == null)
             {
                 Debug.LogWarning("[GoldDungeon] Không tìm thấy Right_Sidebar/Missions để tạo nút Gold Dungeon.");
                 return;
             }
 
-            GameObject entry = Instantiate(template.gameObject, sidebar.transform, false);
+            GameObject entry = baked != null ? baked.gameObject : CreateSidebarEntry(template, sidebar.transform);
+
+            Button button = entry.GetComponent<Button>();
+            button.onClick = new Button.ButtonClickedEvent();
+            button.onClick.AddListener(Open);
+        }
+
+        /// <summary>Tạo nút sidebar từ mẫu Missions khi scene chưa có bản nướng sẵn.</summary>
+        private GameObject CreateSidebarEntry(Transform template, Transform sidebar)
+        {
+            GameObject entry = Instantiate(template.gameObject, sidebar, false);
             entry.name = "GoldDungeon";
             Transform badge = entry.transform.Find("Notification_Badge");
             if (badge != null) Destroy(badge.gameObject);
@@ -55,10 +66,7 @@ namespace GalaxyStrike.UI.Home
                 image.sprite = art.button;
                 image.preserveAspect = true;
             }
-
-            Button button = entry.GetComponent<Button>();
-            button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(Open);
+            return entry;
         }
 
         public void Open()
