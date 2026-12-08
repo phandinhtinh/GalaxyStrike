@@ -28,14 +28,14 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
     /// </summary>
     private static readonly Dictionary<string, Rect> AvatarSlots = new Dictionary<string, Rect>
     {
-        { "YourRankPanel", Rect.MinMaxRect(0.333f, 0.210f, 0.429f, 0.790f) },
-        { "RowTop1", Rect.MinMaxRect(0.191f, 0.167f, 0.300f, 0.833f) },
-        { "RowTop2", Rect.MinMaxRect(0.196f, 0.177f, 0.311f, 0.813f) },
-        { "RowTop3", Rect.MinMaxRect(0.196f, 0.173f, 0.311f, 0.837f) },
-        { "RowRank4", Rect.MinMaxRect(0.202f, 0.108f, 0.312f, 0.880f) },
-        { "RowRank5", Rect.MinMaxRect(0.202f, 0.108f, 0.312f, 0.880f) },
-        { "RowRank6", Rect.MinMaxRect(0.202f, 0.108f, 0.312f, 0.880f) },
-        { "RowRank7", Rect.MinMaxRect(0.202f, 0.108f, 0.312f, 0.880f) },
+        { "YourRankPanel", Rect.MinMaxRect(0.344f, 0.242f, 0.431f, 0.748f) },
+        { "RowTop1", Rect.MinMaxRect(0.227f, 0.227f, 0.321f, 0.752f) },
+        { "RowTop2", Rect.MinMaxRect(0.240f, 0.229f, 0.330f, 0.761f) },
+        { "RowTop3", Rect.MinMaxRect(0.238f, 0.214f, 0.328f, 0.735f) },
+        { "RowRank4", Rect.MinMaxRect(0.268f, 0.222f, 0.346f, 0.753f) },
+        { "RowRank5", Rect.MinMaxRect(0.271f, 0.222f, 0.348f, 0.753f) },
+        { "RowRank6", Rect.MinMaxRect(0.268f, 0.212f, 0.346f, 0.751f) },
+        { "RowRank7", Rect.MinMaxRect(0.268f, 0.222f, 0.346f, 0.753f) },
     };
 
     private readonly List<RowView> rows = new List<RowView>(VisibleRowCount);
@@ -215,8 +215,7 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
         rect.anchorMin = slot.min;
         rect.anchorMax = slot.max;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
-        // Phủ kín viền khung cũ.
-        rect.localScale = new Vector3(1.06f, 1.06f, 1f);
+        rect.localScale = Vector3.one;
 
         var image = go.GetComponent<UnityEngine.UI.Image>();
         image.sprite = avatar;
@@ -226,8 +225,23 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
         return go;
     }
 
+    /// <summary>Avatar = chân dung phi công đang chọn (NOVA/LYRA/REX/BOLT), đổi theo lựa chọn hiện tại.</summary>
+    private void ShowPilot(GameObject avatar)
+    {
+        if (!avatar.TryGetComponent(out UnityEngine.UI.Image image))
+            return;
+        Sprite portrait = ResolvePlayerAvatar();
+        if (portrait != null)
+            image.sprite = portrait;
+        image.preserveAspect = true;
+    }
+
     private Sprite ResolvePlayerAvatar()
     {
+        GalaxyStrike.Save.SaveManager save = GalaxyStrike.Save.SaveManager.Instance;
+        Sprite portrait = save != null ? GalaxyStrike.Data.PilotArtSO.Load()?.Portrait(save.SelectedPilot) : null;
+        if (portrait != null)
+            return portrait;
         if (playerAvatar == null)
         {
             GameObject profile = GameObject.Find(ProfileAvatarPath);
@@ -286,14 +300,20 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
             if (row.Score != null)
                 row.Score.text = entry.Score.ToString("N0");
             if (row.PlayerAvatar != null)
+            {
                 row.PlayerAvatar.SetActive(entry.IsCurrentPlayer);
+                ShowPilot(row.PlayerAvatar);
+            }
 
             if (entry.IsCurrentPlayer)
                 currentPlayer = entry;
         }
 
         if (yourRankAvatar != null)
+        {
             yourRankAvatar.SetActive(true);
+            ShowPilot(yourRankAvatar);
+        }
 
         if (currentPlayer.HasValue)
         {
@@ -349,6 +369,13 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
     {
         if (statusText == null)
             return;
+        if (offlineExtras == null && statusText.transform.Find("Offline_Extras") is Transform baked)
+        {
+            // Bản dựng sẵn trong scene (để chỉnh bố cục): dùng luôn, chỉ gắn hành động cho nút.
+            offlineExtras = baked.gameObject;
+            if (baked.Find("SignIn_Button") is Transform signIn && signIn.TryGetComponent(out UnityEngine.UI.Button bakedButton))
+                bakedButton.onClick.AddListener(() => LeaderboardService.Instance?.SignIn());
+        }
         if (offlineExtras == null && show)
         {
             offlineExtras = new GameObject("Offline_Extras", typeof(RectTransform));
