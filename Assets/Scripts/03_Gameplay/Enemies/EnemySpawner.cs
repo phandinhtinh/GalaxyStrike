@@ -411,8 +411,7 @@ public class EnemySpawner : MonoBehaviour
 
         // Quái càng về sau càng trâu. Boss khu vực giữ hệ số 1 (đã có HP riêng theo zone),
         // Mini-Boss giữa màn có hệ số riêng do LevelManager đặt.
-        if (!Mathf.Approximately(wave.healthMultiplier, 1f))
-            enemy.ApplyHealthMultiplier(wave.healthMultiplier);
+        enemy.ApplyHealthMultiplier(wave.healthMultiplier * Enemy.GlobalHpScale(isBoss));
 
         // Chữ V: xác định cánh ngay lúc spawn (trái/phải so với tâm).
         if (wave.formation == FormationType.VFormation)

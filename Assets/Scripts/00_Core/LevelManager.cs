@@ -81,7 +81,7 @@ public class LevelManager : MonoBehaviour
                     {
                         Enemy e = w.enemyPrefab.GetComponent<Enemy>();
                         if (e != null)
-                            enemyHp = Enemy.ScaledHealth(e.Health, w.healthMultiplier);
+                            enemyHp = Enemy.ScaledHealth(e.Health, w.healthMultiplier * Enemy.GlobalHpScale(w.formation == FormationType.Boss));
                     }
                     sum += Mathf.Max(1, w.count) * enemyHp;
                 }

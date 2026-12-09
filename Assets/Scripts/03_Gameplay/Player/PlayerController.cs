@@ -542,7 +542,7 @@ public class PlayerController : MonoBehaviour
         int finalDamage = equipment != null
             ? equipment.ResolveDamage(PlayerDamage)
             : PlayerDamage;
-        finalDamage = RollCrit(finalDamage);
+        finalDamage = RollCrit(Mathf.Max(1, Mathf.RoundToInt(finalDamage * 0.75f))); // cân bằng: đạn -25% sát thương
 
         Bullet bullet = bulletObject.GetComponent<Bullet>();
         if (bullet != null)

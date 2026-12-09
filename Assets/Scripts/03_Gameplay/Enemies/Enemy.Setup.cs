@@ -192,6 +192,9 @@ public partial class Enemy
         health = maxHealth;
     }
 
+    // Cân bằng toàn cục: quái thường x1.5 HP, Boss x2.5 HP.
+    public static float GlobalHpScale(bool isBoss) => isBoss ? 2.5f : 1.5f;
+
     public static int ScaledHealth(int baseHealth, float multiplier)
     {
         return Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(1, baseHealth) * Mathf.Max(0.1f, multiplier)));
