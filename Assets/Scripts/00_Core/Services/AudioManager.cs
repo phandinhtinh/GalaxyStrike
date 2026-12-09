@@ -40,6 +40,8 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
     [SerializeField] private AudioClip defeatSFX;
     [SerializeField] private AudioClip rewardSFX;
     [SerializeField] private AudioClip reviveSFX;
+    [SerializeField] private AudioClip deniedSFX;
+    [SerializeField] private AudioClip lowHealthSFX;
 
     private const string BossMusicResource = "Audio/Intercept_Course";
     private const float MusicFadeSeconds = 0.6f;
@@ -132,6 +134,8 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
         if (defeatSFX == null) defeatSFX = scene.defeatSFX;
         if (rewardSFX == null) rewardSFX = scene.rewardSFX;
         if (reviveSFX == null) reviveSFX = scene.reviveSFX;
+        if (deniedSFX == null) deniedSFX = scene.deniedSFX;
+        if (lowHealthSFX == null) lowHealthSFX = scene.lowHealthSFX;
 
         // AudioSource tạo bằng code chưa có mixer group / âm lượng của designer.
         if (!sourcesFromScene)
@@ -351,12 +355,36 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
             case SfxCue.Defeat: return defeatSFX;
             case SfxCue.Reward: return rewardSFX;
             case SfxCue.Revive: return reviveSFX;
+            case SfxCue.UiClick: return buttonClickSFX;
+            case SfxCue.Denied: return deniedSFX;
+            case SfxCue.LowHealth: return lowHealthSFX;
             default: return null;
         }
     }
 
     /// <summary>Tiếng trúng đạn rất dày -> giới hạn để không át các âm khác.</summary>
-    private static float MinInterval(SfxCue cue) => cue == SfxCue.Hit ? 0.06f : 0.05f;
+    private static float MinInterval(SfxCue cue) => cue == SfxCue.Hit ? 0.06f : cue == SfxCue.UiClick ? 0.08f : 0.05f;
 
-    private static float CueVolume(SfxCue cue) => cue == SfxCue.Hit ? 0.45f : 1f;
+    private static float CueVolume(SfxCue cue) => cue == SfxCue.Hit ? 0.45f : cue == SfxCue.UiClick ? 0.5f : 1f;
+
+    // =====================================================================
+    // TIẾNG BẤM NÚT TOÀN GAME
+    // =====================================================================
+
+    // Mọi lần nhả chuột/chạm trên một Button đang bấm được -> tiếng click, khỏi gắn từng nút.
+    private void Update()
+    {
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        // Chạm trên mobile cũng sinh GetMouseButtonUp(0) (simulateMouseWithTouches mặc định bật).
+        if (events == null || !Input.GetMouseButtonUp(0))
+            return;
+
+        GameObject target = events.currentSelectedGameObject;
+        if (target == null || !target.TryGetComponent(out UnityEngine.UI.Selectable button) || !button.IsInteractable())
+            return;
+
+        PlayCue(SfxCue.UiClick);
+        // Bỏ chọn để lần nhả tay sau (bấm chỗ trống) không phát lại tiếng của nút cũ.
+        events.SetSelectedGameObject(null);
+    }
 }

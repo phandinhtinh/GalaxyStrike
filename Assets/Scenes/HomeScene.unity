@@ -127922,6 +127922,8 @@ MonoBehaviour:
   defeatSFX: {fileID: 0}
   rewardSFX: {fileID: 0}
   reviveSFX: {fileID: 0}
+  deniedSFX: {fileID: 8300000, guid: 30c428267faa4b0488af5ed7ded9e5ce, type: 3}
+  lowHealthSFX: {fileID: 8300000, guid: b9481654d0117f540b0898eb9bd14ccf, type: 3}
 --- !u!82 &650000000000000004
 AudioSource:
   m_ObjectHideFlags: 0

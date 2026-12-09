@@ -23,7 +23,13 @@ public enum SfxCue
     /// <summary>Rương Loot Box rung trước khi mở.</summary>
     ChestRattle,
     /// <summary>Rương Loot Box bật nắp.</summary>
-    ChestOpen
+    ChestOpen,
+    /// <summary>Bấm nút UI bất kỳ.</summary>
+    UiClick,
+    /// <summary>Thao tác bị từ chối (không đủ tiền, bị khoá...).</summary>
+    Denied,
+    /// <summary>Tàu chỉ còn 1 máu.</summary>
+    LowHealth
 }
 
 /// <summary>
@@ -149,6 +155,22 @@ public static class ProceduralSfx
                     new Note(0.30f, 0.10f, 1319f, 1319f, 0.30f, Wave.Sine),
                     new Note(0.38f, 0.55f, 1568f, 1568f, 0.32f, Wave.Sine),
                     new Note(0.38f, 0.55f, 2093f, 2093f, 0.15f, Wave.Sine));
+
+            case SfxCue.UiClick:
+                return Render("sfx_ui_click",
+                    new Note(0f, 0.035f, 1400f, 900f, 0.25f, Wave.Sine),
+                    new Note(0f, 0.015f, 0f, 0f, 0.08f, Wave.Noise));
+
+            case SfxCue.Denied:
+                return Render("sfx_denied",
+                    new Note(0.00f, 0.09f, 220f, 200f, 0.30f, Wave.Square),
+                    new Note(0.11f, 0.14f, 180f, 150f, 0.30f, Wave.Square));
+
+            case SfxCue.LowHealth:
+                return Render("sfx_low_health",
+                    new Note(0.00f, 0.12f, 880f, 880f, 0.25f, Wave.Triangle),
+                    new Note(0.16f, 0.12f, 880f, 880f, 0.25f, Wave.Triangle),
+                    new Note(0.32f, 0.20f, 660f, 660f, 0.25f, Wave.Triangle));
 
             default:
                 return Render("sfx_blip", new Note(0f, 0.05f, 880f, 880f, 0.3f, Wave.Square));

@@ -130,6 +130,8 @@ namespace GalaxyStrike.UI
 
                 if (kind == ToastKind.Warning || kind == ToastKind.Error || kind == ToastKind.LevelUp)
                     Haptics.Light();
+                if (kind == ToastKind.Warning || kind == ToastKind.Error)
+                    AudioManager.Play(SfxCue.Denied);
 
                 for (float t = 0f; t < FadeIn; t += Time.unscaledDeltaTime)
                 {

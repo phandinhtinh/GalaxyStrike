@@ -338,8 +338,7 @@ public sealed class RevivePanelUI : MonoBehaviour
     private void PlayInsufficientFeedback()
     {
         Haptics.Light();
-        if (AudioManager.Instance != null && AudioManager.Instance.buttonClickSFX != null)
-            AudioManager.Instance.PlaySFX(AudioManager.Instance.buttonClickSFX, 0.4f);
+        AudioManager.Play(SfxCue.UiClick);
     }
 
     // =====================================================================

@@ -176,8 +176,7 @@ public sealed class LeaderboardPanelUI : MonoBehaviour
             return;
 
         scope = next;
-        if (AudioManager.Instance != null && AudioManager.Instance.buttonClickSFX != null)
-            AudioManager.Instance.PlaySFX(AudioManager.Instance.buttonClickSFX);
+        AudioManager.Play(SfxCue.UiClick);
         PaintTabs();
         RequestRefresh();
     }

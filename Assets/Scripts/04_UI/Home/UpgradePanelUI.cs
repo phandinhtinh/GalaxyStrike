@@ -125,8 +125,7 @@ public class UpgradePanelUI : MonoBehaviour
             return;
         }
 
-        if (AudioManager.Instance != null && AudioManager.Instance.buttonClickSFX != null)
-            AudioManager.Instance.PlaySFX(AudioManager.Instance.buttonClickSFX);
+        AudioManager.Play(SfxCue.UiClick);
         AudioManager.Play(SfxCue.Reward);
         GalaxyStrike.UI.Toast.Show($"{UpgradeTitle(type)} upgraded to Lv.{save.GetUpgradeLevel(type)}!",
             GalaxyStrike.UI.ToastKind.Success);

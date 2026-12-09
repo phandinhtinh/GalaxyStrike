@@ -274,7 +274,6 @@ public class ShopItemUI : MonoBehaviour
 
     private static void PlayClickSound()
     {
-        if (AudioManager.Instance != null && AudioManager.Instance.buttonClickSFX != null)
-            AudioManager.Instance.PlaySFX(AudioManager.Instance.buttonClickSFX);
+        AudioManager.Play(SfxCue.UiClick);
     }
 }

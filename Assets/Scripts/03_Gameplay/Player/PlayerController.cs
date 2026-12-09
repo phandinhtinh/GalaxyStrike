@@ -620,6 +620,8 @@ public class PlayerController : MonoBehaviour
 
         // "Juice": rung camera nhẹ + haptic + tia lửa tại vị trí tàu + tiếng trúng đạn.
         AudioManager.Play(SfxCue.PlayerHurt);
+        if (currentHealth == 1 && maxHealth > 1)
+            AudioManager.Play(SfxCue.LowHealth);
         CameraShake.Play(0.32f);
         Haptics.Light();
         VfxSpawner.SpawnHitSpark(transform.position, new Color(1f, 0.45f, 0.35f, 1f));
