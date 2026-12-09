@@ -35,7 +35,7 @@ public partial class Enemy
             Vector2 outward = impactPosition - transform.position;
             EnemyHitVfx.Emit(impactPosition, outward, hitColor, hitSparkCount, hitScale, hitSpread, hitPulse);
             if (health > 0)
-                AudioManager.Play(SfxCue.Hit);
+                AudioManager.PlayAt(SfxCue.Hit, impactPosition);
         }
 
         if (countsTowardStageHp && GameManager.Instance != null)
@@ -127,7 +127,7 @@ public partial class Enemy
         }
 
         if (AudioManager.Instance != null && AudioManager.Instance.enemyExplodeSFX != null)
-            AudioManager.Instance.PlaySFX(AudioManager.Instance.enemyExplodeSFX);
+            AudioManager.Instance.PlaySFXAt(AudioManager.Instance.enemyExplodeSFX, transform.position);
 
         if (GameManager.Instance != null)
         {

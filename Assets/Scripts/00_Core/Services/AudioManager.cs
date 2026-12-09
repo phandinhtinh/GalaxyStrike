@@ -325,6 +325,60 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
         sfxSource.PlayOneShot(clip, volumeScale);
     }
 
+    // =====================================================================
+    // ÂM THANH THEO VỊ TRÍ (TRÁI / PHẢI)
+    // =====================================================================
+
+    private const int PannedVoices = 8;
+    private const float MaxPan = 0.8f; // không lệch hẳn 1 tai -> đỡ khó chịu khi đeo tai nghe
+    private AudioSource[] pannedSources;
+    private int nextPanned;
+
+    /// <summary>Phát clip lệch trái/phải theo vị trí trên màn hình.</summary>
+    public void PlaySFXAt(AudioClip clip, Vector3 worldPosition, float volumeScale = 1f)
+    {
+        if (clip == null || sfxSource == null) return;
+
+        if (pannedSources == null)
+        {
+            pannedSources = new AudioSource[PannedVoices];
+            for (int i = 0; i < PannedVoices; i++)
+            {
+                pannedSources[i] = gameObject.AddComponent<AudioSource>();
+                pannedSources[i].playOnAwake = false;
+            }
+        }
+
+        // Mỗi lần phát thì chép lại thiết lập, vì sfxSource có thể đổi khi nhận cấu hình từ Scene.
+        AudioSource source = pannedSources[nextPanned];
+        nextPanned = (nextPanned + 1) % PannedVoices;
+        CopySourceSettings(sfxSource, source);
+        source.spatialBlend = 0f;
+        source.panStereo = PanFor(worldPosition);
+        source.PlayOneShot(clip, volumeScale);
+    }
+
+    private static float PanFor(Vector3 worldPosition)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return 0f;
+        float x = Mathf.Clamp01(cam.WorldToViewportPoint(worldPosition).x);
+        return Mathf.Lerp(-MaxPan, MaxPan, x);
+    }
+
+    /// <summary>Như <see cref="Play"/> nhưng lệch trái/phải theo vị trí.</summary>
+    public static void PlayAt(SfxCue cue, Vector3 worldPosition)
+    {
+        if (!HasInstance) return;
+        AudioManager audio = Instance;
+        int index = (int)cue;
+        float now = Time.unscaledTime;
+        if (now < audio.nextCueTime[index]) return;
+        audio.nextCueTime[index] = now + MinInterval(cue);
+        AudioClip clip = audio.ClipFor(cue);
+        audio.PlaySFXAt(clip != null ? clip : ProceduralSfx.Get(cue), worldPosition, CueVolume(cue));
+    }
+
     /// <summary>Phát một tín hiệu gameplay. An toàn khi chưa có AudioManager.</summary>
     public static void Play(SfxCue cue)
     {

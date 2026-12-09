@@ -508,7 +508,7 @@ public class PlayerController : MonoBehaviour
         // Phát tiếng đạn bắn qua AudioManager
         if (AudioManager.Instance != null && AudioManager.Instance.playerShootSFX != null)
         {
-            AudioManager.Instance.PlaySFX(AudioManager.Instance.playerShootSFX);
+            AudioManager.Instance.PlaySFXAt(AudioManager.Instance.playerShootSFX, transform.position);
         }
     }
 
