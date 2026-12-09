@@ -20,6 +20,10 @@ namespace GalaxyStrike.UI.Home
         private const string ActiveTabSprite = "UI/Toast/Panel_Info";
         private const string CardSprite = "UI/Toast/Panel_Info";
 
+        [Tooltip("Ảnh tab đang chọn / chưa chọn (để trống thì dùng ảnh cũ + tô màu)")]
+        [SerializeField] private Sprite activeTabSprite;
+        [SerializeField] private Sprite idleTabSprite;
+
         private static readonly Color TitleColor = new Color(0.855f, 0.953f, 1f);
         private static readonly Color MutedColor = new Color(0.6f, 0.72f, 0.85f);
         private static readonly Color GoldColor = new Color(1f, 0.82f, 0.3f);
@@ -28,6 +32,16 @@ namespace GalaxyStrike.UI.Home
         private static readonly Dictionary<string, string> EnemyNotes = new Dictionary<string, string>
         {
             { "DRONE FIGHTER", "Light scout drone. Fragile and fast, it usually arrives in large groups." },
+            { "COMET RAIDER", "Blazing raider that streaks in fast. Fragile, but easy to miss." },
+            { "SPACE CRAB", "Heavily armoured crab. Its shell soaks up a lot of fire." },
+            { "STAR JELLY", "Drifting alien jellyfish that swarms in loose clusters." },
+            { "SAUCER", "Classic flying saucer that fires steady shots from range." },
+            { "VOID MANTA", "Sleek manta that glides across the screen on wide wings." },
+            { "RING DRONE", "Station drone with a watchful eye. Pulses plasma orbs in every direction." },
+            { "TWIN GUNSHIP", "Heavy twin-hull gunship. Fires a fan of accelerating cannon shells." },
+            { "CHEVRON", "Fast interceptor that locks on and fires a string of needle darts." },
+            { "HEX TANK", "Armoured tank ship. Lobs slow, heavy cannonballs in quick bursts." },
+            { "NOVA FLAGSHIP", "Elite flagship of the fleet. Sprays energy shards in a spinning spiral." },
             { "LASER TURRET", "Armed gunship that keeps up steady fire from range." },
             { "MINE", "Small fighter that drifts into your path. Clear it before it closes in." },
             { "BOMBER", "Strike craft built for quick attack runs." },
@@ -136,6 +150,15 @@ namespace GalaxyStrike.UI.Home
 
             SetTabState(enemiesTab, enemiesTabLabel, !ships);
             SetTabState(shipsTab, shipsTabLabel, ships);
+            if (activeTabSprite != null && idleTabSprite != null)
+                foreach ((Image tab, TextMeshProUGUI label, bool active) in new[] { (enemiesTab, enemiesTabLabel, !ships), (shipsTab, shipsTabLabel, ships) })
+                {
+                    tab.sprite = active ? activeTabSprite : idleTabSprite;
+                    tab.type = Image.Type.Simple;
+                    tab.preserveAspect = false;
+                    tab.color = Color.white;
+                    label.color = Color.white;
+                }
             if (scroll != null)
             {
                 scroll.verticalNormalizedPosition = 1f;

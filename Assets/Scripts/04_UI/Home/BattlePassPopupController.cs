@@ -45,9 +45,9 @@ namespace GalaxyStrike.UI.Home
 
         private const float RowSpacing = 16f;
         private const float ListTop = 172f;     // dưới thanh XP + hàng tiêu đề FREE/PREMIUM
-        private const float RowHeight = 176f;
+        private const float RowHeight = 192f;
         private const float CellOffset = 190f;  // tâm thẻ Free = -190, thẻ Premium = +190 (nút mốc ở giữa)
-        private const float CardWidth = 268f;
+        private const float CardWidth = 288f;
         private static readonly Color NodeIdle = new Color(0.35f, 0.45f, 0.6f);
         private static readonly Color NodeReached = new Color(0.3f, 0.9f, 1f);
         private static readonly Color PremiumGold = new Color(1f, 0.8f, 0.25f);
@@ -477,17 +477,20 @@ namespace GalaxyStrike.UI.Home
         private static void LayoutCell(RectTransform icon, RectTransform reward, RectTransform button, float x)
         {
             if (icon != null)
-                Place(icon, new Vector2(x - 84f, 22f), new Vector2(72f, 72f));
-            Place(reward, new Vector2(x + 34f, 22f), new Vector2(160f, 56f));
-            Place(button, new Vector2(x, -42f), new Vector2(210f, 62f));
+                Place(icon, new Vector2(x - 88f, 30f), new Vector2(72f, 72f));
+            Place(reward, new Vector2(x + 34f, 30f), new Vector2(160f, 56f));
+            Place(button, new Vector2(x, -30f), new Vector2(136f, 50f));
+            // Nút capsule: giữ tỉ lệ ảnh để không bị kéo dẹt / tràn khỏi thẻ.
+            if (button.TryGetComponent(out Image image))
+                image.preserveAspect = true;
             if (button.Find("Label") is RectTransform label)
             {
-                Place(label, Vector2.zero, new Vector2(186f, 44f));
+                Place(label, new Vector2(0f, 2f), new Vector2(100f, 28f));
                 if (label.TryGetComponent(out TMP_Text text))
                 {
                     text.enableAutoSizing = true;
                     text.fontSizeMin = 16f;
-                    text.fontSizeMax = 30f;
+                    text.fontSizeMax = 20f;
                 }
             }
         }

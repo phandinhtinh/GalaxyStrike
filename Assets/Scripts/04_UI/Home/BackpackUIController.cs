@@ -282,9 +282,9 @@ namespace GalaxyStrike.UI.Home
 
         private void BuildUiSprites()
         {
-            activeTabSprite = LoadUiSprite("BackpackTabActive", 0.12f, 0.22f, 500f);
-            inactiveTabSprite = LoadUiSprite("BackpackTabInactive", 0.12f, 0.22f, 500f);
-            itemSlotSprite = LoadUiSprite("BackpackItemSlot", 0.15f, 0.15f, 500f);
+            activeTabSprite = LoadUiSprite("BackpackTabActive", 0.16f, 0.45f, 120f);
+            inactiveTabSprite = LoadUiSprite("BackpackTabInactive", 0.16f, 0.45f, 120f);
+            itemSlotSprite = LoadUiSprite("BackpackItemSlot", 0.12f, 0.35f, 200f);
             closeButtonSprite = LoadUiSprite("BackpackCloseButton", 0f, 0f, 100f);
         }
 

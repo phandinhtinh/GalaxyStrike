@@ -49,6 +49,8 @@ public class EnemySpawner : MonoBehaviour
 
         [Header("Nội dung")]
         public GameObject enemyPrefab;
+        [Tooltip("Loại quái trộn thêm trong cùng wave: quái thứ i dùng [enemyPrefab, mix0, mix1...][i % n]")]
+        public GameObject[] mixPrefabs;
         [Tooltip("Hệ số HP của quái thường trong wave (Boss không bị ảnh hưởng)")]
         [Min(0.1f)] public float healthMultiplier = 1f;
         public EnemyFirePattern firePattern = EnemyFirePattern.Single;
@@ -65,6 +67,8 @@ public class EnemySpawner : MonoBehaviour
 
     [Header("Spawner Settings")]
     [SerializeField] private float delayBetweenWaves = 0.8f;
+    [Tooltip("Nhân tốc độ bay xuống của quái thường (Boss không đổi)")]
+    [SerializeField, Range(0.4f, 1.5f)] private float descentSpeedScale = 0.85f;
     [SerializeField] private bool autoSyncTotalEnemies = true;
     [SerializeField, Range(0f, 1f)] private float regularEnemyFireChance = 0.45f;
     [Tooltip("Tàu có máu từ ngưỡng này trở lên giữ lane trên và mở thêm chuỗi đạn.")]
@@ -363,10 +367,16 @@ public class EnemySpawner : MonoBehaviour
     /// <summary>Sinh một con quái theo cấu hình Wave và vị trí chỉ định.</summary>
     private void SpawnSingle(WaveConfig wave, GameObject prefab, int index, int total, float pincerSide)
     {
+        bool isBoss = wave.formation == FormationType.Boss;
+        if (!isBoss && wave.mixPrefabs != null && wave.mixPrefabs.Length > 0)
+        {
+            int slot = index % (wave.mixPrefabs.Length + 1);
+            if (slot > 0 && wave.mixPrefabs[slot - 1] != null)
+                prefab = wave.mixPrefabs[slot - 1];
+        }
         if (prefab == null)
             return;
 
-        bool isBoss = wave.formation == FormationType.Boss;
         bool isHighThreat = IsHighThreatPrefab(prefab, isBoss);
         bool moveSpawnToTop = isHighThreat && wave.spawnOrigin == SpawnOrigin.BottomAmbush;
         Vector3 spawnPos = ResolveSpawnPosition(wave, index, total, pincerSide, moveSpawnToTop);
@@ -389,7 +399,7 @@ public class EnemySpawner : MonoBehaviour
             wave.specialSpawn,
             spawnPos,
             anchor,
-            wave.moveSpeed,
+            isBoss ? wave.moveSpeed : wave.moveSpeed * descentSpeedScale,
             wave.movementAmplitude,
             wave.movementFrequency,
             index,

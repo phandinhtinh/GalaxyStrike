@@ -1658,7 +1658,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5ea91d44323bb4448a601dbff9208cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  scrollSpeed: 2
+  scrollSpeed: 1.3
   autoCalculateHeight: 1
   backgroundHeight: 10
 --- !u!1 &129869733
@@ -4043,6 +4043,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyPrefab: {fileID: 0}
   delayBetweenWaves: 0.8
+  descentSpeedScale: 0.85
   autoSyncTotalEnemies: 1
   regularEnemyFireChance: 0.45
   highThreatHealthThreshold: 5
@@ -10846,7 +10847,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5ea91d44323bb4448a601dbff9208cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  scrollSpeed: 2
+  scrollSpeed: 1.3
   autoCalculateHeight: 1
   backgroundHeight: 10
 --- !u!1 &738667897

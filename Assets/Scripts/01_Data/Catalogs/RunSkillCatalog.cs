@@ -222,8 +222,9 @@ namespace GalaxyStrike.Data
         /// <summary>EXP cần để lên cấp kế tiếp: base theo số quái của màn, tăng 20% mỗi cấp.</summary>
         public static int ExpToNext(int runLevel, int enemiesInLevel)
         {
-            // Lần đầu cần ~5 kill (không bật chọn thẻ ngay đầu trận); màn 120 quái ≈ 8-9 lần chọn.
-            int baseExp = Math.Max(3, enemiesInLevel / 22);
+            // Màn 15 wave ~170 quái: lần chọn đầu sau ~22 kill, cả màn ≈ 5-6 lần chọn
+            // (trước đây ~7 kill là hiện bảng chọn, quá sớm).
+            int baseExp = Math.Max(6, enemiesInLevel / 12);
             return (int)Math.Ceiling(baseExp * (1.6f + 0.25f * (runLevel - 1)));
         }
     }

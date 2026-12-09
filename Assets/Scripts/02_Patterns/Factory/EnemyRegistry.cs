@@ -111,5 +111,15 @@ public enum EnemyKind
     Enemy_TwinCannon = 12,
     Enemy_MissileShip = 13,
     Enemy_Wasp = 14,
-    Enemy_AlienBoss = 15
+    Enemy_AlienBoss = 15,
+    Enemy_Comet = 16,
+    Enemy_Crab = 17,
+    Enemy_Jelly = 18,
+    Enemy_Saucer = 19,
+    Enemy_Manta = 20,
+    Enemy_Crystal = 21,
+    Enemy_Lava = 22,
+    Enemy_Scorpion = 23,
+    Enemy_Beetle = 24,
+    Enemy_Demon = 25
 }

@@ -278,9 +278,24 @@ public class LevelManager : MonoBehaviour
         data.rewardCoins = GetRewardCoins(levelNum);
 
         // Tạo danh sách các Wave dựa theo tiến độ của Level
-        data.waves = levelNum == 1 && !IsChallengeMode
-            ? BuildTutorialWaves()
-            : BuildWavesForLevel(levelNum, zoneIndex);
+        bool bossRush = IsChallengeMode && !IsGoldDungeon;
+        if (bossRush)
+        {
+            data.levelTitle = "CHALLENGE: BOSS RUSH";
+            data.waves = BuildChallengeBossWaves(levelNum, zoneIndex);
+            return data; // HP boss đã đặt riêng trong BuildChallengeBossWaves.
+        }
+        data.waves = BuildWavesForLevel(levelNum, zoneIndex);
+        if (levelNum == 1 && !IsChallengeMode)
+        {
+            // Màn 1: 3 bước hướng dẫn thay cho 3 wave đầu, vẫn đủ 15 wave.
+            var tutorial = BuildTutorialWaves();
+            tutorial.RemoveAt(tutorial.Count - 1);
+            data.waves.RemoveRange(0, tutorial.Count);
+            data.waves.InsertRange(0, tutorial);
+            GameObject mini = GetEnemyPrefab(EnemyKind.Enemy_MiniBoss);
+            if (mini != null) data.waves[data.waves.Count - 1].enemyPrefab = mini;
+        }
 
         // HP quái thường tăng dần theo màn: nâng cấp Damage (tới x11) không còn làm
         // các khu vực cuối trở nên quá dễ. Màn 1 = x1, màn 25 ≈ x1.7, màn 50 ≈ x2.5.
@@ -350,7 +365,8 @@ public class LevelManager : MonoBehaviour
         float frequency = 1.3f + lvl * 0.02f;
 
         float levelProgress = (lvl - 1f) / Mathf.Max(1f, maxLevels - 1f);
-        int totalWaves = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(10f, 15f, levelProgress)), 10, 15);
+        int totalWaves = WavesPerLevel;
+        int extra = zone - 1; // planet sau đông hơn một chút
         float powerUpDropChance = Mathf.Lerp(0.09f, 0.04f, levelProgress);
         int combatWaves = totalWaves - 1;
 
@@ -368,7 +384,7 @@ public class LevelManager : MonoBehaviour
                     useSnake ? $"Wave {w} - Snake" : $"Wave {w} - Cascade",
                     SpawnOrigin.TopCascade,
                     useSnake ? FormationType.Snake : FormationType.Wall,
-                    useSnake ? 8 : 5,
+                    (useSnake ? 10 : 8) + extra,
                     spawnDelay, speed, amplitude, frequency,
                     GetEnemyByTier(zone, 1),
                     EnemyFirePattern.Single,
@@ -381,23 +397,23 @@ public class LevelManager : MonoBehaviour
                 {
                     case 0:
                         wave = MakeWave($"Wave {w} - Side Flank", SpawnOrigin.SideFlank, FormationType.Wall,
-                            5, spawnDelay, speed, 0f, 1f, GetEnemyByTier(zone, 2),
+                            8 + extra, spawnDelay, speed, 0f, 1f, GetEnemyByTier(zone, 2),
                             EnemyFirePattern.Aimed, 0.25f, 24f);
                         break;
                     case 1:
                         wave = MakeWave($"Wave {w} - Pincer Cross", SpawnOrigin.SideFlank, FormationType.PincerCross,
-                            8, spawnDelay, speed, amplitude, frequency, GetEnemyByTier(zone, 2),
+                            12 + extra, spawnDelay, speed, amplitude, frequency, GetEnemyByTier(zone, 2),
                             EnemyFirePattern.Spread, 0.28f, 26f);
                         break;
                     case 2:
                         wave = MakeWave($"Wave {w} - Drop & Anchor", SpawnOrigin.TopCascade, FormationType.DropAnchor,
-                            2, 0.45f, 0.95f, 0f, 1f,
+                            3, 0.45f, 0.95f, 0f, 1f,
                             GetEnemyPrefab(EnemyKind.Enemy_Cruiser),
                             EnemyFirePattern.RadialBloom, 0.9f, 26f);
                         break;
                     default:
                         wave = MakeWave($"Wave {w} - V-Formation", SpawnOrigin.TopCascade, FormationType.VFormation,
-                            9, spawnDelay, speed, amplitude, frequency, GetEnemyByTier(zone, 2),
+                            11 + extra, spawnDelay, speed, amplitude, frequency, GetEnemyByTier(zone, 2),
                             EnemyFirePattern.Spread, 0.3f, 26f);
                         break;
                 }
@@ -408,17 +424,17 @@ public class LevelManager : MonoBehaviour
                 {
                     case 0:
                         wave = MakeWave($"Wave {w} - Bottom Ambush", SpawnOrigin.BottomAmbush, FormationType.Wall,
-                            5, spawnDelay, speed * 0.95f, 0f, 1f, GetEnemyByTier(zone, 2),
+                            8 + extra, spawnDelay, speed * 0.95f, 0f, 1f, GetEnemyByTier(zone, 2),
                             EnemyFirePattern.Aimed, 0.28f, 22f);
                         break;
                     case 1:
                         wave = MakeWave($"Wave {w} - Kamikaze", SpawnOrigin.TopCascade, FormationType.Kamikaze,
-                            6, spawnDelay * 1.4f, speed, 1.2f, 2.0f, GetEnemyByTier(zone, 1),
+                            9 + extra, spawnDelay * 1.4f, speed, 1.2f, 2.0f, GetEnemyByTier(zone, 1),
                             EnemyFirePattern.Single, 0.2f, 24f);
                         break;
                     default:
                         wave = MakeWave($"Wave {w} - Warp In", SpawnOrigin.WarpIn, FormationType.Wall,
-                            5, spawnDelay * 1.6f, speed * 0.75f, 0f, 1f, GetEnemyByTier(zone, 3),
+                            7 + extra, spawnDelay * 1.6f, speed * 0.75f, 0f, 1f, GetEnemyByTier(zone, 3),
                             EnemyFirePattern.Spiral, 0.35f, 25f);
                         break;
                 }
@@ -429,7 +445,7 @@ public class LevelManager : MonoBehaviour
                 wave.formation = FormationType.PincerCross;
                 wave.spawnOrigin = SpawnOrigin.SideFlank;
                 wave.waveName = $"Wave {w} - Final Cross";
-                wave.count = 10;
+                wave.count = 14 + extra;
                 wave.firePattern = EnemyFirePattern.Spread;
                 wave.timeLimit = 0f;
             }
@@ -480,7 +496,7 @@ public class LevelManager : MonoBehaviour
             // HP mini-boss cũng tăng theo màn (màn 5 ≈ 50 HP, màn 45 ≈ 105 HP).
             miniWave.healthMultiplier = GetEnemyHealthMultiplier(lvl) * 1.5f;
             int insertAt = Mathf.Clamp(Mathf.RoundToInt(combatWaves * 0.65f), 1, waveList.Count - 1);
-            waveList.Insert(insertAt, miniWave);
+            waveList[insertAt] = miniWave;
         }
 
         return waveList;
@@ -549,32 +565,83 @@ public class LevelManager : MonoBehaviour
         };
     }
 
-    // Deterministic variety preserves the authored wave counts and formations.
-
     /// <summary>
-    /// Trộn thêm loại quái đặc biệt (Swarmer, Wasp, TwinCannon, Shield, MissileShip)
-    /// vào một số wave để đa dạng hoá kẻ địch. Việc chọn dựa trên (chỉ số wave + level)
-    /// nên MANG TÍNH XÁC ĐỊNH: chơi lại cùng màn sẽ gặp đúng thứ tự quái như trước.
-    /// Không đụng vào wave Boss.
+    /// Đa dạng hoá kẻ địch: mỗi wave (trừ Boss) trộn thêm 1–2 loại quái khác xen kẽ trong cùng
+    /// đội hình, và quái đặc biệt mở dần theo màn. Chọn theo (màn + wave) nên MANG TÍNH XÁC ĐỊNH:
+    /// chơi lại cùng màn gặp đúng thứ tự quái như trước.
     /// </summary>
     private void ApplyArsenalVariety(List<EnemySpawner.WaveConfig> waves, int level, int zone)
     {
-        var candidates = new List<EnemyKind>();
-        if (level >= 2) candidates.Add(EnemyKind.Enemy_Swarmer);
-        if (level >= 4) candidates.Add(EnemyKind.Enemy_Wasp);
-        if (zone >= 2) candidates.Add(EnemyKind.Enemy_TwinCannon);
-        if (level >= 15) candidates.Add(EnemyKind.Enemy_ShieldUnit);
-        if (zone >= 3) candidates.Add(EnemyKind.Enemy_MissileShip);
+        // Quái đặc biệt mở dần theo hành tinh: mỗi vài màn có thêm một loại mới.
+        var specials = new List<EnemyKind>();
+        if (level >= 2) specials.Add(EnemyKind.Enemy_Swarmer);
+        if (level >= 3) specials.Add(EnemyKind.Enemy_Comet);
+        if (level >= 4) specials.Add(EnemyKind.Enemy_Wasp);
+        if (level >= 6) specials.Add(EnemyKind.Enemy_Jelly);
+        if (level >= 8) specials.Add(EnemyKind.Enemy_Manta);
+        if (level >= 11) specials.Add(EnemyKind.Enemy_TwinCannon);
+        if (level >= 13) specials.Add(EnemyKind.Enemy_Saucer);
+        if (level >= 16) specials.Add(EnemyKind.Enemy_ShieldUnit);
+        if (level >= 21) specials.Add(EnemyKind.Enemy_MissileShip);
+        if (level >= 24) specials.Add(EnemyKind.Enemy_Crab);
+        if (level >= 28) specials.Add(EnemyKind.Enemy_Crystal);
+        if (level >= 32) specials.Add(EnemyKind.Enemy_Lava);
+        if (level >= 36) specials.Add(EnemyKind.Enemy_Scorpion);
+        if (level >= 42) specials.Add(EnemyKind.Enemy_Beetle);
+        if (level >= 46) specials.Add(EnemyKind.Enemy_Demon);
+
+        // Bể trộn = quái thường của zone + quái đặc biệt đã mở.
+        var pool = new List<GameObject> { GetEnemyByTier(zone, 1), GetEnemyByTier(zone, 2) };
+        foreach (EnemyKind kind in specials)
+            pool.Add(GetEnemyPrefab(kind));
+        pool.RemoveAll(p => p == null);
+
+        // Màn đầu trộn 1 loại phụ, từ màn 10 trộn 2 loại phụ mỗi wave.
+        int mixCount = level < 10 ? 1 : 2;
         for (int i = 0; i < waves.Count; i++)
         {
             var wave = waves[i];
-            if (wave.formation == FormationType.Boss)
+            if (wave.formation == FormationType.Boss || wave.formation == FormationType.DropAnchor)
                 continue;
-            if (candidates.Count == 0 || (i + level) % 3 != 0) continue;
-            var prefab = GetEnemyPrefab(candidates[(level + i / 3) % candidates.Count]);
-            if (prefab != null) wave.enemyPrefab = prefab;
+
+            // Một số wave lấy quái đặc biệt làm loại chính (xác định theo màn + wave).
+            if (specials.Count > 0 && (i + level) % 3 == 0)
+            {
+                GameObject main = GetEnemyPrefab(specials[(level + i / 3) % specials.Count]);
+                if (main != null) wave.enemyPrefab = main;
+            }
+
+            if (i == 0 || pool.Count < 2)
+                continue; // wave mở màn giữ một loại cho dễ làm quen
+
+            var mix = new List<GameObject>(mixCount);
+            for (int k = 0; mix.Count < mixCount && k < pool.Count; k++)
+            {
+                GameObject pick = pool[(level * 7 + i * 3 + k * 5) % pool.Count];
+                if (pick != wave.enemyPrefab && !mix.Contains(pick))
+                    mix.Add(pick);
+            }
+            wave.mixPrefabs = mix.ToArray();
         }
     }
+
+    /// <summary>
+    /// Challenge: vào trận là đánh Boss ngay. Boss của hành tinh tương ứng với màn được chọn,
+    /// máu dày hơn bản chiến dịch nhiều (thử thách thật sự).
+    /// </summary>
+    private List<EnemySpawner.WaveConfig> BuildChallengeBossWaves(int lvl, int zone)
+    {
+        GameObject boss = GetPlanetBossPrefab(zone, lvl)
+            ?? GetEnemyPrefab(EnemyKind.Enemy_Boss) ?? GetEnemyPrefab(EnemyKind.Enemy_MiniBoss);
+        var wave = MakeWave("CHALLENGE BOSS", SpawnOrigin.TopCascade, FormationType.Boss, 1,
+            0.3f, 1.0f, 1.4f, 0.8f, boss, EnemyFirePattern.RadialBloom, 0.25f, 0f);
+        wave.healthMultiplier = GetBossHealthMultiplier(lvl) * ChallengeBossHealthScale;
+        return new List<EnemySpawner.WaveConfig> { wave };
+    }
+
+    /// <summary>Số wave mỗi màn chiến dịch (14 wave chiến + 1 wave Boss).</summary>
+    public const int WavesPerLevel = 15;
+    private const float ChallengeBossHealthScale = 2.5f;
 
     /// <summary>
     /// Chọn prefab quái theo Zone và "tier" (mức mạnh 1..3):

@@ -60,6 +60,9 @@ namespace GalaxyStrike.UI.Tasks
         [SerializeField] private ScrollRect scrollRect;
         [SerializeField] private Button[] tabButtons;
         [SerializeField] private Image[] tabBackgrounds;
+        [Tooltip("Ảnh tab đang chọn / chưa chọn (để trống thì tô màu như cũ)")]
+        [SerializeField] private Sprite selectedTabSprite;
+        [SerializeField] private Sprite idleTabSprite;
         [SerializeField] private TMP_Text[] tabLabels;
         [SerializeField] private TaskPopupRowView[] rows;
         [SerializeField] private TaskPopupCategory[] categories;
@@ -82,7 +85,7 @@ namespace GalaxyStrike.UI.Tasks
         private const string GoLabel = "GO";
 
         private static readonly Color32 SelectedTabColor = new Color32(255, 179, 24, 255);
-        private static readonly Color32 IdleTabColor = new Color32(7, 42, 91, 255);
+        private static readonly Color32 IdleTabColor = new Color32(45, 95, 180, 255);
         private static readonly Color32 DisabledActionColor = new Color32(158, 185, 210, 255);
 
         /// <summary>Called by the HomeScene editor builder to connect generated UI objects.</summary>
@@ -234,7 +237,16 @@ namespace GalaxyStrike.UI.Tasks
             {
                 bool selected = i == index;
                 if (tabBackgrounds != null && i < tabBackgrounds.Length && tabBackgrounds[i] != null)
-                    tabBackgrounds[i].color = selected ? SelectedTabColor : IdleTabColor;
+                {
+                    Sprite sprite = selected ? selectedTabSprite : idleTabSprite;
+                    if (sprite != null)
+                    {
+                        tabBackgrounds[i].sprite = sprite;
+                        tabBackgrounds[i].color = Color.white;
+                    }
+                    else
+                        tabBackgrounds[i].color = selected ? SelectedTabColor : IdleTabColor;
+                }
                 if (tabLabels != null && i < tabLabels.Length && tabLabels[i] != null)
                     tabLabels[i].color = selected ? Color.white : new Color32(183, 218, 255, 255);
             }

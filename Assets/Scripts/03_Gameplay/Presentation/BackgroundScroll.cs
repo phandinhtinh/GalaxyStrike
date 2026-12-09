@@ -4,7 +4,7 @@ public class BackgroundScroll : MonoBehaviour
 {
     [Header("Scroll Movement")]
     [Tooltip("Tốc độ cuộn của background")]
-    [SerializeField] private float scrollSpeed = 2f;
+    [SerializeField] private float scrollSpeed = 1.3f;
 
     [Header("Seamless Looping Settings")]
     [Tooltip("Tự động đo chiều cao của Sprite từ SpriteRenderer để tính toán chuẩn xác")]
