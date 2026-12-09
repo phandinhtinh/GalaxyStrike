@@ -21,14 +21,18 @@ public partial class Enemy : MonoBehaviour, IPoolable
     private void OnEnable() => activeEnemies.Add(this);
     private void OnDisable() => activeEnemies.Remove(this);
 
+    private static Camera gameCamera;
+    /// <summary>Camera.main cache dùng chung cho mọi quái (gọi nhiều lần mỗi frame).</summary>
+    private static Camera GameCamera => gameCamera != null ? gameCamera : (gameCamera = Camera.main);
+
     [Header("Enemy Identity & Stats")]
     [SerializeField] private string enemyName = "Enemy";
     [SerializeField] private int health = 1;
     [SerializeField] private int scoreValue = 100;
     [SerializeField] private int coinValue = 1;
 
-    /// <summary>Boss or mini-boss. BossController can be added while pooling, so this is not cached.</summary>
-    public bool IsBoss => GetComponent<BossController>() != null || (enemyName != null && enemyName.Contains("Boss"));
+    /// <summary>Boss or mini-boss. bossController is cached in Awake and kept in sync by Setup/Pooling.</summary>
+    public bool IsBoss => bossController != null || (enemyName != null && enemyName.Contains("Boss"));
 
     [Header("Damage Impact VFX")]
     [SerializeField] private Color hitColor = new Color(1f, 0.7f, 0.25f);

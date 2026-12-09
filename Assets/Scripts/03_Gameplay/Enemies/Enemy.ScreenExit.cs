@@ -8,7 +8,7 @@ public partial class Enemy
     /// <summary>Đã ra khỏi mép dưới màn hình chưa (dùng cho quái lao xuống).</summary>
     private bool IsBelowScreen(float margin)
     {
-        Camera cam = Camera.main;
+        Camera cam = GameCamera;
         if (cam == null)
             return transform.position.y < -8f;
 
@@ -32,7 +32,7 @@ public partial class Enemy
     /// Dùng để không bắn và không tính va chạm khi còn ở ngoài màn.
     /// </summary>
     private bool IsVisibleOnScreen()
-    {        Camera cam = Camera.main;
+    {        Camera cam = GameCamera;
         if (cam == null)
             return true;
 
@@ -65,7 +65,7 @@ public partial class Enemy
         if (elapsed < 0.35f)
             return;
 
-        Camera cam = Camera.main;
+        Camera cam = GameCamera;
         if (cam != null)
         {
             Vector3 viewport = cam.WorldToViewportPoint(transform.position);

@@ -263,7 +263,7 @@ public partial class Enemy
     /// <summary>Heavy enemies strafe and fire from the upper part of the screen.</summary>
     private void FlyUpperLane(float dt)
     {
-        Camera cam = Camera.main;
+        Camera cam = GameCamera;
         float targetY = GetUpperLaneY(cam);
         float y = Mathf.MoveTowards(transform.position.y, targetY, Mathf.Max(0.8f, descentSpeed) * dt);
 

@@ -11,11 +11,11 @@ public class WaveProgressHUD : MonoBehaviour
     [SerializeField] private TextMeshProUGUI statusText;
     [SerializeField] private Sprite platePanel;
     private EnemySpawner spawner;
-    private string lastStatus;
+    private int lastStatusKey = int.MinValue;
     private float lastProgress = -1f;
     private TextMeshProUGUI hint;
     private TextMeshProUGUI levelText;
-    private string lastLevel;
+    private int lastLevel = -1;
 
     private void Start()
     {
@@ -67,20 +67,21 @@ public class WaveProgressHUD : MonoBehaviour
             lastProgress = progress;
         }
 
-        string level = $"Lv.{(run != null ? run.RunLevel : 1)}";
+        // So sánh số nguyên, chỉ build string khi đổi (tránh rác GC mỗi frame).
+        int level = run != null ? run.RunLevel : 1;
         if (level != lastLevel)
         {
-            levelText.text = level;
+            levelText.text = $"Lv.{level}";
             lastLevel = level;
         }
 
-        string status = spawner.IsStageComplete
-            ? "STAGE CLEAR"
-            : $"Wave <color=#FFD23F>{spawner.CurrentWaveNumber}</color>/{spawner.WaveCount}";
-        if (statusText != null && status != lastStatus)
+        int statusKey = spawner.IsStageComplete ? -1 : spawner.CurrentWaveNumber * 1000 + spawner.WaveCount;
+        if (statusText != null && statusKey != lastStatusKey)
         {
-            statusText.text = status;
-            lastStatus = status;
+            statusText.text = statusKey == -1
+                ? "STAGE CLEAR"
+                : $"Wave <color=#FFD23F>{spawner.CurrentWaveNumber}</color>/{spawner.WaveCount}";
+            lastStatusKey = statusKey;
         }
     }
 

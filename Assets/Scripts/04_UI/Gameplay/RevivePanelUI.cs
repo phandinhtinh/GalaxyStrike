@@ -35,6 +35,7 @@ public sealed class RevivePanelUI : MonoBehaviour
     private float timeLeft;
     private TMP_Text declineLabel;
     private string declineBase;
+    private int lastShownSeconds = -1;
     private Color costBaseColor, coinBaseColor;
     private bool colorsCaptured;
 
@@ -120,6 +121,7 @@ public sealed class RevivePanelUI : MonoBehaviour
         adRequestInFlight = false;
         SetButtonsInteractable(true);
         timeLeft = OfferSeconds;
+        lastShownSeconds = -1;
         if (declineLabel == null && declineButton != null)
         {
             declineLabel = declineButton.GetComponentInChildren<TMP_Text>(true);
@@ -137,8 +139,12 @@ public sealed class RevivePanelUI : MonoBehaviour
     {
         if (adRequestInFlight) return; // đang xem quảng cáo: dừng đồng hồ
         timeLeft -= Time.unscaledDeltaTime;
-        if (declineLabel != null)
-            declineLabel.text = $"{declineBase} ({Mathf.CeilToInt(Mathf.Max(0f, timeLeft))})";
+        int seconds = Mathf.CeilToInt(Mathf.Max(0f, timeLeft));
+        if (declineLabel != null && seconds != lastShownSeconds)
+        {
+            declineLabel.text = $"{declineBase} ({seconds})";
+            lastShownSeconds = seconds;
+        }
         if (timeLeft <= 0f)
             OnClickDecline();
     }

@@ -204,10 +204,10 @@ public sealed class BoosterController : MonoBehaviour
     private void ApplyEmpNuke()
     {
         // Xoá đạn địch: trả về pool thay vì Destroy để không sinh rác GC.
-        EnemyBullet[] bullets = FindObjectsByType<EnemyBullet>(FindObjectsSortMode.None);
-        for (int i = 0; i < bullets.Length; i++)
+        // Duyệt ngược: Despawn tắt object -> OnDisable gỡ khỏi danh sách.
+        var bullets = EnemyBullet.Active;
+        for (int i = bullets.Count - 1; i >= 0; i--)
         {
-            if (bullets[i] == null) continue;
 
             if (BulletPool.HasInstanceAvailable)
                 BulletPool.Instance.Despawn(bullets[i].gameObject);

@@ -290,9 +290,10 @@ public sealed class RunSkills : MonoBehaviour
 
         if (level >= 5)
         {
-            foreach (EnemyBullet bullet in FindObjectsByType<EnemyBullet>(FindObjectsSortMode.None))
-                if (((Vector2)bullet.transform.position - center).sqrMagnitude <= radiusSq)
-                    BulletPool.Release(bullet.gameObject);
+            var bullets = EnemyBullet.Active;
+            for (int i = bullets.Count - 1; i >= 0; i--)
+                if (((Vector2)bullets[i].transform.position - center).sqrMagnitude <= radiusSq)
+                    BulletPool.Release(bullets[i].gameObject);
         }
 
         // Duyệt ngược: quái chết tự gỡ khỏi ActiveEnemies trong lúc lặp.

@@ -3,6 +3,10 @@ using UnityEngine;
 /// <summary>Pooled hostile projectile with independent visuals and forgiving hitbox.</summary>
 public class EnemyBullet : MonoBehaviour, IPoolable
 {
+    private static readonly System.Collections.Generic.List<EnemyBullet> active = new System.Collections.Generic.List<EnemyBullet>(128);
+    /// <summary>Đạn địch đang bật — thay cho FindObjectsByType. Duyệt ngược nếu Release trong vòng lặp.</summary>
+    public static System.Collections.Generic.IReadOnlyList<EnemyBullet> Active => active;
+    private static Camera cachedCamera;
     [Header("Movement")]
     [SerializeField, Min(0.1f)] private float speed = 5f;
     [SerializeField, Min(0.1f)] private float lifetime = 6f;
@@ -29,7 +33,8 @@ public class EnemyBullet : MonoBehaviour, IPoolable
     /// Unity gọi mỗi khi object được bật lên (kể cả khi pool tái sử dụng object),
     /// nên gọi OnSpawned() để reset toàn bộ trạng thái cho lần bắn mới.
     /// </summary>
-    private void OnEnable() { OnSpawned(); }
+    private void OnEnable() { active.Add(this); OnSpawned(); }
+    private void OnDisable() { active.Remove(this); }
 
     /// <summary>
     /// Gán hướng bay cho viên đạn (đã chuẩn hoá), đồng thời xoay trục "up" của sprite
@@ -48,7 +53,8 @@ public class EnemyBullet : MonoBehaviour, IPoolable
     public void OnSpawned()
     {
         age = 0f; currentSpeed = speed; direction = Vector3.down; alive = true;
-        gameplayCamera = Camera.main;
+        if (cachedCamera == null) cachedCamera = Camera.main;
+        gameplayCamera = cachedCamera;
         target = null;
         if (homingDuration > 0f)
         {
@@ -72,12 +78,13 @@ public class EnemyBullet : MonoBehaviour, IPoolable
         age += dt;
         if (target != null && age < homingDuration)
         {
-            Vector3 desired = (target.position - cachedTransform.position).normalized;
+            Vector3 desired = (target.position - Position()).normalized;
             direction = Vector3.RotateTowards(direction, desired, turnSpeed * Mathf.Deg2Rad * dt, 0f);
-            cachedTransform.up = direction;
+            if (body != null) body.MoveRotation(Vector2.SignedAngle(Vector2.up, direction));
+            else cachedTransform.up = direction;
         }
         currentSpeed = Mathf.Clamp(currentSpeed + acceleration * dt, 0.5f, 12f);
-        Vector3 next = cachedTransform.position + direction * (currentSpeed * dt);
+        Vector3 next = Position() + direction * (currentSpeed * dt);
         if (body != null) body.MovePosition(next);
         else cachedTransform.position = next;
         if (age >= lifetime) { Recycle(); return; }
@@ -87,6 +94,9 @@ public class EnemyBullet : MonoBehaviour, IPoolable
             if (p.x < -0.18f || p.x > 1.18f || p.y < -0.18f || p.y > 1.18f) Recycle();
         }
     }
+    // Body interpolate → transform trễ 1 bước vật lý; vị trí thật nằm ở body.
+    private Vector3 Position() => body != null ? (Vector3)body.position : cachedTransform.position;
+
     /// <summary>
     /// Hiệu ứng trang trí mỗi frame: xoay phần visual của viên đạn (không đổi
     /// hướng bay/chỉnh va chạm).

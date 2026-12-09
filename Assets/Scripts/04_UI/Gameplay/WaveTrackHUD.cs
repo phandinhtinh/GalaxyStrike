@@ -69,7 +69,7 @@ public sealed class WaveTrackHUD : MonoBehaviour
         if (spawner == null) { Destroy(gameObject); return; }
         int count = spawner.WaveCount;
         bool show = count > 1 && Time.timeScale > 0f && !(GameManager.Instance != null && GameManager.Instance.IsRoundOver);
-        track.gameObject.SetActive(show);
+        if (track.gameObject.activeSelf != show) track.gameObject.SetActive(show);
         if (!show) return;
         if (builtFor != count) BuildMarkers(count);
 

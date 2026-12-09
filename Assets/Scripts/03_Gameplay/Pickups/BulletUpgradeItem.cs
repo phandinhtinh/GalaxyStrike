@@ -20,7 +20,7 @@ public class BulletUpgradeItem : MonoBehaviour
         if (kind != PickupKind.Repair)
             return;
 
-        foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
+        foreach (SpriteRenderer sr in renderers)
             sr.color = RepairTint;
     }
 
@@ -49,12 +49,27 @@ public class BulletUpgradeItem : MonoBehaviour
         isBeingAttracted = attracted;
     }
 
+    private SpriteRenderer[] renderers;
+    private Color[] baseColors;
+
+    private void Awake()
+    {
+        renderers = GetComponentsInChildren<SpriteRenderer>(true);
+        baseColors = new Color[renderers.Length];
+        for (int i = 0; i < renderers.Length; i++) baseColors[i] = renderers[i].color;
+    }
+
     /// <summary>
-    /// Ghi lại vị trí X lúc sinh ra để vật phẩm đung đưa quanh cột gốc.
+    /// Reset khi lấy từ BulletPool (pool đặt vị trí trước SetActive): ghi lại X để đung đưa
+    /// quanh cột gốc, trả màu gốc (lần trước có thể là Repair).
     /// </summary>
-    private void Start()
+    private void OnEnable()
     {
         spawnX = transform.position.x;
+        isActive = true;
+        isBeingAttracted = false;
+        kind = PickupKind.Firepower;
+        for (int i = 0; i < renderers.Length; i++) renderers[i].color = baseColors[i];
     }
 
     /// <summary>
@@ -80,7 +95,7 @@ public class BulletUpgradeItem : MonoBehaviour
         // 4. Tự hủy khi trôi hết màn hình phía dưới để giải phóng bộ nhớ
         if (position.y <= bottomDespawnY)
         {
-            Destroy(gameObject);
+            BulletPool.Release(gameObject);
         }
     }
 
@@ -127,7 +142,7 @@ public class BulletUpgradeItem : MonoBehaviour
             CameraShake.Play(0.08f);
             VfxSpawner.SpawnPickup(transform.position, true);
 
-            Destroy(gameObject);
+            BulletPool.Release(gameObject);
         }
     }
 }

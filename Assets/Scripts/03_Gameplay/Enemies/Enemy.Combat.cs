@@ -208,7 +208,9 @@ public partial class Enemy
         if (prefabToSpawn == null)
             return;
 
-        GameObject drop = Instantiate(prefabToSpawn, transform.position, Quaternion.identity);
+        GameObject drop = BulletPool.Instance.Spawn(prefabToSpawn, transform.position, Quaternion.identity, 2);
+        if (drop == null)
+            return;
         if (drop.TryGetComponent(out BulletUpgradeItem item))
             item.SetKind(kind);
     }
