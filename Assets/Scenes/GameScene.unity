@@ -20481,7 +20481,7 @@ MonoBehaviour:
   mainMixer: {fileID: 24100000, guid: e058e51f1b74ce345a7cd82da4b9f890, type: 2}
   bgmSource: {fileID: 1399640782}
   sfxSource: {fileID: 1399640781}
-  bgmMusic: {fileID: 8300000, guid: cacf051c1fc3abf4c98d39d58b423514, type: 3}
+  bgmMusic: {fileID: 8300000, guid: 169d5551ebee31046aaa2da6dde6652e, type: 3}
   playerShootSFX: {fileID: 8300000, guid: 8d8c9e6b0c558214aa09fc28319fe991, type: 3}
   enemyExplodeSFX: {fileID: 8300000, guid: b4bcdf5cd36d69141b38484ffc750b16, type: 3}
   coinCollectSFX: {fileID: 8300000, guid: 16df9b8e9e65876419d3b135ff6d6297, type: 3}
@@ -20491,13 +20491,14 @@ MonoBehaviour:
   playerHurtSFX: {fileID: 0}
   powerUpSFX: {fileID: 0}
   skillSFX: {fileID: 0}
-  bossWarningSFX: {fileID: 0}
+  bossWarningSFX: {fileID: 8300000, guid: c2bfecdab74ea594596aa6b3385f169e, type: 3}
   victorySFX: {fileID: 0}
   defeatSFX: {fileID: 0}
   rewardSFX: {fileID: 0}
   reviveSFX: {fileID: 0}
   deniedSFX: {fileID: 8300000, guid: 30c428267faa4b0488af5ed7ded9e5ce, type: 3}
   lowHealthSFX: {fileID: 8300000, guid: b9481654d0117f540b0898eb9bd14ccf, type: 3}
+  bossExplodeSFX: {fileID: 8300000, guid: 3985f11305b01744483124ef7faf3a11, type: 3}
 --- !u!82 &1399640781
 AudioSource:
   m_ObjectHideFlags: 0

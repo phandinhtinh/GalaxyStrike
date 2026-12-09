@@ -251,6 +251,9 @@ public class EnemySpawner : MonoBehaviour
 
             ClearRemainingEnemies();
 
+            if (wave.formation == FormationType.Boss)
+                AudioManager.Play(SfxCue.BossExplode);
+
             // Hạ Boss giữa màn (Mini-Boss) -> trả lại nhạc nền thường cho các wave còn lại.
             if (wave.formation == FormationType.Boss && currentWaveIndex < waves.Count - 1)
                 AudioManager.OnBossDefeated();

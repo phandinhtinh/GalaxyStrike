@@ -42,6 +42,7 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
     [SerializeField] private AudioClip reviveSFX;
     [SerializeField] private AudioClip deniedSFX;
     [SerializeField] private AudioClip lowHealthSFX;
+    [SerializeField] private AudioClip bossExplodeSFX;
 
     private const string BossMusicResource = "Audio/Intercept_Course";
     private const float MusicFadeSeconds = 0.6f;
@@ -136,6 +137,7 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
         if (reviveSFX == null) reviveSFX = scene.reviveSFX;
         if (deniedSFX == null) deniedSFX = scene.deniedSFX;
         if (lowHealthSFX == null) lowHealthSFX = scene.lowHealthSFX;
+        if (bossExplodeSFX == null) bossExplodeSFX = scene.bossExplodeSFX;
 
         // AudioSource tạo bằng code chưa có mixer group / âm lượng của designer.
         if (!sourcesFromScene)
@@ -358,6 +360,7 @@ public sealed class AudioManager : SingletonBehaviour<AudioManager>
             case SfxCue.UiClick: return buttonClickSFX;
             case SfxCue.Denied: return deniedSFX;
             case SfxCue.LowHealth: return lowHealthSFX;
+            case SfxCue.BossExplode: return bossExplodeSFX;
             default: return null;
         }
     }

@@ -29,7 +29,9 @@ public enum SfxCue
     /// <summary>Thao tác bị từ chối (không đủ tiền, bị khoá...).</summary>
     Denied,
     /// <summary>Tàu chỉ còn 1 máu.</summary>
-    LowHealth
+    LowHealth,
+    /// <summary>Boss bị hạ.</summary>
+    BossExplode
 }
 
 /// <summary>
@@ -171,6 +173,12 @@ public static class ProceduralSfx
                     new Note(0.00f, 0.12f, 880f, 880f, 0.25f, Wave.Triangle),
                     new Note(0.16f, 0.12f, 880f, 880f, 0.25f, Wave.Triangle),
                     new Note(0.32f, 0.20f, 660f, 660f, 0.25f, Wave.Triangle));
+
+            case SfxCue.BossExplode:
+                return Render("sfx_boss_explode",
+                    new Note(0.00f, 0.60f, 0f, 0f, 0.60f, Wave.Noise),
+                    new Note(0.00f, 0.80f, 180f, 40f, 0.50f, Wave.Square),
+                    new Note(0.35f, 0.90f, 0f, 0f, 0.40f, Wave.Noise));
 
             default:
                 return Render("sfx_blip", new Note(0f, 0.05f, 880f, 880f, 0.3f, Wave.Square));
