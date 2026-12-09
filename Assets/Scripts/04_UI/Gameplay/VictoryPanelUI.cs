@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
@@ -83,7 +84,7 @@ public class VictoryPanelUI : MonoBehaviour
         bool hasNextLevel = levels != null && !levels.IsChallengeMode && levelNum < levels.MaxLevels;
         GameManager gm = GameManager.Instance;
         EnemySpawner spawner = FindAnyObjectByType<EnemySpawner>();
-        BattleResultView.Show(gameObject, new BattleResultView.Data
+        BattleResultView view = BattleResultView.Show(gameObject, new BattleResultView.Data
         {
             victory = true,
             chapter = levelNum,
@@ -96,8 +97,28 @@ public class VictoryPanelUI : MonoBehaviour
             clearSeconds = Time.timeSinceLevelLoad,
         }, OnClickMainMenu, celebration != null ? celebration.transform : null,
             hasNextLevel ? "Next Level" : null, OnClickNextLevel);
+        PlayCoinFly(view, coins);
 
         StartCoroutine(ShowInterstitialAfterDelay(levelNum));
+    }
+
+    private CoinFlyEffect coinFly;
+
+    /// <summary>Coin văng từ ô Coin thưởng rồi bay về khung Coin của HUD (<see cref="CoinFlyEffect"/>).</summary>
+    private void PlayCoinFly(BattleResultView view, int rewardCoins)
+    {
+        GameManager gm = GameManager.Instance;
+        TMP_Text hudCoinText = gm != null ? gm.HudCoinText : null;
+        if (rewardCoins <= 0 || hudCoinText == null || view == null) return;
+
+        RectTransform source = null;
+        foreach (RectTransform t in view.GetComponentsInChildren<RectTransform>())
+            if (t.name == "Coin" && t.parent != null && t.parent.name == "RewardsBox") { source = t; break; }
+        if (source == null) return;
+
+        if (coinFly == null && !TryGetComponent(out coinFly)) coinFly = gameObject.AddComponent<CoinFlyEffect>();
+        int total = GalaxyStrike.Save.SaveManager.Instance != null ? GalaxyStrike.Save.SaveManager.Instance.Coins : gm.coins;
+        coinFly.Play(hudCoinText, source, (RectTransform)transform, total, rewardCoins);
     }
 
     /// <summary>Cho người chơi xem kết quả một lúc rồi mới chiếu interstitial (nếu đủ điều kiện).</summary>
